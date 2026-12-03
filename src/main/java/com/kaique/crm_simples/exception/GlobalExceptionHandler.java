@@ -1,5 +1,6 @@
 package com.kaique.crm_simples.exception;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.HashMap;
@@ -225,17 +227,37 @@ public class GlobalExceptionHandler {
      * e devolvia 500 para algo que é só um 404 comum, poluindo os logs de
      * produção a cada carregamento de página.
      *
-     * Não afeta o fallback de rotas do React Router (ex.: /clientes após
-     * F5): essas rotas não têm extensão de arquivo e não passam por este
-     * resolvedor de recurso estático — caem direto no SpaFallbackController.
-     * HTTP 404 Not Found.
+     * Rotas do React Router (ex.: /agenda após F5 ou link direto) também
+     * chegam aqui, porque no Spring Boot 3.x qualquer GET sem handler vira
+     * NoResourceFoundException antes de alcançar o SpaFallbackController.
+     * Por isso o fallback da SPA vive neste handler: um GET fora de /api e
+     * sem extensão de arquivo recebe o index.html (o React Router assume).
+     * Rotas /api/** e arquivos com extensão (favicon.ico, assets/x.js)
+     * continuam com HTTP 404 Not Found em JSON.
      */
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<Map<String, String>> tratarRecursoNaoEncontrado(
-            NoResourceFoundException ex) {
+    public Object tratarRecursoNaoEncontrado(
+            NoResourceFoundException ex, HttpServletRequest request) {
+
+        if (ehRotaDaSpa(request)) {
+            return new ModelAndView("forward:/index.html");
+        }
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("erro", "Recurso não encontrado."));
+    }
+
+    /** GET fora de /api cujo último segmento não parece um arquivo (sem ponto). */
+    private boolean ehRotaDaSpa(HttpServletRequest request) {
+        if (!"GET".equals(request.getMethod())) {
+            return false;
+        }
+        String caminho = request.getRequestURI();
+        if (caminho.equals("/api") || caminho.startsWith("/api/")) {
+            return false;
+        }
+        String ultimoSegmento = caminho.substring(caminho.lastIndexOf('/') + 1);
+        return !ultimoSegmento.contains(".");
     }
 
     /**
