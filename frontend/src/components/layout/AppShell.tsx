@@ -11,7 +11,7 @@ const NAV_PRINCIPAL = [
   { para: "/hoje",      icone: Home,      rotulo: "Meu Dia"       },
   { para: "/clientes",  icone: Users,     rotulo: "Clientes"      },
   { para: "/agenda",    icone: Calendar,  rotulo: "Agenda"        },
-  { para: "/dashboard", icone: LineChart, rotulo: "Financeiro"    },
+  { para: "/dashboard", icone: LineChart, rotulo: "Relatórios"    },
   { para: "/perfil",    icone: Settings,  rotulo: "Configurações" },
 ] as const;
 

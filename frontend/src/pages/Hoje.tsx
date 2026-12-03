@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { AlertTriangle, Calendar, CalendarClock, CalendarDays, CheckCircle2, FileText, MessageCircle, Users, Wallet } from "lucide-react";
+import { AlertTriangle, Calendar, CalendarClock, CalendarDays, CheckCircle2, FileText, MessageCircle, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { StatCard } from "@/components/ui/stat-card";
@@ -19,9 +19,9 @@ import { useAbrirWhatsappDoCliente } from "@/hooks/useAbrirWhatsappDoCliente";
  * dispara ações (concluir, reagendar, WhatsApp, ver cliente), recarregando
  * o painel depois de cada uma.
  *
- * "Financeiro" e "Orçamentos" ainda não existem como módulos: os cards
- * continuam aqui, mas mostram o estado real vindo do backend
- * (disponivel=false), sem nenhum dado de exemplo.
+ * "Orçamentos" ainda não existe como módulo: o card continua aqui, mas
+ * mostra o estado real vindo do backend (disponivel=false), sem nenhum
+ * dado de exemplo.
  */
 
 function saudacao(): string {
@@ -108,7 +108,7 @@ export default function Hoje() {
       </div>
 
       {/* Métricas do dia */}
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <StatCard
           icon={Calendar}
           color="blue"
@@ -124,13 +124,7 @@ export default function Hoje() {
           sub={totalAtrasados > 0 ? "Precisam de atenção" : "Nenhum atraso"}
         />
         <StatCard
-          icon={Wallet}
-          color="default"
-          label="Financeiro"
-          value={dados?.financeiro.disponivel ? "—" : "Em breve"}
-          sub="Módulo ainda não disponível"
-        />
-        <StatCard
+          className="col-span-2 sm:col-span-1"
           icon={FileText}
           color="default"
           label="Orçamentos"
