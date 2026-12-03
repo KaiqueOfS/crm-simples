@@ -120,13 +120,16 @@ export function AgendaItem({
       <div className={cn("mt-1 min-h-[32px] w-1 shrink-0 self-stretch rounded-full", cfg.ponto)} />
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-2">
+        {/* No celular os selos descem para baixo do título (senão disputam a
+            largura e o título/cliente ficam cortados); a partir de sm voltam
+            para a direita. */}
+        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
           <div className="min-w-0">
             <p className="mb-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">{formatarHora(compromisso.hora)}</p>
-            <p className="truncate text-sm font-medium text-foreground">{compromisso.titulo}</p>
-            {compromisso.pessoa && <p className="truncate text-xs text-muted-foreground">{compromisso.pessoa}</p>}
+            <p className="break-words text-sm font-medium text-foreground sm:truncate">{compromisso.titulo}</p>
+            {compromisso.pessoa && <p className="break-words text-xs text-muted-foreground sm:truncate">{compromisso.pessoa}</p>}
           </div>
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+          <div className="flex flex-wrap items-center gap-1 sm:shrink-0 sm:justify-end">
             <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", cfg.selo)}>
               {cfg.rotulo}
             </span>
