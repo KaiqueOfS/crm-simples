@@ -8,6 +8,7 @@ import com.kaique.crm_simples.dto.ConfiguracaoUsuarioRequest;
 import com.kaique.crm_simples.model.StatusLead;
 import com.kaique.crm_simples.model.Usuario;
 import com.kaique.crm_simples.model.enums.LocalAtendimento;
+import com.kaique.crm_simples.model.enums.StatusAgendamento;
 import com.kaique.crm_simples.model.enums.TipoAtendimento;
 import com.kaique.crm_simples.repository.UsuarioRepository;
 import com.kaique.crm_simples.service.AgendamentoService;
@@ -26,6 +27,7 @@ import org.springframework.stereotype.Component;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -59,7 +61,7 @@ public class DemoSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoSeeder.class);
 
-    private static final String DEMO_NOME = "João da Silva";
+    private static final String DEMO_NOME = "Usuário Demonstração";
     private static final String DEMO_EMAIL = "demo@orbiscrm.com";
     private static final String DEMO_SENHA = "Orbis123";
 
@@ -143,25 +145,39 @@ public class DemoSeeder implements ApplicationRunner {
         SecurityContextHolder.getContext().setAuthentication(auth);
     }
 
+    /*
+     * Todos os dados abaixo são CLARAMENTE FICTÍCIOS: nomes com sobrenomes como
+     * "Exemplo", "Teste" e "Fictício", e-mails em example.com (domínio reservado
+     * pela IANA para documentação) e telefones 90000-xxxx, que não existem. Nunca
+     * coloque aqui dado de pessoa ou empresa real.
+     */
     private record ClienteSeed(String nome, String telefone, String email, String observacoes, StatusLead status) {}
+
+    private static ClienteSeed cliente(int numero, String nome, String observacoes, StatusLead status) {
+        String sufixo = "%04d".formatted(numero);
+        return new ClienteSeed(
+                nome,
+                "(11) 90000-" + sufixo,
+                "contato" + sufixo + "@example.com",
+                "[Dado fictício] " + observacoes,
+                status);
+    }
 
     private Map<String, Long> criarClientes() {
         List<ClienteSeed> seeds = List.of(
-                new ClienteSeed(
-                        "Maria Aparecida Souza", "11987654321", "maria.souza@example.com",
-                        "Chegou pelo Instagram, ainda não retornamos o contato.", StatusLead.NOVO),
-                new ClienteSeed(
-                        "Carlos Eduardo Lima", "11976543210", "carlos.lima@example.com",
-                        "Já conversamos por WhatsApp, aguardando ele confirmar disponibilidade.", StatusLead.CONTATADO),
-                new ClienteSeed(
-                        "Fernanda Ribeiro", "11965432109", "fernanda.ribeiro@example.com",
-                        "Negociando um pacote mensal de manutenção.", StatusLead.NEGOCIACAO),
-                new ClienteSeed(
-                        "Roberto Alves", "11954321098", "roberto.alves@example.com",
-                        "Orçamento enviado, aguardando aprovação.", StatusLead.PROPOSTA),
-                new ClienteSeed(
-                        "Juliana Costa", "11943210987", "juliana.costa@example.com",
-                        "Cliente fechado — atendimento recorrente todo mês.", StatusLead.GANHO));
+                cliente(1, "Ana Exemplo", "Chegou pelo Instagram, ainda não retornamos.", StatusLead.NOVO),
+                cliente(2, "Bruno Teste", "Pediu informações de preço pelo site.", StatusLead.NOVO),
+                cliente(3, "Carla Demonstração", "Já conversamos por WhatsApp, aguarda confirmar horário.", StatusLead.CONTATADO),
+                cliente(4, "Daniel Fictício", "Primeiro contato feito, pediu para ligar na semana que vem.", StatusLead.CONTATADO),
+                cliente(5, "Elisa Modelo", "Negociando um pacote mensal de manutenção.", StatusLead.NEGOCIACAO),
+                cliente(6, "Fábio Amostra", "Comparando valores com outro fornecedor.", StatusLead.NEGOCIACAO),
+                cliente(7, "Gabriela Ilustrativa", "Orçamento enviado, aguardando aprovação.", StatusLead.PROPOSTA),
+                cliente(8, "Hugo Simulado", "Proposta revisada após pedido de desconto.", StatusLead.PROPOSTA),
+                cliente(9, "Padaria Exemplo Ltda", "Cliente fechado, atendimento recorrente todo mês.", StatusLead.GANHO),
+                cliente(10, "Estúdio Fictício Ltda", "Contrato anual assinado.", StatusLead.GANHO),
+                cliente(11, "Igor Protótipo", "Fechou o primeiro serviço e já pediu retorno.", StatusLead.GANHO),
+                cliente(12, "Joana Hipotética", "Achou o valor alto e decidiu não seguir.", StatusLead.PERDIDO),
+                cliente(13, "Mercado Teste ME", "Optou por outro fornecedor.", StatusLead.PERDIDO));
 
         Map<String, Long> ids = new LinkedHashMap<>();
         for (ClienteSeed seed : seeds) {
@@ -180,27 +196,66 @@ public class DemoSeeder implements ApplicationRunner {
 
     private record AgendamentoSeed(
             String titulo, String clienteNome, LocalDate data, LocalTime hora,
-            String categoria, LocalAtendimento local) {}
+            String categoria, LocalAtendimento local, StatusAgendamento status) {}
+
+    /**
+     * Horário deslocado em minutos a partir de "agora", arredondado para 5 min
+     * e limitado a 00:05–23:55 para nunca virar o dia. Os compromissos de hoje
+     * usam isto para que "Meu Dia" sempre mostre um concluído, um atrasado e
+     * um próximo compromisso, a qualquer hora em que o app seja aberto.
+     */
+    static LocalTime horaRelativa(LocalTime agora, int deslocamentoMinutos) {
+        int minutoDoDia = agora.getHour() * 60 + agora.getMinute() + deslocamentoMinutos;
+        int arredondado = Math.round(minutoDoDia / 5f) * 5;
+        int limitado = Math.max(5, Math.min(arredondado, 23 * 60 + 55));
+        return LocalTime.of(limitado / 60, limitado % 60);
+    }
 
     private void criarAgendamentos(Map<String, Long> clientePorNome) {
         LocalDate hoje = LocalDate.now(clock);
+        LocalTime agora = LocalTime.now(clock).truncatedTo(ChronoUnit.MINUTES);
+
+        LocalAtendimento loja = LocalAtendimento.ESTABELECIMENTO;
+        LocalAtendimento externo = LocalAtendimento.EXTERNO;
+        StatusAgendamento pendente = StatusAgendamento.PENDENTE;
+        StatusAgendamento concluido = StatusAgendamento.CONCLUIDO;
 
         List<AgendamentoSeed> seeds = List.of(
-                new AgendamentoSeed(
-                        "Atendimento inicial", "Maria Aparecida Souza",
-                        hoje, LocalTime.of(9, 0), "atendimento", LocalAtendimento.ESTABELECIMENTO),
-                new AgendamentoSeed(
-                        "Visita técnica", "Carlos Eduardo Lima",
-                        hoje, LocalTime.of(14, 30), "atendimento", LocalAtendimento.EXTERNO),
-                new AgendamentoSeed(
-                        "Reunião de negociação", "Fernanda Ribeiro",
-                        hoje.plusDays(1), LocalTime.of(10, 0), "reuniao", LocalAtendimento.ESTABELECIMENTO),
-                new AgendamentoSeed(
-                        "Entrega de orçamento", "Roberto Alves",
-                        hoje.plusDays(2), LocalTime.of(11, 0), "orcamento", LocalAtendimento.EXTERNO),
-                new AgendamentoSeed(
-                        "Retorno mensal", "Juliana Costa",
-                        hoje.plusDays(3), LocalTime.of(15, 0), "retorno", LocalAtendimento.ESTABELECIMENTO));
+                // Hoje: um concluído, um atrasado e dois por vir.
+                new AgendamentoSeed("Atendimento mensal", "Padaria Exemplo Ltda",
+                        hoje, horaRelativa(agora, -150), "atendimento", loja, concluido),
+                new AgendamentoSeed("Retorno de contato", "Carla Demonstração",
+                        hoje, horaRelativa(agora, -45), "retorno", loja, pendente),
+                new AgendamentoSeed("Reunião de negociação", "Elisa Modelo",
+                        hoje, horaRelativa(agora, 60), "reuniao", loja, pendente),
+                new AgendamentoSeed("Entrega de orçamento", "Gabriela Ilustrativa",
+                        hoje, horaRelativa(agora, 180), "orcamento", externo, pendente),
+
+                // Próximos dias.
+                new AgendamentoSeed("Visita técnica", "Fábio Amostra",
+                        hoje.plusDays(1), LocalTime.of(10, 0), "atendimento", externo, pendente),
+                new AgendamentoSeed("Retorno da proposta", "Hugo Simulado",
+                        hoje.plusDays(1), LocalTime.of(15, 0), "retorno", loja, pendente),
+                new AgendamentoSeed("Orçamento para reforma", "Gabriela Ilustrativa",
+                        hoje.plusDays(2), LocalTime.of(11, 0), "orcamento", externo, pendente),
+                new AgendamentoSeed("Reunião de renovação", "Estúdio Fictício Ltda",
+                        hoje.plusDays(3), LocalTime.of(9, 30), "reuniao", loja, pendente),
+                new AgendamentoSeed("Primeiro atendimento", "Ana Exemplo",
+                        hoje.plusDays(5), LocalTime.of(14, 0), "atendimento", loja, pendente),
+                new AgendamentoSeed("Chamado urgente", "Bruno Teste",
+                        hoje.plusDays(6), LocalTime.of(16, 0), "urgente", externo, pendente),
+
+                // Passado: alimenta o histórico dos clientes.
+                new AgendamentoSeed("Atendimento mensal", "Padaria Exemplo Ltda",
+                        hoje.minusDays(1), LocalTime.of(9, 0), "atendimento", loja, concluido),
+                new AgendamentoSeed("Assinatura de contrato", "Estúdio Fictício Ltda",
+                        hoje.minusDays(3), LocalTime.of(14, 0), "reuniao", loja, concluido),
+                new AgendamentoSeed("Serviço inicial", "Igor Protótipo",
+                        hoje.minusDays(7), LocalTime.of(10, 30), "atendimento", externo, concluido),
+                new AgendamentoSeed("Reunião de apresentação", "Joana Hipotética",
+                        hoje.minusDays(10), LocalTime.of(15, 0), "reuniao", loja, StatusAgendamento.CANCELADO),
+                new AgendamentoSeed("Retorno mensal", "Padaria Exemplo Ltda",
+                        hoje.minusDays(14), LocalTime.of(11, 0), "retorno", loja, concluido));
 
         for (AgendamentoSeed seed : seeds) {
             AgendamentoRequest request = new AgendamentoRequest();
@@ -212,6 +267,7 @@ public class DemoSeeder implements ApplicationRunner {
             request.setCategoria(seed.categoria());
             request.setLembrete(0);
             request.setLocalAtendimento(seed.local());
+            request.setStatus(seed.status());
 
             agendamentoService.salvar(request);
         }
