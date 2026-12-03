@@ -33,13 +33,16 @@ import OnboardingConfiguracao from "@/pages/OnboardingConfiguracao";
  */
 function GateOnboarding({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<"carregando" | "ok" | "pendente" | "nao-autenticado">("carregando");
+  const [nomeUsuario, setNomeUsuario] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     let ativo = true;
     usuariosApi
       .perfil()
       .then((usuario) => {
-        if (ativo) setStatus(usuario.onboardingConcluido ? "ok" : "pendente");
+        if (!ativo) return;
+        setNomeUsuario(usuario.nome);
+        setStatus(usuario.onboardingConcluido ? "ok" : "pendente");
       })
       .catch(() => {
         if (!ativo) return;
@@ -53,7 +56,7 @@ function GateOnboarding({ children }: { children: React.ReactNode }) {
   if (status === "carregando") return null;
   if (status === "nao-autenticado") return <Navigate to="/auth" replace />;
   if (status === "pendente") return <Navigate to="/onboarding" replace />;
-  return <AppShell>{children}</AppShell>;
+  return <AppShell nomeUsuario={nomeUsuario}>{children}</AppShell>;
 }
 
 /**

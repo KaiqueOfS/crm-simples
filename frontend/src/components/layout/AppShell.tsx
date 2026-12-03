@@ -16,8 +16,11 @@ const NAV_PRINCIPAL = [
 ] as const;
 
 /* ─── Componente ─────────────────────────────────────────── */
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children, nomeUsuario }: { children: React.ReactNode; nomeUsuario?: string }) {
   const navigate = useNavigate();
+  // Sem nome (perfil não carregou) mantém o rótulo genérico de antes.
+  const nomeExibido = nomeUsuario?.trim() || "Minha conta";
+  const inicial = nomeUsuario?.trim() ? nomeUsuario.trim().charAt(0).toUpperCase() : "U";
   const path = window.location.pathname;
 
   const [sidebarAberta, setSidebarAberta] = useState(false);
@@ -101,10 +104,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="shrink-0 border-t border-sidebar-border p-2">
         <div className="flex items-center gap-2.5 rounded-lg px-2.5 py-2">
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full avatar-gradient text-white text-xs font-semibold">
-            U
+            {inicial}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium leading-none text-foreground">Minha conta</p>
+            <p className="truncate text-sm font-medium leading-none text-foreground" title={nomeExibido}>{nomeExibido}</p>
           </div>
           <button
             onClick={() => setModoEscuro((v) => !v)}
