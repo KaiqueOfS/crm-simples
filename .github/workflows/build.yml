@@ -42,7 +42,11 @@ jobs:
 
       - name: Instalar dependências
         working-directory: frontend
-        run: npm install
+        run: npm ci
+
+      - name: Verificar tipos (TypeScript)
+        working-directory: frontend
+        run: npx tsc --noEmit
 
       - name: Build de produção
         working-directory: frontend
