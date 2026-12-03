@@ -62,3 +62,9 @@ frontend/.env
 /backups/
 docs/backups/
 **/*.dump
+
+# Build do frontend (gerado pelo Vite; o Dockerfile recria)
+/src/main/resources/static/
+
+# Configurações locais do Claude Code
+.claude/
