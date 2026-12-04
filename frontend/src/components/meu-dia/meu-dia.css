@@ -1,78 +1,93 @@
 /* ─────────────────────────────────────────────────────────────
    Meu Dia: baralho de cartas, relógio e lista do dia.
-   Desenho da referência orbis-meudia-referencia.html, sobre os
-   tokens do projeto. Tudo é prefixado com "md-". As cartas são
-   sempre azul-marinho (ou vinho, se atrasadas), nos dois temas.
+   Medidas, cores e movimento copiados de orbis-meudia-referencia.html.
+   Tudo é prefixado com "md-". As cartas são sempre azul-marinho (ou
+   vinho, se atrasadas), nos dois temas.
    ───────────────────────────────────────────────────────────── */
 
 .md-pagina {
   --md-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --md-texto: #0f1e3d;
+  --md-suave: #46546f;
+  --md-dica: #5b6885;
+  --md-risca: #d9e0f2;
+  --md-trilho: #cdd6ef;
+  --md-cheio: #1d46d2;
+  --md-anel: #1d46d2;
+  --md-foco: #1d46d2;
   margin-inline: auto;
   max-width: 34rem;
-  padding: 18px 20px 24px;
+  padding: 18px 18px 24px;
+  color: var(--md-texto);
+  font: 400 15px/1.4 var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
 }
-
-/* ── Cabeçalho do dia ─────────────────────────────────────── */
-.md-data {
-  color: var(--muted-foreground);
-  font-size: 14px;
+.dark .md-pagina {
+  --md-texto: #eef2fc;
+  --md-suave: #a9b6d4;
+  --md-dica: #a9b6d4;
+  --md-risca: #223258;
+  --md-trilho: #223258;
+  --md-cheio: #6e8bff;
+  --md-foco: #2ee6f2;
 }
-.md-titulo {
+.md-d {
+  font-family: var(--font-display);
   font-weight: 700;
-  font-size: 29px;
-  line-height: 1.12;
-  letter-spacing: -0.022em;
-  margin: 2px 0 16px;
-  text-wrap: balance;
-}
-.md-titulo .md-n {
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
-.md-titulo .md-n-atraso {
-  color: var(--orbis-red);
-}
-.md-progresso {
+
+/* ── Título e progresso ───────────────────────────────────── */
+.md-cabeca {
   display: flex;
-  align-items: center;
+  justify-content: space-between;
+  align-items: flex-end;
   gap: 12px;
-  margin-bottom: 16px;
+  margin: 0 0 12px;
 }
-.md-barras {
-  flex: 1;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 4px;
+.md-titulo {
+  font-size: 28px;
+  line-height: 1.1;
 }
-.md-barras i {
-  height: 5px;
-  border-radius: 5px;
-  background: color-mix(in oklch, var(--foreground) 14%, transparent);
-  transition: background-color 0.4s;
-}
-.md-barras i.f {
-  background: var(--orbis-blue);
-}
-.md-progresso small {
-  color: var(--muted-foreground);
+.md-cabeca small {
+  flex: none;
+  color: var(--md-suave);
+  font-size: 12.5px;
   font-weight: 600;
-  font-size: 13px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.md-barras {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.md-barras i {
+  flex: 1;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--md-trilho);
+  transition: background 0.4s;
+}
+.md-barras i.f {
+  background: var(--md-cheio);
+}
 
 /* ── Baralho ──────────────────────────────────────────────── */
+/* As cartas ficam empilhadas na mesma célula: a altura do baralho é a da
+   carta da frente (sem vazio, e sem cortar os botões quando o nome ocupa
+   duas linhas). A faixa de 34px embaixo é onde as cartas de trás aparecem. */
 .md-baralho {
-  position: relative;
-  height: 508px;
-  margin-bottom: 4px;
-  animation: md-deal 0.6s var(--md-ease) both;
+  display: grid;
+  padding-bottom: 34px;
+  margin-bottom: 8px;
 }
 
 .md-carta {
-  position: absolute;
-  inset: 0 0 34px;
+  grid-area: 1 / 1;
+  position: relative;
   display: flex;
   flex-direction: column;
   border-radius: 30px;
@@ -101,20 +116,19 @@
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
 }
 .md-carta[data-p="0"] {
-  z-index: 4;
+  z-index: 3;
 }
 .md-carta[data-p="1"] {
-  z-index: 3;
+  z-index: 2;
   transform: translateY(17px) scale(0.93);
   filter: brightness(1.55) saturate(0.8);
 }
 .md-carta[data-p="2"] {
-  z-index: 2;
+  z-index: 1;
   transform: translateY(34px) scale(0.86);
   filter: brightness(2.1) saturate(0.6);
 }
 .md-carta[data-p="3"] {
-  z-index: 1;
   opacity: 0;
   transform: translateY(34px) scale(0.8);
 }
@@ -153,11 +167,8 @@
   color: #ffc2ba;
 }
 .md-carta-nome {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 26px;
+  font-size: 27px;
   line-height: 1.1;
-  letter-spacing: -0.02em;
   text-align: center;
   overflow-wrap: anywhere;
   display: -webkit-box;
@@ -169,8 +180,8 @@
 .md-carta-o-que {
   text-align: center;
   font-size: 13.5px;
-  opacity: 0.8;
-  margin-top: 3px;
+  opacity: 0.75;
+  margin: 3px 0 14px;
   overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -178,21 +189,14 @@
   line-clamp: 2;
   overflow: hidden;
 }
-.md-carta-acoes {
-  margin-top: auto;
-  padding-top: 12px;
-}
 
-/* Botões da carta */
+/* Botões da carta: só texto */
 .md-carta button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
   border: 0;
   cursor: pointer;
   color: inherit;
   font: 700 14.5px var(--font-sans);
+  background: none;
   touch-action: manipulation;
   transition: transform 0.12s;
 }
@@ -203,20 +207,17 @@
   opacity: 0.6;
   cursor: default;
 }
-.md-carta button svg {
-  width: 18px;
-  height: 18px;
-  flex: none;
-}
 .md-carta :focus-visible {
-  outline: 3px solid #2ee6f2;
+  outline: 2px solid #2ee6f2;
   outline-offset: 2px;
 }
 .md-wa {
+  display: block;
   width: 100%;
+  margin-top: auto;
   min-height: 50px;
   border-radius: 16px;
-  background: #fff;
+  background: #fff !important;
   color: #0f1e3d !important;
 }
 .md-duas {
@@ -228,67 +229,60 @@
 .md-duas button {
   min-height: 46px;
   border-radius: 14px;
-  background: rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.12);
 }
-@media (hover: hover) and (pointer: fine) {
-  .md-duas button:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.22);
-  }
+/* Sem WhatsApp (cliente sem cadastro): os dois botões descem juntos. */
+.md-carta-acoes {
+  margin-top: auto;
+}
+.md-carta-acoes .md-wa {
+  margin-top: 0;
+}
+.md-carta-acoes:not(:has(.md-wa)) .md-duas {
+  margin-top: 0;
 }
 
-/* Rodapé do baralho */
-.md-baralho-pe {
+/* Contador e "Próximo ›": a única função a mais, pequena e discreta. */
+.md-passo {
   display: flex;
+  justify-content: center;
   align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-}
-.md-contador {
-  color: var(--muted-foreground);
-  font-weight: 600;
-  font-size: 13.5px;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--md-dica);
   font-variant-numeric: tabular-nums;
 }
 .md-proximo {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 44px;
-  padding: 0 10px 0 16px;
-  border-radius: 999px;
-  border: 1px solid var(--field-border);
-  background: transparent;
-  color: var(--foreground);
-  font: 600 14px var(--font-sans);
+  margin: -13px -8px;
+  padding: 13px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 12.5px/18px var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 2px;
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 0.12s;
 }
-.md-proximo svg {
-  width: 18px;
-  height: 18px;
-}
-.md-proximo:active {
-  transform: scale(0.96);
-}
-@media (hover: hover) and (pointer: fine) {
-  .md-proximo:hover {
-    background: var(--secondary);
-  }
+.md-proximo:focus-visible {
+  outline: 2px solid var(--md-foco);
+  outline-offset: -4px;
+  border-radius: 8px;
 }
 .md-dica {
   text-align: center;
   font-size: 12.5px;
-  color: var(--muted-foreground);
+  color: var(--md-dica);
 }
 
 /* ── Relógio ──────────────────────────────────────────────── */
 .md-relogio {
-  --md-trilho: rgb(255 255 255 / 0.1);
+  --md-fio: rgb(255 255 255 / 0.1);
   position: relative;
-  width: 184px;
-  height: 184px;
-  margin: 10px auto 8px;
+  width: 192px;
+  height: 192px;
+  margin: 8px auto 6px;
   flex: none;
   color: #fff;
 }
@@ -302,7 +296,7 @@
   stroke-width: 7;
 }
 .md-rel-trilho {
-  stroke: var(--md-trilho);
+  stroke: var(--md-fio);
 }
 .md-rel-arco {
   stroke-linecap: round;
@@ -342,23 +336,22 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
 }
 .md-rel-texto small {
   font-size: 12px;
   font-weight: 600;
-  opacity: 0.85;
+  opacity: 0.75;
 }
 .md-rel-texto b {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 48px;
+  font-size: 50px;
   line-height: 1.1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .md-rel-texto b[data-longo] {
-  font-size: 38px;
+  font-size: 40px;
 }
 
 /* Mostrador: 60 marcas, a do segundo atual em branco */
@@ -450,34 +443,20 @@
   background: #33111a;
 }
 .md-relogio[data-estilo="logo"] .md-rel-texto b {
-  font-size: 24px;
+  font-size: 25px;
 }
 .md-relogio[data-estilo="logo"] .md-rel-texto b[data-longo] {
-  font-size: 20px;
+  font-size: 21px;
 }
 .md-relogio[data-estilo="logo"] .md-rel-texto small {
-  font-size: 11px;
+  font-size: 10px;
 }
 
 /* ── Seção "Seu dia" ──────────────────────────────────────── */
 .md-secao {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 22px 0 2px;
-}
-.md-secao h2 {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-.md-secao a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--orbis-blue);
-  font-weight: 600;
-  font-size: 14px;
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 20px 0 4px;
 }
 .md-lista {
   list-style: none;
@@ -489,10 +468,11 @@
   align-items: center;
   gap: 12px;
   padding: 11px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--md-risca);
+  animation: md-entra-linha 0.4s both;
 }
 .md-linha time {
-  width: 44px;
+  width: 42px;
   flex: none;
   font-weight: 700;
   font-size: 14px;
@@ -503,7 +483,7 @@
   height: 12px;
   flex: none;
   border-radius: 50%;
-  border: 2px solid var(--orbis-blue);
+  border: 2px solid var(--md-anel);
 }
 .md-linha .md-quem {
   min-width: 0;
@@ -515,33 +495,34 @@
   overflow-wrap: anywhere;
 }
 .md-linha em {
-  display: block;
   font-style: normal;
   font-size: 13px;
-  color: var(--muted-foreground);
+  color: var(--md-suave);
   overflow-wrap: anywhere;
 }
 .md-linha[data-estado="atrasado"] i {
-  border-color: var(--orbis-red);
+  border-color: #b42318;
 }
 .md-linha[data-estado="atrasado"] em {
-  color: var(--orbis-red);
-  font-weight: 600;
+  color: #b42318;
+}
+.dark .md-linha[data-estado="atrasado"] em {
+  color: var(--md-suave);
 }
 .md-linha[data-estado="concluido"],
 .md-linha[data-estado="cancelado"] {
-  opacity: 0.6;
+  opacity: 0.55;
 }
 .md-linha[data-estado="concluido"] i {
-  background: var(--muted-foreground);
-  border-color: var(--muted-foreground);
+  background: #8d98b0;
+  border-color: #8d98b0;
 }
-.md-linha[data-estado="cancelado"] b {
-  text-decoration: line-through;
+.md-linha[data-estado="cancelado"] i {
+  border-color: #8d98b0;
 }
 .md-vazio-lista {
   padding: 16px 0;
-  color: var(--muted-foreground);
+  color: var(--md-suave);
   font-size: 14px;
 }
 
@@ -552,25 +533,19 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 330px;
-  margin-bottom: 4px;
+  min-height: 434px;
+  margin-bottom: 8px;
   text-align: center;
   animation: md-fade 0.4s both;
 }
 .md-vazio img {
-  width: 104px;
-  height: 104px;
-  margin-bottom: 10px;
+  width: 110px;
+  height: 110px;
+  margin-bottom: 12px;
   animation: md-gira 14s linear infinite;
 }
 .md-vazio h2 {
-  font-size: 27px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-.md-vazio p {
-  color: var(--muted-foreground);
-  max-width: 24ch;
+  font-size: 28px;
 }
 .md-vazio a {
   display: inline-flex;
@@ -582,6 +557,55 @@
   background: var(--action);
   color: var(--action-foreground);
   font-weight: 600;
+}
+
+/* ── Aviso (azul-marinho, centralizado) ───────────────────── */
+.md-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  z-index: 9;
+  width: min(340px, 90vw);
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #0f1e3d;
+  color: #fff;
+  text-align: center;
+  font-size: 14px;
+  box-shadow: 0 12px 30px rgb(15 30 61 / 0.35);
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.3s;
+}
+.md-toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+.dark .md-toast {
+  background: #14234a;
+}
+@media (min-width: 1024px) {
+  .md-toast {
+    bottom: 24px;
+  }
+}
+.md-toast button {
+  margin: -8px -4px -8px 6px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: #a9c6ff;
+  font: 600 13px var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.md-toast button:focus-visible {
+  outline: 2px solid #2ee6f2;
+  outline-offset: 0;
+  border-radius: 6px;
 }
 
 /* ── Carregando / erro ────────────────────────────────────── */
@@ -602,6 +626,14 @@
   border-radius: 14px;
   background: var(--secondary);
   font-size: 13px;
+}
+
+/* ── Primeira exibição (a "play" do protótipo) ────────────── */
+.md-play .md-baralho {
+  animation: md-deal 0.7s var(--md-ease) both;
+}
+.md-play .md-carta-conteudo {
+  animation: md-fade 0.5s 0.35s both;
 }
 
 /* ── Seletor de estilo (perfil) ───────────────────────────── */
@@ -656,7 +688,7 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  margin: -92px 0 0 -92px;
+  margin: -96px 0 0 -96px;
   transform: scale(0.42);
 }
 .md-estilo strong {
@@ -677,7 +709,7 @@
 @keyframes md-deal {
   from {
     opacity: 0;
-    transform: translateY(26px) rotate(-3deg);
+    transform: translateY(30px) rotate(-4deg);
   }
 }
 @keyframes md-fade {
@@ -691,6 +723,12 @@
     transform: translateY(24px) scale(0.94);
   }
 }
+@keyframes md-entra-linha {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
 
 /* Reduzir movimento: nada gira, desliza ou entra; as cartas só mudam de
    opacidade e os números continuam correndo. */
@@ -698,6 +736,7 @@
   .md-baralho,
   .md-carta,
   .md-carta-conteudo,
+  .md-linha,
   .md-vazio,
   .md-vazio img,
   .md-relogio,
@@ -706,7 +745,7 @@
   }
   .md-relogio *,
   .md-barras i,
-  .md-proximo,
+  .md-toast,
   .md-carta button {
     transition: none !important;
   }
@@ -717,5 +756,8 @@
   .md-carta.md-sai-voltar {
     transform: none !important;
     opacity: 0;
+  }
+  .md-toast {
+    transform: translate(-50%, 0);
   }
 }

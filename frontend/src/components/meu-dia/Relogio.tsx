@@ -61,7 +61,7 @@ export function Relogio({ estilo, progresso, atrasado, rotulo, texto, segundos =
         <svg className="md-rel-marcas" viewBox="0 0 200 200" aria-hidden="true">
           {Array.from({ length: 60 }, (_, i) => {
             const grande = i % 5 === 0;
-            const classe = i === Math.floor(segundos) % 60 && !atrasado ? "s" : i <= progresso * 59 ? "f" : undefined;
+            const classe = i === Math.floor(segundos) % 60 ? "s" : i <= progresso * 59 ? "f" : undefined;
             return (
               <line
                 key={i}

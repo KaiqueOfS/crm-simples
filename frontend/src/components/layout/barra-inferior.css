@@ -90,3 +90,82 @@
     transition: none;
   }
 }
+
+/* ── Cabeçalho do celular ─────────────────────────────────── */
+.md-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(16px + env(safe-area-inset-top)) 18px 0;
+  font-size: 21px;
+}
+.md-topo-logo {
+  flex: none;
+  animation: md-topo-gira 14s linear infinite;
+}
+.md-topo-nome {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+.md-topo-conta {
+  margin: -4px -4px -4px auto;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.md-topo-conta span {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #1d46d2;
+  font: 700 13px var(--font-sans);
+  box-shadow: 0 0 0 1px rgb(15 30 61 / 0.06);
+}
+.dark .md-topo-conta span {
+  background: #14234a;
+  color: var(--orbis-blue);
+  box-shadow: none;
+}
+.md-topo-conta:focus-visible {
+  outline: 2px solid #1d46d2;
+  outline-offset: -2px;
+  border-radius: 50%;
+}
+.dark .md-topo-conta:focus-visible {
+  outline-color: #2ee6f2;
+}
+@keyframes md-topo-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-topo-logo {
+    animation: none;
+  }
+}
+
+/* Meu Dia no celular: mesmo fundo do protótipo (degradê no claro, azul-noite no escuro). */
+@media (max-width: 1023.98px) {
+  /* No protótipo o cabeçalho fica 37px abaixo do topo (16px de margem + 21px de uma linha vazia). */
+  .md-shell[data-hoje] .md-topo {
+    padding-top: calc(37px + env(safe-area-inset-top));
+  }
+  .md-shell[data-hoje] {
+    background: linear-gradient(#e4eafb, #f7f9ff 70%);
+  }
+  .dark .md-shell[data-hoje] {
+    background: #0a1530;
+  }
+}
