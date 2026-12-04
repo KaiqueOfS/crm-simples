@@ -124,6 +124,14 @@ public class GlobalExceptionHandler {
      * Trata acesso a recursos de outro usuário.
      * HTTP 403 Forbidden.
      */
+    @ExceptionHandler(OperacaoIndisponivelNaDemoException.class)
+    public ResponseEntity<Map<String, String>> tratarOperacaoIndisponivelNaDemo(
+            OperacaoIndisponivelNaDemoException ex) {
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("erro", ex.getMessage()));
+    }
+
     @ExceptionHandler(AcessoNegadoException.class)
     public ResponseEntity<Map<String, String>> tratarAcessoNegado(
             AcessoNegadoException ex) {
