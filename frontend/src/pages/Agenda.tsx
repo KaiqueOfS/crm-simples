@@ -187,6 +187,23 @@ export default function Agenda() {
     return `${MESES[mesCalendario]} de ${anoCalendario}`;
   }
 
+  // Texto curto do botão entre as setas (cabe em 320 px): "29 nov – 5 dez",
+  // "6 – 12 dez" ou "Dezembro 2026". O ano entra quando não é o atual.
+  function rotuloNavegacao(): string {
+    if (visao === "mes") return `${MESES[mesCalendario]} ${anoCalendario}`;
+    const semana = datasDaSemana(dataBase);
+    const primeiro = semana[0];
+    const ultimo = semana[6];
+    const mesCurto = (d: Date) => MESES[d.getMonth()].slice(0, 3).toLowerCase();
+    const anoAtual = hoje().getFullYear();
+    const virouAno = primeiro.getFullYear() !== ultimo.getFullYear();
+    const sufixo = virouAno || ultimo.getFullYear() !== anoAtual ? ` ${ultimo.getFullYear()}` : "";
+    if (primeiro.getMonth() === ultimo.getMonth() && !virouAno) {
+      return `${primeiro.getDate()} – ${ultimo.getDate()} ${mesCurto(ultimo)}${sufixo}`;
+    }
+    return `${primeiro.getDate()} ${mesCurto(primeiro)} – ${ultimo.getDate()} ${mesCurto(ultimo)}${sufixo}`;
+  }
+
   function dataPadraoParaNovoCompromisso(): string {
     if (visao === "mes") return dataSelecionada;
     if (visao === "semana") return paraChave(dataBase);
@@ -236,15 +253,12 @@ export default function Agenda() {
 
   async function confirmarExclusao() {
     if (!compromissoParaExcluir) return;
-    try {
-      await agendamentosApi.remove(compromissoParaExcluir.id);
-      toast.success("Compromisso removido");
-      setCompromissoParaExcluir(null);
-      setSelecionadoId(null);
-      await carregarCompromissos();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível remover o compromisso.");
-    }
+    // Se a API recusar, o erro sobe para a confirmação, que mostra o motivo.
+    await agendamentosApi.remove(compromissoParaExcluir.id);
+    setCompromissoParaExcluir(null);
+    setSelecionadoId(null);
+    toast.success("Compromisso removido");
+    await carregarCompromissos();
   }
 
   return (
@@ -253,6 +267,7 @@ export default function Agenda() {
         visao={visao}
         aoMudarVisao={mudarVisao}
         rotuloPeriodo={rotuloPeriodo()}
+        rotuloNavegacao={visao === "hoje" ? "" : rotuloNavegacao()}
         aoAnterior={periodoAnterior}
         aoProximo={proximoPeriodo}
         aoHoje={() => mudarVisao(visao)}
@@ -291,6 +306,8 @@ export default function Agenda() {
               <VisaoSemana
                 compromissos={compromissos}
                 dataBase={dataBase}
+                aoAnterior={periodoAnterior}
+                aoProximo={proximoPeriodo}
                 selecionadoId={selecionadoId}
                 aoSelecionar={alternarSelecao}
                 aoEditar={abrirEdicao}
