@@ -38,13 +38,13 @@ export function Button({
   const variants = {
 
     primary:
-    "bg-action text-action-foreground shadow-[var(--shadow-xs)] hover:opacity-90 active:opacity-95",
+    "bg-action text-action-foreground shadow-[0_12px_22px_-14px_var(--action)] hover:opacity-90 active:opacity-95",
 
     secondary:
     "bg-surface-2 text-foreground border border-border hover:bg-surface-3",
 
     outline:
-      "border border-border-strong bg-transparent text-foreground hover:bg-accent hover:border-border-strong",
+      "bg-secondary text-foreground hover:bg-accent",
 
     ghost:
       "text-foreground hover:bg-accent",
@@ -61,21 +61,23 @@ export function Button({
   const sizes = {
 
     sm:
-      "h-8 px-3 text-sm",
+      "min-h-10 px-3.5 text-sm",
 
     md:
-      "h-10 px-4 text-sm",
+      "min-h-12 px-5 text-[15px]",
 
     lg:
-      "h-12 px-6 text-base"
+      "min-h-[52px] px-6 text-base"
 
   };
 
 
   const classes = cn(
     "inline-flex items-center justify-center",
-    "rounded-full",
-    "font-semibold",
+    "rounded-2xl",
+    "font-bold",
+    "active:scale-[0.96]",
+    "touch-manipulation",
     "orbis-transition",
     "duration-[var(--duration-slow)]",
     "focus:outline-none",

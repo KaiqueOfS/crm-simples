@@ -21,10 +21,9 @@ export const Label = React.forwardRef<
         ref={ref}
         className={cn(
           "text-[13px]",
-          "font-medium",
-          "text-foreground/90",
+          "font-semibold",
+          "text-foreground",
           "leading-none",
-          "tracking-wide",
           "peer-disabled:cursor-not-allowed",
           "peer-disabled:opacity-70",
           className
