@@ -15,7 +15,7 @@ import {
   type LocalAtendimento,
 } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { formatarHora } from "@/lib/datas";
+import { formatarHora, hojeChave, hojeChaveSaoPaulo, proximoHorarioPadrao } from "@/lib/datas";
 import { ClienteCombobox } from "./ClienteCombobox";
 import { SeletorCategoria } from "./SeletorCategoria";
 
@@ -55,7 +55,12 @@ function valoresIniciais(compromisso: Agendamento | null, dataPadrao: string): C
       localAtendimento: compromisso.localAtendimento,
     };
   }
-  return { titulo: "", clienteId: "", data: dataPadrao, hora: "09:00", categoria: "atendimento", localAtendimento: null };
+  // Hoje: próximo horário cheio ou de meia hora (a data avança após a
+  // meia-noite). Outro dia escolhido na Agenda: mantém o dia e começa às 09:00.
+  const agora = proximoHorarioPadrao();
+  const ehHoje = dataPadrao === hojeChaveSaoPaulo() || dataPadrao === hojeChave();
+  const { data, hora } = ehHoje ? agora : { data: dataPadrao, hora: "09:00" };
+  return { titulo: "", clienteId: "", data, hora, categoria: "atendimento", localAtendimento: null };
 }
 
 export function CompromissoDialog({
