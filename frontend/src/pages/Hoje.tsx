@@ -97,18 +97,18 @@ export default function Hoje() {
   return (
     <div className="mx-auto max-w-[1200px] p-4 sm:p-6 lg:p-8">
 
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+      <div className="mb-6 sm:mb-8">
+        <p className="text-sm font-semibold text-orbis-blue">{dataPorExtenso(new Date())}</p>
+        <h1 className="mt-1 text-[1.75rem] font-bold leading-[1.1] text-foreground sm:text-4xl">
           {saudacao()}, tudo pronto para hoje?
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{dataPorExtenso(new Date())}</p>
-        <p className="mt-2 text-sm text-muted-foreground/70">
+        <p className="mt-2 text-sm text-muted-foreground">
           Resumo do seu dia: compromissos e pendências em um só lugar.
         </p>
       </div>
 
       {/* Métricas do dia */}
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:mb-6 sm:grid-cols-3">
         <StatCard
           icon={Calendar}
           color="blue"
@@ -149,45 +149,44 @@ export default function Hoje() {
           ) : carregando ? (
             <SkeletonProximoCompromisso />
           ) : proximo ? (
-            <div
-              className="rounded-2xl border bg-orbis-blue-tint p-6"
-              style={{ borderColor: "color-mix(in oklch, var(--orbis-blue) 22%, transparent)" }}
-            >
-              <p className="mb-3 text-[10px] font-semibold uppercase tracking-widest text-orbis-blue">
+            <div className="dark relative overflow-hidden rounded-3xl bg-brand-gradient p-5 text-on-brand shadow-[var(--shadow-lg)] sm:p-7">
+              <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full border border-[#3B568F]" />
+              <div aria-hidden className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full border border-[#3B568F]" />
+              <p className="relative mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand-cyan">
                 Próximo compromisso
               </p>
-              <div>
-                <p className="text-4xl font-light tracking-tight tabular-nums text-foreground">{formatarHora(proximo.hora)}</p>
-                <p className="mt-2 text-lg font-medium text-foreground">{proximo.titulo}</p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                  <p className="text-sm text-muted-foreground">{proximo.pessoa}</p>
-                  <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", CATEGORIA_CFG[proximo.categoria].selo)}>
+              <div className="relative">
+                <p className="font-display text-6xl font-bold leading-none tracking-tight tabular-nums text-on-brand sm:text-7xl">{formatarHora(proximo.hora)}</p>
+                <p className="mt-3 text-xl font-semibold text-on-brand">{proximo.titulo}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <p className="text-sm text-on-brand-muted">{proximo.pessoa}</p>
+                  <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-semibold", CATEGORIA_CFG[proximo.categoria].selo)}>
                     {CATEGORIA_CFG[proximo.categoria].rotulo}
                   </span>
-                  <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", STATUS_AGENDAMENTO_CFG[proximo.status].selo)}>
+                  <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-semibold", STATUS_AGENDAMENTO_CFG[proximo.status].selo)}>
                     {STATUS_AGENDAMENTO_CFG[proximo.status].rotulo}
                   </span>
                   <LocalAtendimentoBadge localAtendimento={proximo.localAtendimento} />
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Button variant="success" size="sm" disabled={concluindo} onClick={() => void concluirProximo()}>
+              <div className="relative mt-5 flex flex-wrap gap-2">
+                <Button variant="success" size="sm" className="h-10 px-5" disabled={concluindo} onClick={() => void concluirProximo()}>
                   {concluindo ? "Concluindo…" : "Concluir"}
                 </Button>
                 {proximo.clienteId != null && (
-                  <Button variant="outline" size="sm" className="gap-1.5" disabled={abrindoWhatsapp} onClick={() => void abrirWhatsappProximo(proximo.clienteId)}>
+                  <Button variant="outline" size="sm" className="h-10 gap-1.5 px-4" disabled={abrindoWhatsapp} onClick={() => void abrirWhatsappProximo(proximo.clienteId)}>
                     <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
                     WhatsApp
                   </Button>
                 )}
                 {proximo.clienteId != null && (
-                  <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate(`/clientes?clienteId=${proximo.clienteId}`)}>
+                  <Button variant="outline" size="sm" className="h-10 gap-1.5 px-4" onClick={() => navigate(`/clientes?clienteId=${proximo.clienteId}`)}>
                     <Users className="h-4 w-4" strokeWidth={1.75} />
                     Cliente
                   </Button>
                 )}
-                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setFormAberto(true)}>
+                <Button variant="outline" size="sm" className="h-10 gap-1.5 px-4" onClick={() => setFormAberto(true)}>
                   <CalendarClock className="h-4 w-4" strokeWidth={1.75} />
                   Reagendar
                 </Button>
@@ -205,10 +204,10 @@ export default function Hoje() {
         {/* Coluna lateral: agenda completa do dia, sem dado de exemplo */}
         <div className="flex flex-col gap-4">
 
-          <div className="overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-xs)]">
             <div className="border-b border-border px-5 py-4">
-              <h2 className="text-sm font-medium text-foreground">Compromissos de hoje</h2>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
+              <h2 className="text-lg font-bold text-foreground">Compromissos de hoje</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {compromissosHoje.length} agendado{compromissosHoje.length === 1 ? "" : "s"}
               </p>
             </div>
@@ -221,14 +220,14 @@ export default function Hoje() {
               <div className="divide-y divide-border">
                 {compromissosHoje.map((item) => (
                   <div key={item.id} className="flex items-center gap-3 px-5 py-3.5 orbis-transition hover:bg-accent">
-                    <span className="w-11 shrink-0 text-xs font-medium tabular-nums text-muted-foreground">{formatarHora(item.hora)}</span>
+                    <span className="font-display w-12 shrink-0 text-base font-bold tabular-nums text-orbis-blue">{formatarHora(item.hora)}</span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-foreground">{item.titulo}</p>
-                      <p className="truncate text-[11px] text-muted-foreground">{item.pessoa}</p>
+                      <p className="truncate text-xs text-muted-foreground">{item.pessoa}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
                       <LocalAtendimentoBadge localAtendimento={item.localAtendimento} />
-                      <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", STATUS_AGENDAMENTO_CFG[item.status].selo)}>
+                      <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", STATUS_AGENDAMENTO_CFG[item.status].selo)}>
                         {STATUS_AGENDAMENTO_CFG[item.status].rotulo}
                       </span>
                     </div>
