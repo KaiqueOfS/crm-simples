@@ -18,7 +18,7 @@ const NAV_PRINCIPAL = [
   { para: "/clientes",  icone: Users,     rotulo: "Clientes",      curto: "Clientes"   },
   { para: "/agenda",    icone: Calendar,  rotulo: "Agenda",        curto: "Agenda"     },
   { para: "/dashboard", icone: ChartNoAxesColumn, rotulo: "Relatórios", curto: "Relatórios" },
-  { para: "/perfil",    icone: SlidersHorizontal, rotulo: "Configurações", curto: "Ajustes" },
+  { para: "/perfil",    icone: SlidersHorizontal, rotulo: "Ajustes", curto: "Ajustes" },
 ] as const;
 
 /* ─── Componente ─────────────────────────────────────────── */

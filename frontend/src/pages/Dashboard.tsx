@@ -81,7 +81,7 @@ function EtapaFunil({
           ) : (
             clientes.map((cliente) => (
               <div key={cliente.id} className="o-pp">
-                <span className="min-w-0 truncate">{cliente.nome}</span>
+                <span className="min-w-0 line-clamp-2 break-words">{cliente.nome}</span>
                 <button
                   type="button"
                   onClick={() => window.open(linkWhatsapp(cliente.telefone, cliente.nome), "_blank", "noopener,noreferrer")}

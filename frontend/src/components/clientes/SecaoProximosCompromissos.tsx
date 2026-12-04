@@ -84,7 +84,7 @@ export function SecaoProximosCompromissos({
                   <p className="o-mais">
                     {formatarDataCurta(compromisso.data)} · {formatarHora(compromisso.hora)}
                   </p>
-                  <p className="truncate font-semibold text-foreground">{compromisso.titulo}</p>
+                  <p className="line-clamp-2 break-words font-semibold text-foreground">{compromisso.titulo}</p>
                 </div>
                 <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium", cfg.selo)}>
                   {cfg.rotulo}
