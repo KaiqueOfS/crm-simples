@@ -159,6 +159,9 @@
 /* Meu Dia no celular: mesmo fundo do protótipo (degradê no claro, azul-noite no escuro). */
 @media (max-width: 1023.98px) {
   /* No protótipo o cabeçalho fica 37px abaixo do topo (16px de margem + 21px de uma linha vazia). */
+  .md-shell[data-hoje] .md-topo-nome {
+    font-family: "Bricolage Grotesque Var", var(--font-display);
+  }
   .md-shell[data-hoje] .md-topo {
     padding-top: calc(37px + env(safe-area-inset-top));
   }

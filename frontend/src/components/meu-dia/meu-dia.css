@@ -5,6 +5,16 @@
    vinho, se atrasadas), nos dois temas.
    ───────────────────────────────────────────────────────────── */
 
+/* Bricolage Grotesque variável (Google Fonts, licença OFL em assets/fonts).
+   Só o Meu Dia usa: traz o eixo de tamanho óptico (opsz) do protótipo. */
+@font-face {
+  font-family: "Bricolage Grotesque Var";
+  src: url("../../assets/fonts/BricolageGrotesque-variavel.ttf") format("truetype");
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+
 .md-pagina {
   --md-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --md-texto: #0f1e3d;
@@ -32,8 +42,12 @@
   --md-cheio: #6e8bff;
   --md-foco: #2ee6f2;
 }
+.md-pagina,
+.md-shell[data-hoje] {
+  --md-display: "Bricolage Grotesque Var", var(--font-display);
+}
 .md-d {
-  font-family: var(--font-display);
+  font-family: var(--md-display);
   font-weight: 700;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -343,7 +357,7 @@
   opacity: 0.75;
 }
 .md-rel-texto b {
-  font-family: var(--font-display);
+  font-family: var(--md-display, var(--font-display));
   font-weight: 700;
   font-size: 50px;
   line-height: 1.1;
