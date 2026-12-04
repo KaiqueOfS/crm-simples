@@ -1,40 +1,9 @@
 /**
- * Funções puras da tela Meu Dia: textos de tempo relativo, iniciais e plural.
+ * Funções puras da tela Meu Dia: iniciais e plural.
  * Ficam fora do componente para serem fáceis de conferir e de reaproveitar.
  *
- * Importante: quem é "próximo" e quem está "atrasado" é decidido pelo backend
- * (MeuDiaService). Aqui só se formata o texto ("em 56 min", "há 49 min") a
- * partir do relógio do aparelho.
+ * As contas de tempo (contagem, atraso) ficam em relogioMeuDia.ts.
  */
-
-/** "09:30" ou "09:30:00" → minutos desde 00:00 (570). */
-export function minutosDoDia(hora: string): number {
-  const [h, m] = hora.slice(0, 5).split(":").map(Number);
-  return (h || 0) * 60 + (m || 0);
-}
-
-export function minutosAgora(agora: Date): number {
-  return agora.getHours() * 60 + agora.getMinutes();
-}
-
-function duracao(minutos: number): string {
-  if (minutos < 60) return `${minutos} min`;
-  const h = Math.floor(minutos / 60);
-  const m = minutos % 60;
-  return m === 0 ? `${h} h` : `${h} h ${m}`;
-}
-
-/** "agora", "em 56 min", "em 2 h 56". */
-export function textoFaltam(minutos: number): string {
-  if (minutos <= 0) return "agora";
-  return `em ${duracao(minutos)}`;
-}
-
-/** "Atrasado há 49 min", "Atrasado há 2 h 10". Relógio divergente → só "Atrasado". */
-export function textoAtraso(minutos: number): string {
-  if (minutos <= 0) return "Atrasado";
-  return `Atrasado há ${duracao(minutos)}`;
-}
 
 export function plural(n: number, singular: string, pluralTxt: string): string {
   return n === 1 ? singular : pluralTxt;

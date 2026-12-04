@@ -3,17 +3,6 @@ import { useEffect, useState } from "react";
 const CHAVE = "orbis.splash";
 const DURACAO_MS = 900;
 
-let fimDaAbertura = 0;
-
-/**
- * Quanto falta (em segundos) para a abertura da marca começar a se dissolver
- * (~60% da duração). A tela que entra por baixo usa isso para começar a sua
- * própria entrada nesse momento, em vez de animar escondida atrás da abertura.
- */
-export function esperaDaAberturaEmSegundos(): number {
-  return Math.max(0, fimDaAbertura - Date.now() - DURACAO_MS * 0.4) / 1000;
-}
-
 function deveMostrar(): boolean {
   if (typeof window === "undefined") return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
@@ -32,9 +21,7 @@ function deveMostrar(): boolean {
  */
 export function SplashOrbis() {
   const [visivel, setVisivel] = useState(() => {
-    const mostrar = deveMostrar();
-    if (mostrar) fimDaAbertura = Date.now() + DURACAO_MS;
-    return mostrar;
+    return deveMostrar();
   });
 
   useEffect(() => {
