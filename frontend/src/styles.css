@@ -48,6 +48,7 @@
   --color-border:                  var(--border);
   --color-border-strong:           var(--border-strong);
   --color-input:                   var(--input);
+  --color-field-border:            var(--field-border);
   --color-ring:                    var(--ring);
 
   --color-sidebar:                     var(--sidebar);
@@ -172,6 +173,7 @@
   --border:               #E1E5EE;
   --border-strong:        #B8C3DA;
   --input:                #FFFFFF;
+  --field-border:         #7D8BA8; /* borda de campo: 3,4:1 sobre branco (WCAG 1.4.11) */
   --ring:                 #1D46D2;
 
   --sidebar:              #FFFFFF;
@@ -226,6 +228,7 @@
   --border:               rgb(255 255 255 / 0.12);
   --border-strong:        rgb(255 255 255 / 0.24);
   --input:                #0A1429;
+  --field-border:         #6B7FA6; /* 4,6:1 sobre o campo escuro */
   --ring:                 #2EE6F2;
 
   --sidebar:              #0C1731;

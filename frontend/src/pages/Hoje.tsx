@@ -133,7 +133,7 @@ export default function Hoje() {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
 
         {/* Coluna principal: próximo compromisso */}
         <div className="flex flex-col gap-4">
@@ -219,17 +219,17 @@ export default function Hoje() {
             ) : (
               <div className="divide-y divide-border">
                 {compromissosHoje.map((item) => (
-                  <div key={item.id} className="flex items-center gap-3 px-5 py-3.5 orbis-transition hover:bg-accent">
-                    <span className="font-display w-12 shrink-0 text-base font-bold tabular-nums text-orbis-blue">{formatarHora(item.hora)}</span>
+                  <div key={item.id} className="flex items-start gap-3 px-5 py-4 orbis-transition hover:bg-accent">
+                    <span className="font-display w-12 shrink-0 pt-px text-base font-bold tabular-nums text-orbis-blue">{formatarHora(item.hora)}</span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-foreground">{item.titulo}</p>
+                      <p className="text-sm font-semibold leading-snug text-foreground">{item.titulo}</p>
                       <p className="truncate text-xs text-muted-foreground">{item.pessoa}</p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <LocalAtendimentoBadge localAtendimento={item.localAtendimento} />
-                      <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", STATUS_AGENDAMENTO_CFG[item.status].selo)}>
-                        {STATUS_AGENDAMENTO_CFG[item.status].rotulo}
-                      </span>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", STATUS_AGENDAMENTO_CFG[item.status].selo)}>
+                          {STATUS_AGENDAMENTO_CFG[item.status].rotulo}
+                        </span>
+                        <LocalAtendimentoBadge localAtendimento={item.localAtendimento} />
+                      </div>
                     </div>
                   </div>
                 ))}

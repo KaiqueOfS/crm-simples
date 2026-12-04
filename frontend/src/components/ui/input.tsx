@@ -22,14 +22,14 @@ export const Input = React.forwardRef<
         type={type}
         className={cn(
           "flex h-11 w-full rounded-xl",
-          "border border-border",
+          "border border-field-border",
           "bg-input text-foreground",
           "px-4 py-2",
           "text-sm",
           "placeholder:text-muted-foreground",
           "orbis-transition",
           "outline-none",
-          "hover:border-border-strong",
+          "hover:border-foreground/60",
           "focus:border-ring",
           "focus:ring-4",
           "focus:ring-ring/15",

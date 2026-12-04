@@ -154,7 +154,7 @@ export function AppShell({ children, nomeUsuario }: { children: React.ReactNode;
         </nav>
 
         {/* No celular o painel não tem links: o espaço fica vazio acima da conta */}
-        <div className="flex-1 lg:hidden" />
+        <p className="flex-1 px-5 pt-5 text-sm text-muted-foreground lg:hidden">Conta e preferências</p>
 
         <div className="pb-[env(safe-area-inset-bottom)]">{blocoConta}</div>
       </aside>
