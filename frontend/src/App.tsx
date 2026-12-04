@@ -1,3 +1,4 @@
+import { lerPreferencias } from "@/lib/preferencias";
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
@@ -104,7 +105,7 @@ export default function App() {
         <Route path="/perfil"    element={<Protegida><Perfil /></Protegida>} />
 
         {/* Qualquer rota desconhecida volta para /hoje se autenticado, senão para / */}
-        <Route path="*" element={<Navigate to={getToken() ? "/hoje" : "/"} replace />} />
+        <Route path="*" element={<Navigate to={getToken() ? lerPreferencias().inicio : "/"} replace />} />
       </Routes>
 
       <Toaster />

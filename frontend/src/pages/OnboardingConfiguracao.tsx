@@ -1,3 +1,4 @@
+import { lerPreferencias } from "@/lib/preferencias";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Building2, Car, Repeat } from "lucide-react";
@@ -44,7 +45,7 @@ export default function OnboardingConfiguracao() {
     setOcupado(true);
     try {
       await configuracaoUsuarioApi.salvar(selecionado);
-      navigate("/hoje", { replace: true });
+      navigate(lerPreferencias().inicio, { replace: true });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Não foi possível salvar sua configuração.");
     } finally {

@@ -380,7 +380,7 @@ function DetalheConteudo({
           </div>
         )}
         <SecaoObservacoes cliente={cliente} />
-        <SecaoProximosCompromissos clienteId={cliente.id} telefoneCliente={cliente.telefone} />
+        <SecaoProximosCompromissos clienteId={cliente.id} telefoneCliente={cliente.telefone} nomeCliente={cliente.nome} />
         <SecaoHistorico clienteId={cliente.id} />
         {/*
           Próximas seções (arquivos e integração com Financeiro) entram aqui
@@ -393,7 +393,7 @@ function DetalheConteudo({
       {/* Ações rápidas */}
       <div className="flex flex-col gap-2 border-t border-border p-4">
         <div className="flex gap-2">
-          <Button variant="outline" className="flex-1 gap-2" onClick={() => window.open(linkWhatsapp(cliente.telefone), "_blank", "noopener,noreferrer")}>
+          <Button variant="outline" className="flex-1 gap-2" onClick={() => window.open(linkWhatsapp(cliente.telefone, cliente.nome), "_blank", "noopener,noreferrer")}>
             <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
             WhatsApp
           </Button>

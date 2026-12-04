@@ -1,3 +1,5 @@
+import { mensagemWhatsapp } from "@/lib/preferencias";
+
 /**
  * Formata um telefone brasileiro para o formato exigido pelo WhatsApp Web/app
  * (wa.me): só dígitos, com o DDI 55 na frente quando ainda não tem um.
@@ -10,8 +12,10 @@ export function formatarTelefoneWhatsApp(telefone: string): string {
 }
 
 /** Link para abrir uma conversa no WhatsApp Web/app a partir de um telefone já cadastrado. */
-export function linkWhatsapp(telefone: string): string {
-  return `https://wa.me/${formatarTelefoneWhatsApp(telefone)}`;
+export function linkWhatsapp(telefone: string, nomeCliente?: string | null): string {
+  const base = `https://wa.me/${formatarTelefoneWhatsApp(telefone)}`;
+  const texto = mensagemWhatsapp(nomeCliente);
+  return texto ? `${base}?text=${encodeURIComponent(texto)}` : base;
 }
 
 /**

@@ -1,3 +1,4 @@
+import { usarSegundos } from "@/lib/preferencias";
 /**
  * Contas de tempo do Meu Dia, sempre no horário de Brasília.
  *
@@ -56,8 +57,13 @@ function diaEmSegundos(chave: string): number {
 const dois = (n: number) => String(n).padStart(2, "0");
 
 /** "04:05" (< 1 h) ou "2:05:09" (≥ 1 h), sempre com segundos. */
-export function formatarContagem(segundos: number): string {
+export function formatarContagem(segundos: number, comSegundos = true): string {
   const s = Math.abs(Math.trunc(segundos));
+  if (!comSegundos) {
+    // Relógio mais calmo: minutos arredondados para cima ("12 min", "2h05").
+    const min = Math.ceil(s / 60);
+    return min < 60 ? `${min} min` : `${Math.floor(min / 60)}h${dois(min % 60)}`;
+  }
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   return h > 0 ? `${h}:${dois(m)}:${dois(s % 60)}` : `${dois(m)}:${dois(s % 60)}`;
@@ -82,7 +88,7 @@ export interface SituacaoCarta {
  *  - atrasado há 1 h ou mais: "atrasado desde HH:MM", sem segundos; se o
  *    horário é de outro dia, a data vem junto ("atrasado desde 02/12," e 14:00).
  */
-export function situacaoDaCarta(data: string, hora: string, agora: AgoraSP): SituacaoCarta {
+export function situacaoDaCarta(data: string, hora: string, agora: AgoraSP, comSegundos = usarSegundos()): SituacaoCarta {
   const alvo = diaEmSegundos(data) + segundosDaHora(hora);
   const atual = diaEmSegundos(agora.data) + agora.segundos;
   const falta = alvo - atual;
@@ -91,7 +97,7 @@ export function situacaoDaCarta(data: string, hora: string, agora: AgoraSP): Sit
     return {
       atrasado: false,
       rotulo: "começa em",
-      texto: formatarContagem(falta),
+      texto: formatarContagem(falta, comSegundos),
       segundos: falta,
       progresso: Math.max(0.02, 1 - Math.min(falta / JANELA_SEGUNDOS, 1)),
     };
@@ -99,7 +105,7 @@ export function situacaoDaCarta(data: string, hora: string, agora: AgoraSP): Sit
 
   const atraso = -falta;
   if (atraso < LIMITE_CONTAGEM_ATRASO) {
-    return { atrasado: true, rotulo: "atrasado há", texto: formatarContagem(atraso), segundos: atraso, progresso: 1 };
+    return { atrasado: true, rotulo: "atrasado há", texto: formatarContagem(atraso, comSegundos), segundos: atraso, progresso: 1 };
   }
   const [, mes, dia] = data.split("-");
   return {
@@ -120,5 +126,8 @@ export function textoAtrasoDaLinha(data: string, hora: string, agora: AgoraSP): 
 }
 
 export function reduzirMovimento(): boolean {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    typeof window !== "undefined" &&
+    (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm"))
+  );
 }

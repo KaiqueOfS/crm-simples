@@ -22,9 +22,9 @@
   --md-dica: #5b6885;
   --md-risca: #d9e0f2;
   --md-trilho: #cdd6ef;
-  --md-cheio: #1d46d2;
-  --md-anel: #1d46d2;
-  --md-foco: #1d46d2;
+  --md-cheio: var(--cor-k, #1d46d2);
+  --md-anel: var(--cor-k, #1d46d2);
+  --md-foco: var(--cor-k, #1d46d2);
   margin-inline: auto;
   max-width: 34rem;
   padding: 18px 18px 24px;
@@ -39,7 +39,7 @@
   --md-dica: #a9b6d4;
   --md-risca: #223258;
   --md-trilho: #223258;
-  --md-cheio: #6e8bff;
+  --md-cheio: var(--cor-k-claro, #6e8bff);
   --md-foco: #2ee6f2;
 }
 .md-pagina,
@@ -648,70 +648,6 @@
 }
 .md-play .md-carta-conteudo {
   animation: md-fade 0.5s 0.35s both;
-}
-
-/* ── Seletor de estilo (perfil) ───────────────────────────── */
-.md-estilos {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-@media (min-width: 640px) {
-  .md-estilos {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.md-estilo {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 8px 12px;
-  border: 1px solid var(--field-border);
-  border-radius: 18px;
-  cursor: pointer;
-  text-align: center;
-  transition: border-color 0.15s, background-color 0.15s;
-}
-.md-estilo input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  cursor: pointer;
-}
-.md-estilo:has(input:checked) {
-  border-color: var(--orbis-blue);
-  box-shadow: inset 0 0 0 1px var(--orbis-blue);
-  background: var(--secondary);
-}
-.md-estilo:has(input:focus-visible) {
-  outline: 3px solid var(--ring);
-  outline-offset: 2px;
-}
-.md-estilo-previa {
-  position: relative;
-  width: 84px;
-  height: 84px;
-  border-radius: 50%;
-  background: #0f1e3d;
-  overflow: hidden;
-  pointer-events: none;
-}
-.md-estilo-previa .md-relogio {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  margin: -96px 0 0 -96px;
-  transform: scale(0.42);
-}
-.md-estilo strong {
-  font-size: 14px;
-}
-.md-estilo small {
-  font-size: 12px;
-  color: var(--muted-foreground);
-  line-height: 1.3;
 }
 
 /* ── Movimento ────────────────────────────────────────────── */

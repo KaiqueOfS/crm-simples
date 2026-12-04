@@ -1,3 +1,4 @@
+import { lerPreferencias } from "@/lib/preferencias";
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getToken } from "@/lib/api";
@@ -8,7 +9,7 @@ export default function Landing() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (getToken()) navigate("/hoje", { replace: true });
+    if (getToken()) navigate(lerPreferencias().inicio, { replace: true });
   }, [navigate]);
 
   return (

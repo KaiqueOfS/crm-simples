@@ -24,7 +24,7 @@ export function useAbrirWhatsappDoCliente() {
     if (aba) aba.opener = null;
     try {
       const cliente = await clientesApi.get(clienteId);
-      const link = linkWhatsapp(cliente.telefone);
+      const link = linkWhatsapp(cliente.telefone, cliente.nome);
       if (aba) aba.location.href = link;
       else window.open(link, "_blank", "noopener,noreferrer");
     } catch (err) {

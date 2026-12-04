@@ -6,6 +6,7 @@ const DURACAO_MS = 900;
 function deveMostrar(): boolean {
   if (typeof window === "undefined") return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  if (document.documentElement.classList.contains("calm")) return false;
   try {
     return window.sessionStorage.getItem(CHAVE) === null;
   } catch {

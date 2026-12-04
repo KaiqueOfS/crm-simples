@@ -96,7 +96,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: calc(16px + env(safe-area-inset-top)) 18px 0;
+  padding: calc(18px + env(safe-area-inset-top)) 20px 0;
   font-size: 21px;
 }
 .md-topo-logo {
@@ -128,7 +128,7 @@
   place-items: center;
   border-radius: 50%;
   background: #fff;
-  color: #1d46d2;
+  color: var(--cor-k, #1d46d2);
   font: 700 13px var(--font-sans);
   box-shadow: 0 0 0 1px rgb(15 30 61 / 0.06);
 }
@@ -138,7 +138,7 @@
   box-shadow: none;
 }
 .md-topo-conta:focus-visible {
-  outline: 2px solid #1d46d2;
+  outline: 2px solid var(--cor-k, #1d46d2);
   outline-offset: -2px;
   border-radius: 50%;
 }
@@ -163,12 +163,19 @@
     font-family: "Bricolage Grotesque Var", var(--font-display);
   }
   .md-shell[data-hoje] .md-topo {
-    padding-top: calc(37px + env(safe-area-inset-top));
+    padding: calc(37px + env(safe-area-inset-top)) 18px 0;
   }
-  .md-shell[data-hoje] {
-    background: linear-gradient(#e4eafb, #f7f9ff 70%);
+  .md-shell {
+    background: linear-gradient(#e4eafb, #f7f9ff 60%);
   }
-  .dark .md-shell[data-hoje] {
+  .dark .md-shell {
     background: #0a1530;
+  }
+}
+
+/* O cabeçalho é só do celular (a classe do Tailwind perde para este CSS sem camada). */
+@media (min-width: 1024px) {
+  .md-topo {
+    display: none;
   }
 }
