@@ -179,3 +179,11 @@
     display: none;
   }
 }
+
+/* 320 px (e texto Grande): rótulos um pouco menores para "Relatórios" caber inteiro. */
+@media (max-width: 340px) {
+  .md-tab {
+    font-size: 10.5px;
+    padding-inline: 0;
+  }
+}

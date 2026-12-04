@@ -70,7 +70,7 @@ export function SecaoHistorico({ clienteId }: { clienteId: number }) {
                     <Check className="h-3 w-3" strokeWidth={2} />
                     {statusCfg.rotulo}
                   </span>
-                  <p className="truncate font-semibold text-foreground">{compromisso.titulo}</p>
+                  <p className="line-clamp-2 break-words font-semibold text-foreground">{compromisso.titulo}</p>
                   <p className="o-mais">
                     {formatarDataLonga(compromisso.data)} · {formatarHora(compromisso.hora)}
                   </p>

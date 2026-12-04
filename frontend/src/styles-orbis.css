@@ -641,20 +641,26 @@ textarea.o-campo {
   flex: 1;
   min-width: 0;
 }
+/* Nomes e títulos: até duas linhas (com texto Grande e em 320 px), sem
+   empurrar o layout; o que passar disso termina em reticências. */
 .o-rt b {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   font-weight: 600;
   font-size: 15.5px;
   line-height: 1.3;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .o-rt em {
   display: block;
   font-style: normal;
   font-size: 13px;
   color: var(--muted-foreground);
+  /* telefone nunca quebra no meio */
+  white-space: nowrap;
 }
 .o-chev {
   width: 16px;
@@ -1084,10 +1090,13 @@ textarea.o-campo {
 }
 .o-evh .o-rt b,
 .o-evh .o-rt em {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .o-evh .o-rt b {
   font-weight: 700;
@@ -1815,4 +1824,17 @@ body:has(.md-shell) {
   min-height: 2.75rem;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Telas de 320 px (ainda mais com texto Grande): linha de cliente mais
+   compacta para sobrar espaço ao nome. */
+@media (max-width: 340px) {
+  .o-row {
+    gap: 8px;
+    padding: 12px 10px;
+  }
+  .o-row .o-tag {
+    padding: 2px 7px;
+    font-size: 10.5px;
+  }
 }
