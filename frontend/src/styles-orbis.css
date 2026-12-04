@@ -1594,3 +1594,93 @@ textarea.o-campo {
   margin-top: 8px;
   min-height: 46px;
 }
+
+/* ───────── Primeiro acesso ───────── */
+.o-opts {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0;
+}
+.o-opt {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46px 1fr 20px;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--o-card);
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 12px 24px -20px rgba(15, 30, 61, 0.5), 0 0 0 1px var(--field-border) inset;
+  transition: box-shadow 0.2s, background 0.2s, transform 0.12s;
+}
+.dark .o-opt {
+  background: #14234a;
+}
+.o-opt input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.o-opt:active {
+  transform: scale(0.98);
+}
+.o-opt:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.o-opt b {
+  display: block;
+}
+.o-opt em {
+  display: block;
+  font-style: normal;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.o-ob {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--secondary);
+  color: var(--orbis-blue);
+}
+.o-ob svg {
+  width: 22px;
+  height: 22px;
+}
+.o-rd {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #8794b0;
+  transition: border 0.2s;
+}
+.o-opt.on {
+  background: #0f1e3d;
+  color: #fff;
+  transform: scale(1.02);
+  box-shadow: 0 16px 30px -18px rgba(15, 30, 61, 0.8);
+}
+.o-opt.on em {
+  color: #c9d3ea;
+}
+.o-opt.on .o-ob {
+  background: rgba(255, 255, 255, 0.12);
+  color: #2ee6f2;
+}
+.o-opt.on .o-rd {
+  border: 6px solid #2ee6f2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .o-opt {
+    transition: none;
+  }
+}
