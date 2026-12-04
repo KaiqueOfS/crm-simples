@@ -899,3 +899,445 @@ textarea.o-campo {
   color: var(--muted-foreground);
   background: var(--secondary);
 }
+
+/* ───────── Agenda ───────── */
+.o-pg-agenda {
+  max-width: 34rem;
+}
+@media (min-width: 1024px) {
+  .o-pg-agenda {
+    max-width: 44rem;
+  }
+}
+.o-seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  position: relative;
+  margin-bottom: 16px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #dde4f7;
+}
+.dark .o-seg {
+  background: #14234a;
+}
+.o-seg button {
+  position: relative;
+  min-height: 40px;
+  border: 0;
+  background: none;
+  font: 600 14px var(--font-sans);
+  color: var(--muted-foreground);
+  cursor: pointer;
+  touch-action: manipulation;
+  border-radius: 11px;
+}
+.o-seg button.on {
+  color: var(--ink);
+}
+.dark .o-seg button.on {
+  color: #fff;
+}
+.o-seg button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.o-pilula {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 3px 10px -4px rgba(15, 30, 61, 0.3);
+  transition: transform 0.32s var(--o-ease);
+}
+.dark .o-pilula {
+  background: var(--primary);
+}
+.o-nav-periodo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.o-nav-periodo button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--o-card);
+  color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--field-border) inset;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.o-nav-periodo button:active {
+  transform: scale(0.96);
+}
+.o-nav-periodo button svg {
+  width: 20px;
+  height: 20px;
+}
+.o-nav-periodo .o-nav-hoje {
+  flex: 1;
+  font: 600 14px var(--font-sans);
+}
+.o-nav-periodo button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Cartão de compromisso */
+.o-ev {
+  --c: var(--orbis-blue);
+  position: relative;
+  margin-bottom: 9px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--o-card);
+  color: var(--foreground);
+  box-shadow: 0 14px 24px -20px rgba(15, 30, 61, 0.55);
+  transition: transform 0.3s var(--o-ease), box-shadow 0.3s;
+}
+.o-ev-p {
+  --c: #7c4ddb;
+}
+.o-ev-a {
+  --c: #e29a2d;
+}
+.o-ev-g {
+  --c: #1e9e5a;
+}
+.o-ev-r {
+  --c: #d92d20;
+}
+.o-ev-n {
+  --c: #8d98b0;
+}
+.o-ev::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--c);
+}
+.dark .o-ev {
+  background: #14234a;
+  box-shadow: none;
+}
+.o-evh {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 13px 14px 13px 18px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.o-evh:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+  border-radius: 20px;
+}
+.o-evh time {
+  flex: none;
+  font-weight: 700;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.o-evh .o-rt {
+  min-width: 0;
+  flex: 1;
+}
+.o-evh .o-rt b,
+.o-evh .o-rt em {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.o-evh .o-rt b {
+  font-weight: 700;
+  font-size: 15px;
+}
+.o-evh .o-rt em {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.o-tag-n {
+  background: #eceff6;
+  color: #55607a;
+}
+.dark .o-tag-n {
+  background: #223258;
+  color: #c4cee6;
+}
+.o-evx {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s var(--o-ease);
+}
+.o-evx > div {
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0.32s;
+}
+.o-ev.open .o-evx {
+  grid-template-rows: 1fr;
+}
+.o-ev.open .o-evx > div {
+  visibility: visible;
+}
+.o-evx p {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 0 18px 10px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.o-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 14px;
+}
+.o-mb {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--secondary);
+  color: var(--foreground);
+  font: 700 13px var(--font-sans);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.o-mb:active {
+  transform: scale(0.96);
+}
+.o-mb:disabled {
+  opacity: 0.5;
+}
+.o-mb svg {
+  width: 15px;
+  height: 15px;
+}
+.o-mb-azul {
+  flex-basis: 100%;
+  background: var(--orbis-blue);
+  color: #fff;
+}
+.o-mb-verm {
+  color: #d92d20;
+}
+.o-mb:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.o-ev.done .o-rt b,
+.o-ev.done time {
+  color: #6b7690;
+}
+.o-ev.done::before {
+  background: #8d98b0;
+}
+/* Aberto: cartão azul-marinho (vermelho se atrasado), como no protótipo */
+.o-ev.open {
+  background: radial-gradient(120% 80% at 100% 0, #21479f, transparent 62%), #0f1e3d;
+  color: #fff;
+  transform: scale(1.015);
+  box-shadow: 0 22px 34px -18px rgba(15, 30, 61, 0.7);
+}
+.o-ev-r.open {
+  background: radial-gradient(120% 90% at 100% 0, #a62a1e, transparent 62%), #3a0f16;
+}
+.o-ev.open::before {
+  display: none;
+}
+.o-ev.open .o-rt em,
+.o-ev.open .o-evx p,
+.o-ev.open.done .o-rt b,
+.o-ev.open.done time {
+  color: #d5ddf0;
+}
+.o-ev.open .o-tag {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.o-ev.open .o-mb {
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+}
+.o-ev.open .o-mb-azul {
+  background: #fff;
+  color: #0f1e3d;
+}
+.o-ev.open .o-mb-verm {
+  color: #ffb3aa;
+}
+
+/* Semana */
+.o-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.o-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 0;
+  border-radius: 14px;
+  background: var(--o-card);
+}
+.dark .o-day {
+  background: #14234a;
+}
+.o-day small {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.o-day b {
+  font-variant-numeric: tabular-nums;
+}
+.o-day.on {
+  background: #0f1e3d;
+  color: #fff;
+}
+.dark .o-day.on {
+  background: var(--primary);
+}
+.o-day.on small {
+  color: #9fc4ff;
+}
+.o-day > span:not(.sr-only),
+.o-cell > span {
+  display: flex;
+  gap: 2px;
+  height: 5px;
+}
+.o-day i,
+.o-cell i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--orbis-blue);
+}
+.o-pt-p {
+  background: #7c4ddb !important;
+}
+.o-pt-a {
+  background: #e29a2d !important;
+}
+.o-pt-g {
+  background: #1e9e5a !important;
+}
+.o-pt-r {
+  background: #d92d20 !important;
+}
+.o-pt-n {
+  background: #8d98b0 !important;
+}
+
+/* Mês */
+.o-cal {
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--o-card);
+  box-shadow: 0 18px 30px -24px rgba(15, 30, 61, 0.6);
+}
+.dark .o-cal {
+  background: #14234a;
+  box-shadow: none;
+}
+.o-wk,
+.o-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+.o-wk span {
+  padding: 4px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.o-grid {
+  gap: 2px;
+}
+.o-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: 600 14px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.o-cell.hoje {
+  color: var(--orbis-blue);
+}
+.o-cell.on {
+  background: #0f1e3d;
+  color: #fff;
+}
+.dark .o-cell.on {
+  background: var(--primary);
+}
+.o-cell:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+@media (min-width: 1024px) {
+  .o-pg-agenda:has(.o-mes) {
+    max-width: 1200px;
+  }
+  .o-mes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 24px;
+    align-items: start;
+  }
+  .o-mes .o-h3:first-child {
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .o-ev,
+  .o-evx,
+  .o-pilula {
+    transition: none;
+  }
+}
