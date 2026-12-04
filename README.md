@@ -167,6 +167,14 @@ Entre com `demo@example.com` (a tela de login oferece um botão que preenche as 
 
 No perfil `demo` a conta é compartilhada por todos os visitantes, então o **cadastro de novas contas e a alteração de nome/senha ficam bloqueados** (HTTP 403 no backend e telas ajustadas). Não existem endpoints de exclusão de conta nem de troca de e-mail, e "Esqueci minha senha" é só um aviso na interface. Fora do perfil `demo` nada disso muda.
 
+### Publicar a demonstração no Render (plano gratuito)
+
+O arquivo [`render.yaml`](render.yaml) descreve um serviço web Docker no plano `free`, com `SPRING_PROFILES_ACTIVE=demo`, health check em `/api/health` e `JWT_SECRET` gerado pelo próprio Render (nenhum segredo fica no repositório). Para usar: no painel do Render, **New → Blueprint**, aponte para o repositório e confirme. O deploy automático está desligado (`autoDeployTrigger: "off"`).
+
+Limites do plano gratuito (documentação oficial do Render, conferida em 04/12/2026 — reconfira antes de publicar): 0,1 CPU e 512 MB de RAM; o serviço dorme após 15 minutos sem tráfego e leva cerca de 1 minuto para acordar; 750 horas gratuitas por mês; disco efêmero. A documentação lida não afirma explicitamente que o plano gratuito aceita serviços Docker, então isso precisa ser confirmado no próprio painel ao criar o serviço.
+
+Uso de memória medido (jar no perfil `demo`, JDK 21 no Windows, após ~160 requisições): com `-Xmx256m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC` o processo ficou em ~350 MB de working set (memória nativa reservada pela JVM: ~434 MB); com heap de 358 MB (70% de 512 MB) ficou em ~400 MB. É uma estimativa: não substitui testar o `Dockerfile` no Render (Linux/Alpine e CPU de 0,1 podem se comportar diferente, principalmente na inicialização).
+
 ## Endpoints principais
 
 Todas as rotas abaixo começam com `/api`. As rotas marcadas como **Sim** exigem o cabeçalho `Authorization: Bearer <token>`.
