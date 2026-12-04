@@ -12,22 +12,13 @@ const VALUE_CLASS: Record<StatColor, string> = {
   default: "text-foreground",
 };
 
-const DOT_CLASS: Record<StatColor, string> = {
-  blue:    "bg-orbis-blue",
-  green:   "bg-orbis-green",
-  amber:   "bg-orbis-amber",
-  red:     "bg-orbis-red",
-  purple:  "bg-orbis-purple",
-  default: "bg-muted-foreground",
-};
-
 const ICON_BG_CLASS: Record<StatColor, string> = {
-  blue:    "bg-orbis-blue-tint border border-orbis-blue-tint",
-  green:   "bg-orbis-green-tint border border-orbis-green-tint",
-  amber:   "bg-orbis-amber-tint border border-orbis-amber-tint",
-  red:     "bg-orbis-red-tint border border-orbis-red-tint",
-  purple:  "bg-orbis-purple-tint border border-orbis-purple-tint",
-  default: "bg-surface-1 border border-border",
+  blue:    "bg-orbis-blue-tint text-orbis-blue",
+  green:   "bg-orbis-green-tint text-orbis-green",
+  amber:   "bg-orbis-amber-tint text-orbis-amber",
+  red:     "bg-orbis-red-tint text-orbis-red",
+  purple:  "bg-orbis-purple-tint text-orbis-purple",
+  default: "bg-surface-1 text-muted-foreground",
 };
 
 interface StatCardProps {
@@ -42,30 +33,37 @@ interface StatCardProps {
 
 export function StatCard({ label, value, sub, color = "default", icon: Icon, onClick, className }: StatCardProps) {
   const Tag = onClick ? "button" : "div";
+  // Números ganham o corpo grande da marca; textos ("Em breve") ficam menores.
+  const ehNumero = typeof value === "number";
 
   return (
     <Tag
       onClick={onClick}
       className={cn(
-        "flex flex-col gap-3 rounded-xl border border-border bg-card p-4 text-left orbis-transition",
-        onClick && "cursor-pointer hover:shadow-[var(--shadow-sm)]",
+        "flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-left shadow-[var(--shadow-xs)] orbis-transition",
+        onClick && "cursor-pointer hover:shadow-[var(--shadow-md)]",
         className
       )}
     >
-      <div className="flex items-center justify-between">
+      <div className="flex items-center gap-2.5">
         {Icon && (
-          <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg", ICON_BG_CLASS[color])}>
-            <Icon className="h-4 w-4" strokeWidth={1.75} />
+          <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", ICON_BG_CLASS[color])}>
+            <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
           </div>
         )}
-        <div className={cn("ml-auto h-1.5 w-1.5 rounded-full", DOT_CLASS[color])} />
+        <p className="text-sm font-semibold leading-tight text-foreground">{label}</p>
       </div>
       <div>
-        <p className={cn("text-2xl font-light tracking-tight tabular-nums", VALUE_CLASS[color])}>
+        <p
+          className={cn(
+            "font-display font-bold leading-none tracking-tight tabular-nums",
+            ehNumero ? "text-4xl" : "text-2xl",
+            VALUE_CLASS[color],
+          )}
+        >
           {value}
         </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">{label}</p>
-        {sub && <p className="mt-1 text-[11px] text-muted-foreground/60">{sub}</p>}
+        {sub && <p className="mt-2 text-xs text-muted-foreground">{sub}</p>}
       </div>
     </Tag>
   );
