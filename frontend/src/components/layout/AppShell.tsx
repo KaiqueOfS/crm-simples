@@ -103,7 +103,7 @@ export function AppShell({ children, nomeUsuario }: { children: React.ReactNode;
   );
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-background">
+    <div className="md-shell flex h-dvh overflow-hidden bg-background" data-hoje={path === "/hoje" ? "" : undefined}>
       {/* Fundo do painel da conta (celular) */}
       {contaAberta && (
         <div
@@ -169,19 +169,16 @@ export function AppShell({ children, nomeUsuario }: { children: React.ReactNode;
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Cabeçalho (celular): marca à esquerda, conta à direita */}
-        <header className="flex shrink-0 items-center justify-between border-b border-border bg-background px-4 pt-[env(safe-area-inset-top)] lg:hidden">
-          <div className="flex h-14 items-center">
-            <OrbisLogo size={28} />
-          </div>
+        <header className="md-topo shrink-0 lg:hidden">
+          <img src="/logo-orbis.svg" width={30} height={30} alt="" decoding="async" className="md-topo-logo" />
+          <strong className="md-topo-nome">Orbis</strong>
           <button
             onClick={() => setContaAberta(true)}
-            className="flex h-11 w-11 items-center justify-center rounded-full"
+            className="md-topo-conta"
             aria-label="Abrir conta e preferências"
             aria-expanded={contaAberta}
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full avatar-gradient text-[13px] font-bold text-white">
-              {avatar}
-            </span>
+            <span>{avatar}</span>
           </button>
         </header>
 

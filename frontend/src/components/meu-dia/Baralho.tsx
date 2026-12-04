@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronRight, Clock, MessageCircle } from "lucide-react";
 import type { Agendamento } from "@/lib/api";
 import type { EstiloRelogio } from "@/lib/estiloRelogio";
 import { reduzirMovimento, situacaoDaCarta, type AgoraSP } from "@/lib/relogioMeuDia";
@@ -116,17 +115,17 @@ export function Baralho({ fila, posicao, total, agora, estilo, abrindoWhatsapp, 
         ))}
       </div>
 
-      <div className="md-baralho-pe">
-        <span className="md-contador" aria-live="polite">
-          {posicao} de {total}
-        </span>
-        {total > 1 && (
+      {total > 1 && (
+        <p className="md-passo">
+          <span aria-live="polite">
+            {posicao} de {total}
+          </span>
+          <span aria-hidden="true">·</span>
           <button type="button" className="md-proximo" onClick={passar}>
-            Próximo
-            <ChevronRight aria-hidden="true" />
+            Próximo ›
           </button>
-        )}
-      </div>
+        </p>
+      )}
       <p className="md-dica">Arraste para a direita para concluir, para a esquerda para ver o próximo.</p>
     </>
   );
@@ -227,7 +226,7 @@ function Carta({ a, indice, agora, estilo, saida, entrando, aoTerminarEntrada, a
 
           <Relogio estilo={estilo} progresso={sit.progresso} atrasado={sit.atrasado} rotulo={sit.rotulo} texto={sit.texto} segundos={sit.segundos} />
 
-          <h2 className="md-carta-nome" title={a.pessoa}>
+          <h2 className="md-carta-nome md-d" title={a.pessoa}>
             {a.pessoa}
           </h2>
           <p className="md-carta-o-que" title={a.titulo}>
@@ -238,17 +237,14 @@ function Carta({ a, indice, agora, estilo, saida, entrando, aoTerminarEntrada, a
           <div className="md-carta-acoes">
             {a.clienteId != null && (
               <button type="button" className="md-wa" disabled={abrindoWhatsapp} onClick={aoWhatsapp}>
-                <MessageCircle aria-hidden="true" />
                 Chamar no WhatsApp
               </button>
             )}
             <div className="md-duas">
               <button type="button" onClick={aoConcluir}>
-                <Check aria-hidden="true" />
                 Concluir
               </button>
               <button type="button" onClick={aoReagendar}>
-                <Clock aria-hidden="true" />
                 Reagendar
               </button>
             </div>

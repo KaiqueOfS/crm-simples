@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { toast } from "sonner";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CompromissoDialog } from "@/components/agenda/CompromissoDialog";
 import { Baralho } from "@/components/meu-dia/Baralho";
-import { dataPorExtenso, formatarHora, hojeChave, paraDataLocal } from "@/lib/datas";
+import { formatarHora, hojeChave } from "@/lib/datas";
 import { agendamentosApi, type Agendamento, type AgendamentoInput } from "@/lib/api";
 import { useEstiloRelogio } from "@/lib/estiloRelogio";
-import { plural } from "@/lib/meuDia";
-import { segundosDaHora, situacaoDaCarta, textoAtrasoDaLinha } from "@/lib/relogioMeuDia";
+import { segundosDaHora, situacaoDaCarta } from "@/lib/relogioMeuDia";
 import { useMeuDia } from "@/hooks/useMeuDia";
 import { useAgoraSaoPaulo } from "@/hooks/useAgoraSaoPaulo";
 import { useAbrirWhatsappDoCliente } from "@/hooks/useAbrirWhatsappDoCliente";
@@ -37,10 +35,9 @@ function Esqueleto() {
   const bloco = "animate-pulse rounded-full bg-surface-2";
   return (
     <div className="md-pagina" aria-busy="true" aria-label="Carregando seu dia">
-      <div className={`${bloco} h-3.5 w-44`} />
-      <div className={`${bloco} mt-3 h-8 w-64`} />
-      <div className={`${bloco} mt-5 h-[5px] w-full`} />
-      <div className="mt-5 h-[474px] animate-pulse rounded-[30px] bg-surface-2" />
+      <div className={`${bloco} h-8 w-52`} />
+      <div className={`${bloco} mt-3 h-[5px] w-full`} />
+      <div className="mt-4 h-[434px] animate-pulse rounded-[30px] bg-surface-2" />
       <div className="mt-8 space-y-5">
         {[0, 1, 2].map((i) => (
           <div key={i} className={`${bloco} h-4 w-full`} />
@@ -62,6 +59,26 @@ export default function Hoje() {
   // Carta da frente escolhida pelo usuário (null = a mais cedo).
   const [frenteId, setFrenteId] = useState<number | null>(null);
   const emConclusao = useRef(new Set<number>());
+  // Aviso azul-marinho no pé da tela (o "toast" do protótipo).
+  const [aviso, setAviso] = useState<{ texto: string; desfazer?: () => void; erro?: boolean } | null>(null);
+  const [avisoVisivel, setAvisoVisivel] = useState(false);
+  const relogioAviso = useRef<number | undefined>(undefined);
+  // A entrada animada (baralho "dado" e conteúdo surgindo) só vale na primeira exibição.
+  const [entrada, setEntrada] = useState(true);
+
+  function avisar(texto: string, opcoes: { desfazer?: () => void; erro?: boolean } = {}) {
+    window.clearTimeout(relogioAviso.current);
+    setAviso({ texto, ...opcoes });
+    setAvisoVisivel(true);
+    relogioAviso.current = window.setTimeout(() => setAvisoVisivel(false), opcoes.desfazer ? 6000 : opcoes.erro ? 5000 : 2400);
+  }
+  useEffect(() => () => window.clearTimeout(relogioAviso.current), []);
+  const carregou = dados != null;
+  useEffect(() => {
+    if (!carregou) return;
+    const t = window.setTimeout(() => setEntrada(false), 1100);
+    return () => window.clearTimeout(t);
+  }, [carregou]);
 
   const lista = useMemo(() => [...(dados?.compromissosHoje ?? [])].sort(porHora), [dados]);
   const pendentes = useMemo(() => lista.filter((a) => a.status === "PENDENTE" && !escondidos.has(a.id)), [lista, escondidos]);
@@ -108,15 +125,12 @@ export default function Hoje() {
     } catch (err) {
       esconder(a.id, false);
       setFrenteId(a.id);
-      toast.error(mensagemDeErro(err, "Não foi possível concluir o compromisso."));
+      avisar(mensagemDeErro(err, "Não foi possível concluir o compromisso."), { erro: true });
       emConclusao.current.delete(a.id);
       return;
     }
     emConclusao.current.delete(a.id);
-    toast(`${a.pessoa}: concluído`, {
-      duration: 6000,
-      action: { label: "Desfazer", onClick: () => void desfazer(a) },
-    });
+    avisar(`${a.pessoa}: concluído.`, { desfazer: () => void desfazer(a) });
     await recarregar();
   }
 
@@ -136,12 +150,12 @@ export default function Hoje() {
     try {
       await agendamentosApi.update(a.id, valores);
     } catch (err) {
-      toast.error(`Não foi possível desfazer. ${mensagemDeErro(err, "Tente de novo.")}`);
+      avisar(`Não foi possível desfazer. ${mensagemDeErro(err, "Tente de novo.")}`, { erro: true });
       return;
     }
     esconder(a.id, false);
     setFrenteId(null);
-    toast.success("Compromisso reaberto");
+    avisar(`${a.pessoa}: reaberto.`);
     await recarregar();
   }
 
@@ -149,11 +163,11 @@ export default function Hoje() {
     if (!reagendando) return;
     try {
       await agendamentosApi.update(reagendando.id, valores);
-      toast.success("Compromisso atualizado");
+      avisar("Compromisso atualizado.");
       setReagendando(null);
       await recarregar();
     } catch (err) {
-      toast.error(mensagemDeErro(err, "Não foi possível salvar o compromisso."));
+      avisar(mensagemDeErro(err, "Não foi possível salvar o compromisso."), { erro: true });
     }
   }
 
@@ -182,7 +196,7 @@ export default function Hoje() {
   const barrasCheias = total === 0 ? 0 : Math.round((concluidos / total) * barras);
 
   return (
-    <div className="md-pagina">
+    <div className={`md-pagina${entrada ? " md-play" : ""}`}>
       {erro && (
         <div className="md-aviso" role="alert">
           <span>Não consegui atualizar agora. Mostrando o último painel carregado.</span>
@@ -192,36 +206,22 @@ export default function Hoje() {
         </div>
       )}
 
-      <p className="md-data">{dataPorExtenso(paraDataLocal(agora.data))}</p>
-      <h1 className="md-titulo" aria-live="polite">
-        {vazio ? (
-          "Nada marcado para hoje"
-        ) : emOrdem ? (
-          "Tudo concluído por hoje"
-        ) : (
-          <>
-            <span className="md-n">{pendentes.length}</span> para hoje,{" "}
-            {atrasados > 0 ? (
-              <>
-                <span className="md-n md-n-atraso">{atrasados}</span> {plural(atrasados, "atrasado", "atrasados")}
-              </>
-            ) : (
-              "nada atrasado"
-            )}
-          </>
+      <div className="md-cabeca">
+        <h1 className="md-titulo md-d" aria-live="polite">
+          {vazio ? "Nada marcado" : emOrdem ? "Tudo feito" : `${pendentes.length} para resolver`}
+        </h1>
+        {total > 0 && (
+          <small>
+            {concluidos} de {total} feitos
+          </small>
         )}
-      </h1>
+      </div>
 
       {total > 0 && (
-        <div className="md-progresso">
-          <div className="md-barras" aria-hidden="true">
-            {Array.from({ length: barras }, (_, k) => (
-              <i key={k} className={k < barrasCheias ? "f" : undefined} />
-            ))}
-          </div>
-          <small>
-            {concluidos} de {total} {plural(total, "feito", "feitos")}
-          </small>
+        <div className="md-barras" aria-hidden="true">
+          {Array.from({ length: barras }, (_, k) => (
+            <i key={k} className={k < barrasCheias ? "f" : undefined} />
+          ))}
         </div>
       )}
 
@@ -241,20 +241,13 @@ export default function Hoje() {
       ) : (
         <div className="md-vazio">
           <img src="/logo-orbis.svg" alt="" />
-          <h2>{vazio ? "Agenda livre" : "Dia em ordem"}</h2>
-          <p>
-            {vazio
-              ? "Que tal marcar um retorno ou um novo atendimento?"
-              : `Você concluiu ${concluidos} ${plural(concluidos, "compromisso", "compromissos")} hoje. Nada mais para hoje.`}
-          </p>
+          <h2 className="md-d">{vazio ? "Agenda livre" : "Dia em ordem"}</h2>
+          <p>{vazio ? "Que tal marcar um retorno ou um novo atendimento?" : "Nada mais para hoje."}</p>
           {vazio && <Link to="/agenda">Abrir a agenda</Link>}
         </div>
       )}
 
-      <div className="md-secao">
-        <h2>Seu dia</h2>
-        <Link to="/agenda">Ver agenda</Link>
-      </div>
+      <h2 className="md-secao md-d">Seu dia</h2>
 
       {lista.length === 0 ? (
         <p className="md-vazio-lista">Nenhum compromisso para hoje.</p>
@@ -264,28 +257,49 @@ export default function Hoje() {
             const feito = a.status === "CONCLUIDO" || escondidos.has(a.id);
             const sit = a.status === "PENDENTE" && !feito ? situacaoDaCarta(a.data, a.hora, agora) : null;
             const estado: Estado = feito ? "concluido" : a.status === "CANCELADO" ? "cancelado" : sit?.atrasado ? "atrasado" : "pendente";
-            const oQue = a.localAtendimento === "EXTERNO" ? `${a.titulo}, externo` : a.titulo;
+            const texto =
+              estado === "concluido"
+                ? "Concluído"
+                : estado === "cancelado"
+                  ? "Cancelado"
+                  : estado === "atrasado"
+                    ? "Atrasado"
+                    : a.localAtendimento === "EXTERNO"
+                      ? `${a.titulo}, externo`
+                      : a.titulo;
             return (
               <li key={a.id} className="md-linha" data-estado={estado}>
                 <time dateTime={a.hora.slice(0, 5)}>{formatarHora(a.hora)}</time>
                 <i aria-hidden="true" />
                 <div className="md-quem">
                   <b>{a.pessoa}</b>
-                  <em>
-                    {estado === "concluido"
-                      ? `Concluído · ${oQue}`
-                      : estado === "cancelado"
-                        ? `Cancelado · ${oQue}`
-                        : estado === "atrasado"
-                          ? `${textoAtrasoDaLinha(a.data, a.hora, agora)} · ${oQue}`
-                          : oQue}
-                  </em>
+                  <em>{texto}</em>
                 </div>
               </li>
             );
           })}
         </ol>
       )}
+
+      <div className={`md-toast${avisoVisivel ? " on" : ""}`} role={aviso?.erro ? "alert" : "status"} aria-live={aviso?.erro ? "assertive" : "polite"}>
+        {aviso && (
+          <>
+            {aviso.texto}
+            {aviso.desfazer && avisoVisivel && (
+              <button
+                type="button"
+                onClick={() => {
+                  const fn = aviso.desfazer;
+                  setAvisoVisivel(false);
+                  fn?.();
+                }}
+              >
+                Desfazer
+              </button>
+            )}
+          </>
+        )}
+      </div>
 
       <CompromissoDialog
         aberto={reagendando !== null}
