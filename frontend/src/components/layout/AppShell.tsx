@@ -1,21 +1,23 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Calendar, LineChart, Moon, Settings, Sun, Users, Home, X } from "lucide-react";
+import { Calendar, ChartNoAxesColumn, Home, Moon, SlidersHorizontal, Sun, User, Users, X } from "lucide-react";
 import { clearToken, SESSION_EXPIRED_EVENT } from "@/lib/api";
 import { aplicarTema, temaEscuroInicial } from "@/lib/tema";
 import { cn } from "@/lib/utils";
 import { OrbisLogo } from "@/components/ui/orbis-logo";
+import { iniciais } from "@/lib/meuDia";
 import { toast } from "sonner";
 
 /* ─── Navegação ──────────────────────────────────────────── */
 // "curto" é o rótulo da barra inferior do celular (5 colunas em 375 px);
 // o nome completo continua no aria-label e no menu lateral do desktop.
+// Os ícones e rótulos curtos seguem o protótipo do Meu Dia.
 const NAV_PRINCIPAL = [
   { para: "/hoje",      icone: Home,      rotulo: "Meu Dia",       curto: "Meu Dia"    },
   { para: "/clientes",  icone: Users,     rotulo: "Clientes",      curto: "Clientes"   },
   { para: "/agenda",    icone: Calendar,  rotulo: "Agenda",        curto: "Agenda"     },
-  { para: "/dashboard", icone: LineChart, rotulo: "Relatórios",    curto: "Relatórios" },
-  { para: "/perfil",    icone: Settings,  rotulo: "Configurações", curto: "Config."    },
+  { para: "/dashboard", icone: ChartNoAxesColumn, rotulo: "Relatórios", curto: "Relatórios" },
+  { para: "/perfil",    icone: SlidersHorizontal, rotulo: "Configurações", curto: "Ajustes" },
 ] as const;
 
 /* ─── Componente ─────────────────────────────────────────── */
@@ -24,7 +26,10 @@ export function AppShell({ children, nomeUsuario }: { children: React.ReactNode;
   const { pathname: path } = useLocation();
   // Sem nome (perfil não carregou) mantém o rótulo genérico de antes.
   const nomeExibido = nomeUsuario?.trim() || "Minha conta";
-  const inicial = nomeUsuario?.trim() ? nomeUsuario.trim().charAt(0).toUpperCase() : "U";
+  // Iniciais reais do nome (primeira e última palavra). Sem nome (perfil não
+  // carregou) mostra um ícone neutro, em vez de uma letra inventada.
+  const inicial = iniciais(nomeUsuario);
+  const avatar = inicial || <User className="h-4 w-4" strokeWidth={2} aria-hidden />;
 
   const [contaAberta, setContaAberta] = useState(false);
   const [modoEscuro, setModoEscuro] = useState(temaEscuroInicial);
@@ -67,12 +72,14 @@ export function AppShell({ children, nomeUsuario }: { children: React.ReactNode;
     return path.startsWith(para);
   }
 
+  const indiceAtivo = NAV_PRINCIPAL.findIndex((item) => estaAtivo(item.para));
+
   /* ── Bloco da conta (usuário, tema, sair) — igual no desktop e no painel do celular ── */
   const blocoConta = (
     <div className="shrink-0 border-t border-sidebar-border p-2">
       <div className="flex items-center gap-2.5 rounded-xl px-2.5 py-2">
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full avatar-gradient text-xs font-bold text-white">
-          {inicial}
+          {avatar}
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold leading-none text-foreground" title={nomeExibido}>{nomeExibido}</p>
@@ -171,8 +178,8 @@ export function AppShell({ children, nomeUsuario }: { children: React.ReactNode;
             aria-label="Abrir conta e preferências"
             aria-expanded={contaAberta}
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full avatar-gradient text-sm font-bold text-white">
-              {inicial}
+            <span className="flex h-9 w-9 items-center justify-center rounded-full avatar-gradient text-[13px] font-bold text-white">
+              {avatar}
             </span>
           </button>
         </header>
@@ -180,11 +187,17 @@ export function AppShell({ children, nomeUsuario }: { children: React.ReactNode;
         <main className="flex-1 overflow-y-auto">{children}</main>
 
         {/* Barra inferior (celular). Fica no fluxo, abaixo do conteúdo, então
-            nunca cobre botões ou listas; respeita a área segura do iPhone. */}
-        <nav
-          aria-label="Principal"
-          className="shrink-0 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
-        >
+            nunca cobre botões ou listas; respeita a área segura do iPhone.
+            O traço azul desliza até a aba ativa (um só elemento, só transform). */}
+        <nav aria-label="Principal" className="md-nav shrink-0 pb-[env(safe-area-inset-bottom)] lg:hidden">
+          <span
+            aria-hidden
+            className="md-ind"
+            style={{
+              transform: `translateX(${Math.max(indiceAtivo, 0) * 100}%)`,
+              opacity: indiceAtivo < 0 ? 0 : 1,
+            }}
+          />
           <ul className="grid grid-cols-5">
             {NAV_PRINCIPAL.map((item) => {
               const Icone = item.icone;
@@ -195,14 +208,12 @@ export function AppShell({ children, nomeUsuario }: { children: React.ReactNode;
                     to={item.para}
                     aria-label={item.rotulo}
                     aria-current={ativo ? "page" : undefined}
-                    className={cn(
-                      "relative flex h-16 flex-col items-center justify-center gap-1 px-0.5 text-[11px] leading-none select-none orbis-transition",
-                      ativo ? "font-bold text-orbis-blue" : "font-medium text-muted-foreground active:bg-accent",
-                    )}
+                    className="md-tab"
                   >
-                    {ativo && <span aria-hidden className="absolute inset-x-4 top-0 h-[3px] rounded-b-full bg-orbis-blue" />}
-                    <Icone className="h-[22px] w-[22px]" strokeWidth={ativo ? 2.25 : 1.75} />
-                    <span className="max-w-full truncate">{item.curto}</span>
+                    <span className="md-tab-in">
+                      <Icone strokeWidth={1.8} aria-hidden />
+                      <span className="max-w-full truncate">{item.curto}</span>
+                    </span>
                   </Link>
                 </li>
               );
