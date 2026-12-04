@@ -163,7 +163,9 @@ O perfil `demo` roda com um banco H2 **em memória**, sem MySQL, e cria a conta 
 SPRING_PROFILES_ACTIVE=demo JWT_SECRET=uma_chave_com_pelo_menos_32_caracteres ./mvnw spring-boot:run
 ```
 
-Entre com `demo@example.com` (a senha está em `DemoSeeder.java`). O `JWT_SECRET` continua obrigatório e nunca fica no código.
+Entre com `demo@example.com` (a tela de login oferece um botão que preenche as credenciais; a senha está em `DemoSeeder.java`). O `JWT_SECRET` continua obrigatório e nunca fica no código.
+
+No perfil `demo` a conta é compartilhada por todos os visitantes, então o **cadastro de novas contas e a alteração de nome/senha ficam bloqueados** (HTTP 403 no backend e telas ajustadas). Não existem endpoints de exclusão de conta nem de troca de e-mail, e "Esqueci minha senha" é só um aviso na interface. Fora do perfil `demo` nada disso muda.
 
 ## Endpoints principais
 
@@ -210,7 +212,7 @@ npm run build
 ## Próximos passos sugeridos
 
 - Módulos de Financeiro e Orçamentos (hoje indisponíveis; o card de Orçamentos em Meu Dia mostra "Em breve")
-- Migrar o React Router para a v7 (corrige as 2 vulnerabilidades restantes do `npm audit`)
+- **Pendência:** migrar o React Router para a v7 (mudança major; corrige as 2 vulnerabilidades restantes do `npm audit`, adiada de propósito)
 - Papéis e permissões para ações administrativas, como exclusões
 - Testes de API para complementar os testes de regras de negócio
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
-import { type Usuario, usuariosApi } from "@/lib/api";
+import { configPublicaApi, type Usuario, usuariosApi } from "@/lib/api";
 import { bloquearTeclaInvalidaNome, filtrarNome } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -25,9 +25,12 @@ export default function Perfil() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
+  // Na demonstração pública a conta é compartilhada: perfil e senha ficam somente leitura.
+  const [demo, setDemo] = useState(false);
 
   useEffect(() => {
     void carregarPerfil();
+    configPublicaApi.get().then((c) => setDemo(c.demo)).catch(() => setDemo(false));
   }, []);
 
   async function carregarPerfil() {
@@ -98,6 +101,7 @@ export default function Perfil() {
                   minLength={2}
                   maxLength={100}
                   autoComplete="name"
+                  disabled={demo}
                   value={nome}
                   onChange={(e) => setNome(filtrarNome(e.target.value))}
                   onKeyDown={bloquearTeclaInvalidaNome}
@@ -110,6 +114,11 @@ export default function Perfil() {
                 <p className="text-xs text-muted-foreground">O e-mail é usado para login e não pode ser alterado aqui.</p>
               </div>
 
+              {demo ? (
+                <p className="rounded-lg border border-border bg-surface-1 p-3 text-xs text-muted-foreground">
+                  Demonstração pública: a conta é compartilhada, então nome e senha não podem ser alterados.
+                </p>
+              ) : (
               <div className="border-t pt-4">
                 <p className="mb-3 text-sm font-medium">
                   Alterar senha <span className="font-normal text-muted-foreground">(opcional)</span>
@@ -125,8 +134,9 @@ export default function Perfil() {
                   </div>
                 </div>
               </div>
+              )}
 
-              <Button type="submit" disabled={salvando}>{salvando ? "Salvando…" : "Salvar alterações"}</Button>
+              <Button type="submit" disabled={salvando || demo}>{salvando ? "Salvando…" : "Salvar alterações"}</Button>
             </form>
           ) : null}
         </CardContent>

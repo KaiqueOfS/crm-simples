@@ -338,6 +338,18 @@ export const agendamentosApi = {
     }),
 };
 
+// Configuração pública (GET /api/config-publica, sem token). Em modo demo o
+// backend também envia as credenciais da conta demo; fora dele só "demo: false".
+export type ConfigPublica = {
+  demo: boolean;
+  demoEmail?: string;
+  demoSenha?: string;
+};
+
+export const configPublicaApi = {
+  get: () => api<ConfigPublica>("/api/config-publica", { auth: false }),
+};
+
 export const usuariosApi = {
   perfil: () => api<Usuario>("/api/usuarios/perfil"),
 

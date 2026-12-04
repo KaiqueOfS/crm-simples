@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { authApi, getToken, setToken } from "@/lib/api";
+import { authApi, configPublicaApi, getToken, setToken, type ConfigPublica } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,7 +47,13 @@ export default function Auth() {
     ? "cadastro"
     : "login";
 
-  const [modo, setModo] = useState<Modo>(modoInicial);
+  const [modoEscolhido, setModo] = useState<Modo>(modoInicial);
+
+  // Demonstração pública: o cadastro é fechado (o backend também recusa com 403)
+  // e a tela oferece a conta demo. Sem resposta da API, assume modo normal.
+  const [config, setConfig] = useState<ConfigPublica | null>(null);
+  const demo = config?.demo === true;
+  const modo: Modo = demo ? "login" : modoEscolhido;
 
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -62,6 +68,27 @@ export default function Auth() {
   useEffect(() => {
     if (getToken()) navigate("/hoje", { replace: true });
   }, [navigate]);
+
+  useEffect(() => {
+    let ativo = true;
+    configPublicaApi
+      .get()
+      .then((c) => {
+        if (ativo) setConfig(c);
+      })
+      .catch(() => {
+        // Falha ao ler a config não bloqueia o login: segue como modo normal.
+      });
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  function preencherContaDemo() {
+    if (!config?.demoEmail || !config.demoSenha) return;
+    setEmail(config.demoEmail);
+    setSenha(config.demoSenha);
+  }
 
   async function enviar(evento: React.FormEvent) {
     evento.preventDefault();
@@ -165,6 +192,19 @@ export default function Auth() {
           </p>
         </div>
 
+        {demo && (
+          <div className="mb-6 rounded-2xl border border-border bg-black/20 p-4 text-center">
+            <p className="text-xs font-medium text-foreground">Demonstração pública</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Todos os dados são fictícios e apagados quando o servidor reinicia. O cadastro de novas contas está desativado.
+            </p>
+            <Button type="button" variant="outline" size="sm" className="mt-3 rounded-full" onClick={preencherContaDemo}>
+              Preencher com a conta da demonstração
+            </Button>
+          </div>
+        )}
+
+        {!demo && (
         <div className="mb-6 grid grid-cols-2 gap-1 rounded-full border border-border bg-black/20 p-1">
           <button
             type="button"
@@ -191,6 +231,7 @@ export default function Auth() {
             Criar conta
           </button>
         </div>
+        )}
 
         <form onSubmit={enviar} className="space-y-4">
           {modo === "cadastro" && (
@@ -335,7 +376,7 @@ export default function Auth() {
             </div>
           )}
 
-          {modo === "login" && (
+          {modo === "login" && !demo && (
             <div className="flex justify-end">
               <button
                 type="button"
@@ -361,6 +402,7 @@ export default function Auth() {
           </Button>
         </form>
 
+        {!demo && (
         <p className="mt-6 text-center text-xs text-muted-foreground">
           {modo === "login" ? (
             <>
@@ -386,6 +428,7 @@ export default function Auth() {
             </>
           )}
         </p>
+        )}
       </div>
     </div>
   );
