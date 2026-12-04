@@ -1,13 +1,8 @@
 import { lerPreferencias } from "@/lib/preferencias";
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { authApi, configPublicaApi, getToken, setToken, type ConfigPublica } from "@/lib/api";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { OrbisLogo } from "@/components/ui/orbis-logo";
-import { bloquearTeclaInvalidaNome, cn, filtrarNome } from "@/lib/utils";
-import { Mail, Lock, User, Eye, EyeOff } from "lucide-react";
+import { bloquearTeclaInvalidaNome, filtrarNome } from "@/lib/utils";
 import { toast } from "sonner";
 
 type Modo = "login" | "cadastro";
@@ -36,6 +31,14 @@ function forcaSenha(senha: string): Forca | null {
   if (pontos <= 1) return "fraca";
   if (pontos <= 3) return "média";
   return "forte";
+}
+
+function BotaoSenha({ visivel, aoAlternar }: { visivel: boolean; aoAlternar: () => void }) {
+  return (
+    <button type="button" onClick={aoAlternar} aria-label={visivel ? "Ocultar senha" : "Mostrar senha"}>
+      {visivel ? "Ocultar" : "Mostrar"}
+    </button>
+  );
 }
 
 export default function Auth() {
@@ -152,136 +155,76 @@ export default function Auth() {
     }
   }
 
+  const tituloForca = forca ? `Senha ${forca}` : "Mínimo de 8, com letras e números";
+  const niveis = forca === "forte" ? 3 : forca === "média" ? 2 : forca === "fraca" ? 1 : 0;
+  const corForca = forca === "forte" ? "var(--orbis-green)" : forca === "média" ? "var(--orbis-amber)" : "var(--orbis-red)";
+
   return (
-    <div className="grid min-h-dvh bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <div className="o-auth">
+      <main className="o-pg o-auth-pg">
+        <header className="o-auth-topo">
+          <Link to="/" className="o-auth-marca" aria-label="Orbis, página inicial">
+            <img src="/logo-orbis.svg" width={32} height={32} alt="" decoding="async" />
+            <b>Orbis</b>
+          </Link>
+        </header>
 
-      {/* Marca: faixa no topo no celular, coluna inteira no desktop */}
-      <aside className="relative overflow-hidden bg-brand-gradient px-6 pb-8 pt-[max(1.75rem,env(safe-area-inset-top))] text-on-brand lg:flex lg:min-h-dvh lg:flex-col lg:justify-between lg:p-12">
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 grid h-[360px] w-[360px] place-items-center lg:-right-32 lg:top-1/2 lg:h-[560px] lg:w-[560px] lg:-translate-y-1/2">
-          <span className="orbis-orbita h-full w-full" />
-          <span className="orbis-orbita orbis-orbita-2 h-[78%] w-[78%]" />
-        </div>
-
-        <OrbisLogo size={36} className="relative text-on-brand" />
-
-        <div className="relative mt-8 lg:mt-0">
-          <p className="font-display max-w-[16ch] text-[2rem] font-bold leading-[1.05] tracking-tight text-on-brand sm:text-4xl lg:text-5xl">
-            Seu dia, em ordem.
-          </p>
-          <p className="mt-3 max-w-[34ch] text-base text-on-brand-muted lg:text-lg">
-            Clientes, compromissos e pendências em um só lugar, sem complicação.
-          </p>
-        </div>
-
-        <p className="relative hidden text-sm text-on-brand-muted lg:block">Orbis Soluções Digitais</p>
-      </aside>
-
-      <main className="flex items-start justify-center px-5 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 lg:items-center lg:py-12">
-      <div className="w-full max-w-[400px]">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground sm:text-[1.75rem]">
-            {modo === "login" ? "Entrar na sua conta" : "Criar sua conta"}
-          </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            {modo === "login" ? "Use seu e-mail e sua senha para continuar." : "Preencha os dados abaixo para começar."}
-          </p>
+        <div className="o-sobe" style={{ "--d": "0.05s" } as React.CSSProperties}>
+          <h1 className="o-d o-titulo">{modo === "login" ? "Bom te ver de novo." : "Vamos começar."}</h1>
+          <p className="o-sub">{modo === "login" ? "Entre para ver o seu dia." : "Crie sua conta para organizar o dia."}</p>
         </div>
 
         {demo && (
-          <div className="mb-6 rounded-2xl border border-border bg-secondary p-4 text-center">
-            <p className="text-sm font-semibold text-foreground">Demonstração pública</p>
-            <p className="mt-1 text-sm text-muted-foreground">
+          <div className="o-nota o-auth-demo">
+            <b>Demonstração pública</b>
+            <span>
               Todos os dados são fictícios e apagados quando o servidor reinicia. O cadastro de novas contas está desativado.
-            </p>
-            <Button type="button" variant="outline" size="sm" className="mt-3 h-auto rounded-full px-4 py-2" onClick={preencherContaDemo}>
+            </span>
+            <button type="button" className="o-btn o-suave" onClick={preencherContaDemo}>
               Usar a conta de demonstração
-            </Button>
+            </button>
           </div>
         )}
 
-        {!demo && (
-        <div className="mb-6 grid grid-cols-2 gap-1 rounded-full border border-border bg-secondary p-1">
-          <button
-            type="button"
-            onClick={() => setModo("login")}
-            className={cn(
-              "rounded-full py-2.5 text-sm font-semibold orbis-transition",
-              modo === "login"
-                ? "bg-card text-foreground shadow-[var(--shadow-sm)]"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            Entrar
-          </button>
-          <button
-            type="button"
-            onClick={() => setModo("cadastro")}
-            className={cn(
-              "rounded-full py-2.5 text-sm font-semibold orbis-transition",
-              modo === "cadastro"
-                ? "bg-card text-foreground shadow-[var(--shadow-sm)]"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            Criar conta
-          </button>
-        </div>
-        )}
-
-        <form onSubmit={enviar} className="space-y-4">
+        <form onSubmit={enviar} className="o-auth-form o-sobe" style={{ "--d": "0.15s" } as React.CSSProperties}>
           {modo === "cadastro" && (
-            <div className="space-y-1.5">
-              <Label htmlFor="nome">Nome</Label>
-              <div className="relative">
-                <User
-                  className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                  strokeWidth={1.75}
-                />
-                <Input
-                  id="nome"
-                  required
-                  maxLength={100}
-                  value={nome}
-                  onChange={(e) => setNome(filtrarNome(e.target.value))}
-                  onKeyDown={bloquearTeclaInvalidaNome}
-                  placeholder="Digite seu nome"
-                  autoComplete="name"
-                  className="h-12 rounded-full pl-11"
-                />
-              </div>
-            </div>
+            <label className="o-fl">
+              <span>Nome completo</span>
+              <input
+                id="nome"
+                className="o-campo"
+                required
+                maxLength={100}
+                value={nome}
+                onChange={(e) => setNome(filtrarNome(e.target.value))}
+                onKeyDown={bloquearTeclaInvalidaNome}
+                placeholder="Digite seu nome"
+                autoComplete="name"
+              />
+            </label>
           )}
 
-          <div className="space-y-1.5">
-            <Label htmlFor="email">E-mail</Label>
-            <div className="relative">
-              <Mail
-                className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                strokeWidth={1.75}
-              />
-              <Input
-                id="email"
-                type="email"
-                required
-                maxLength={255}
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Digite seu e-mail"
-                className="h-12 rounded-full pl-11"
-              />
-            </div>
-          </div>
+          <label className="o-fl">
+            <span>E-mail</span>
+            <input
+              id="email"
+              className="o-campo"
+              type="email"
+              required
+              maxLength={255}
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="voce@exemplo.com"
+            />
+          </label>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="senha">Senha</Label>
-            <div className="relative">
-              <Lock
-                className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                strokeWidth={1.75}
-              />
-              <Input
+          <label className="o-fl">
+            <span>Senha</span>
+            <span className="o-pw">
+              <input
                 id="senha"
+                className="o-campo"
                 type={mostrarSenha ? "text" : "password"}
                 required
                 minLength={modo === "cadastro" ? 8 : 6}
@@ -289,142 +232,60 @@ export default function Auth() {
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
                 placeholder="Digite sua senha"
-                className="h-12 rounded-full pl-11 pr-11"
               />
-              <button
-                type="button"
-                onClick={() => setMostrarSenha((v) => !v)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground orbis-transition hover:text-foreground"
-                aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
-              >
-                {mostrarSenha ? (
-                  <EyeOff className="h-4 w-4" strokeWidth={1.75} />
-                ) : (
-                  <Eye className="h-4 w-4" strokeWidth={1.75} />
-                )}
-              </button>
-            </div>
-            {forca && (
-              <div className="flex items-center gap-2 px-1">
-                <div className="flex h-1 flex-1 gap-1">
-                  {(["fraca", "média", "forte"] as const).map((nivel, i) => {
-                    const atingiu =
-                      (forca === "fraca" && i === 0) ||
-                      (forca === "média" && i <= 1) ||
-                      (forca === "forte" && i <= 2);
-                    return (
-                      <span
-                        key={nivel}
-                        className="h-full flex-1 rounded-full orbis-transition"
-                        style={{
-                          backgroundColor: atingiu
-                            ? forca === "fraca"
-                              ? "var(--orbis-red)"
-                              : forca === "média"
-                                ? "var(--orbis-amber)"
-                                : "var(--orbis-green)"
-                            : "var(--border)",
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-                <span className="text-muted-foreground" style={{ fontSize: "var(--font-size-xs)" }}>
-                  Senha {forca}
-                </span>
-              </div>
-            )}
-          </div>
+              <BotaoSenha visivel={mostrarSenha} aoAlternar={() => setMostrarSenha((v) => !v)} />
+            </span>
+          </label>
 
           {modo === "cadastro" && (
-            <div className="space-y-1.5">
-              <Label htmlFor="confirmar-senha">Confirmar senha</Label>
-              <div className="relative">
-                <Lock
-                  className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                  strokeWidth={1.75}
-                />
-                <Input
-                  id="confirmar-senha"
-                  type={mostrarConfirmarSenha ? "text" : "password"}
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                  value={confirmarSenha}
-                  onChange={(e) => setConfirmarSenha(e.target.value)}
-                  placeholder="Digite a senha novamente"
-                  className="h-12 rounded-full pl-11 pr-11"
-                />
-                <button
-                  type="button"
-                  onClick={() => setMostrarConfirmarSenha((v) => !v)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground orbis-transition hover:text-foreground"
-                  aria-label={mostrarConfirmarSenha ? "Ocultar senha" : "Mostrar senha"}
-                >
-                  {mostrarConfirmarSenha ? (
-                    <EyeOff className="h-4 w-4" strokeWidth={1.75} />
-                  ) : (
-                    <Eye className="h-4 w-4" strokeWidth={1.75} />
-                  )}
-                </button>
+            <>
+              <div className="o-str" aria-live="polite">
+                {[0, 1, 2].map((i) => (
+                  <i key={i} style={{ background: i < niveis ? corForca : undefined }} />
+                ))}
+                <small>{tituloForca}</small>
               </div>
-            </div>
+              <label className="o-fl">
+                <span>Confirmar senha</span>
+                <span className="o-pw">
+                  <input
+                    id="confirmar-senha"
+                    className="o-campo"
+                    type={mostrarConfirmarSenha ? "text" : "password"}
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    value={confirmarSenha}
+                    onChange={(e) => setConfirmarSenha(e.target.value)}
+                    placeholder="Digite a senha novamente"
+                  />
+                  <BotaoSenha visivel={mostrarConfirmarSenha} aoAlternar={() => setMostrarConfirmarSenha((v) => !v)} />
+                </span>
+              </label>
+            </>
           )}
 
           {modo === "login" && !demo && (
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => toast.info("Recuperação de senha ainda não disponível.")}
-                className="py-2 text-orbis-blue orbis-transition hover:underline"
-                style={{ fontSize: "var(--font-size-xs)", fontWeight: "var(--font-weight-medium)" }}
-              >
+            <div className="o-auth-esqueci">
+              <button type="button" className="o-link" onClick={() => toast.info("Recuperação de senha ainda não disponível.")}>
                 Esqueci minha senha
               </button>
             </div>
           )}
 
-          <Button
-            type="submit"
-            loading={ocupado}
-            className="w-full rounded-full"
-            style={{
-              height: "52px",
-              boxShadow: "0 12px 28px -10px color-mix(in srgb, var(--action) 60%, transparent)",
-            }}
-          >
-            {modo === "login" ? "Entrar" : "Criar conta"}
-          </Button>
+          <button type="submit" className="o-btn o-azul o-auth-enviar" disabled={ocupado}>
+            {ocupado ? "Aguarde…" : modo === "login" ? "Entrar" : "Criar conta"}
+          </button>
         </form>
 
         {!demo && (
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          {modo === "login" ? (
-            <>
-              Não tem conta?{" "}
-              <button
-                type="button"
-                onClick={() => setModo("cadastro")}
-                className="py-2 font-semibold text-orbis-blue orbis-transition hover:underline"
-              >
-                Criar conta
-              </button>
-            </>
-          ) : (
-            <>
-              Já tem conta?{" "}
-              <button
-                type="button"
-                onClick={() => setModo("login")}
-                className="py-2 font-semibold text-orbis-blue orbis-transition hover:underline"
-              >
-                Entrar
-              </button>
-            </>
-          )}
-        </p>
+          <p className="o-auth-troca">
+            {modo === "login" ? "Ainda não tem conta?" : "Já tem conta?"}{" "}
+            <button type="button" className="o-link" onClick={() => setModo(modo === "login" ? "cadastro" : "login")}>
+              {modo === "login" ? "Criar conta" : "Entrar"}
+            </button>
+          </p>
         )}
-      </div>
       </main>
     </div>
   );

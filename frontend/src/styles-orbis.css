@@ -1471,3 +1471,126 @@ textarea.o-campo {
     animation: none;
   }
 }
+
+/* ───────── Login e cadastro ───────── */
+.o-auth {
+  min-height: 100dvh;
+  background: linear-gradient(#e4eafb, #f7f9ff 60%);
+}
+.dark .o-auth {
+  background: #0a1530;
+}
+.o-auth-pg {
+  padding-top: calc(20px + env(safe-area-inset-top));
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  max-width: 28rem;
+}
+@media (min-width: 1024px) {
+  .o-auth-pg {
+    padding-top: 12vh;
+  }
+}
+.o-auth-topo {
+  margin-bottom: 44px;
+}
+.o-auth-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--foreground);
+}
+.o-auth-marca b {
+  font: 700 19px var(--md-display, var(--font-display));
+  letter-spacing: -0.025em;
+}
+.o-auth-marca:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+.o-auth-form {
+  margin-top: 26px;
+}
+.o-auth-form .o-campo {
+  min-height: 54px;
+  border-radius: 16px;
+  background: var(--o-card);
+  box-shadow: 0 12px 24px -22px rgba(15, 30, 61, 0.6);
+}
+.o-pw {
+  position: relative;
+  display: block;
+}
+.o-pw input {
+  padding-right: 92px;
+}
+.o-pw button {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font: 600 13px var(--font-sans);
+  color: var(--o-cor, var(--primary));
+  cursor: pointer;
+}
+.o-pw button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+.o-str {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: -4px 0 12px;
+}
+.o-str i {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--border);
+  transition: background 0.25s;
+}
+.o-str small {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.o-auth-esqueci {
+  display: flex;
+  justify-content: flex-end;
+}
+.o-auth-enviar {
+  min-height: 54px;
+  margin-top: 8px;
+}
+.o-auth-troca {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.o-auth-troca .o-link {
+  font-size: 14px;
+  text-align: center;
+  min-height: 44px;
+}
+.o-auth-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 18px;
+  text-align: center;
+}
+.o-auth-demo b {
+  color: var(--foreground);
+  font-size: 14px;
+}
+.o-auth-demo .o-btn {
+  margin-top: 8px;
+  min-height: 46px;
+}
