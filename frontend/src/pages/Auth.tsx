@@ -198,8 +198,8 @@ export default function Auth() {
             <p className="mt-1 text-xs text-muted-foreground">
               Todos os dados são fictícios e apagados quando o servidor reinicia. O cadastro de novas contas está desativado.
             </p>
-            <Button type="button" variant="outline" size="sm" className="mt-3 rounded-full" onClick={preencherContaDemo}>
-              Preencher com a conta da demonstração
+            <Button type="button" variant="outline" size="sm" className="mt-3 h-auto rounded-full px-4 py-2" onClick={preencherContaDemo}>
+              Usar a conta de demonstração
             </Button>
           </div>
         )}
