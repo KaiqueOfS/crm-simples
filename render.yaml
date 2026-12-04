@@ -1,0 +1,31 @@
+# Blueprint do Render para a DEMONSTRAÇÃO pública do Orbis CRM.
+#
+# Sobe um único serviço web Docker (o Dockerfile da raiz já inclui o frontend)
+# no plano gratuito, com o perfil "demo": banco H2 em memória, conta demo com
+# dados fictícios e cadastro de contas desativado. Nada é persistido — a cada
+# reinício ou "soneca" do serviço tudo é recriado.
+#
+# Nenhum segredo fica neste arquivo: o JWT_SECRET é gerado pelo próprio Render
+# na criação do serviço (generateValue) e só existe no painel dele.
+#
+# Referência de sintaxe: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: orbis-crm-demo
+    runtime: docker
+    plan: free
+    region: virginia            # a mais próxima do Brasil entre as regiões do Render
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"    # publicar só quando você decidir (Manual Deploy)
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: demo
+      - key: JWT_SECRET
+        generateValue: true     # valor aleatório gerado pelo Render (256 bits, base64)
+      # Heap menor e JIT leve para caber em 512 MB (medição no README/PR).
+      # A porta vem da variável PORT que o Render define (server.port=${PORT:8080}).
+      - key: JAVA_OPTS
+        value: "-Xmx256m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Xss512k"
