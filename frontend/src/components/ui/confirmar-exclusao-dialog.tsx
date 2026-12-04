@@ -18,11 +18,14 @@ import { Button } from "@/components/ui/button";
 export function ConfirmarExclusaoDialog({
   titulo,
   nomeItem,
+  aviso,
   aoCancelar,
   aoConfirmar,
 }: {
   titulo: string;
   nomeItem: string;
+  /** Texto extra de atenção (ex.: compromissos que continuam na agenda). */
+  aviso?: string;
   aoCancelar: () => void;
   aoConfirmar: () => Promise<void>;
 }) {
@@ -56,6 +59,9 @@ export function ConfirmarExclusaoDialog({
           <DialogPrimitive.Description className="mt-1 text-sm text-muted-foreground">
             Tem certeza que deseja remover <strong>{nomeItem}</strong>? Essa ação não pode ser desfeita.
           </DialogPrimitive.Description>
+          {aviso && (
+            <p className="mt-3 rounded-lg bg-secondary px-3 py-2 text-sm text-foreground">{aviso}</p>
+          )}
           {erro && (
             <p role="alert" className="mt-3 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {erro}
