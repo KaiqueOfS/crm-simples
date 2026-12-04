@@ -62,8 +62,12 @@ public class DemoSeeder implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(DemoSeeder.class);
 
     private static final String DEMO_NOME = "Usuário Demonstração";
-    private static final String DEMO_EMAIL = "demo@orbiscrm.com";
-    private static final String DEMO_SENHA = "Orbis123";
+    // Credenciais públicas da conta demo (dado fictício; example.com é domínio
+    // reservado para documentação). Expostas ao frontend só no perfil demo.
+    public static final String EMAIL = "demo@example.com";
+    public static final String SENHA = "Orbis123";
+    private static final String DEMO_EMAIL = EMAIL;
+    private static final String DEMO_SENHA = SENHA;
 
     private final boolean habilitado;
     private final UsuarioRepository usuarioRepository;

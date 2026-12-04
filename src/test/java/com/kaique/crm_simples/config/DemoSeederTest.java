@@ -25,7 +25,7 @@ class DemoSeederTest {
     @Test
     void criaContaDemoComClientesEmTodasAsEtapasDoFunil() {
         Integer usuarios = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM usuarios WHERE email = 'demo@orbiscrm.com'", Integer.class);
+                "SELECT COUNT(*) FROM usuarios WHERE email = 'demo@example.com'", Integer.class);
         assertThat(usuarios).isEqualTo(1);
 
         for (String etapa : new String[] {"NOVO", "CONTATADO", "NEGOCIACAO", "PROPOSTA", "GANHO", "PERDIDO"}) {

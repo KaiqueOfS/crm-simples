@@ -152,7 +152,7 @@ A aplicação completa (API + frontend) fica disponível em `http://localhost:80
 | `JWT_SECRET` | Segredo usado para assinar os tokens JWT — obrigatório, mínimo de 32 caracteres. |
 | `ALLOWED_ORIGINS` | Origens permitidas para CORS, separadas por vírgula. |
 | `SPRING_PROFILES_ACTIVE` | Perfil do Spring Boot: `prod` (padrão), `dev` ou `demo` (ver `application-*.properties`). |
-| `DEMO_SEED_ENABLED` | Liga a conta demo (`demo@orbiscrm.com`) na inicialização — usar só em ambiente de apresentação. O perfil `demo` já a mantém sempre ligada. |
+| `DEMO_SEED_ENABLED` | Liga a conta demo (`demo@example.com`) na inicialização — usar só em ambiente de apresentação. O perfil `demo` já a mantém sempre ligada. |
 | `JAVA_OPTS` | Opções da JVM no container (padrão limita a memória a 70% do que o container tiver). |
 
 ## Demonstração (sem banco)
@@ -163,7 +163,7 @@ O perfil `demo` roda com um banco H2 **em memória**, sem MySQL, e cria a conta 
 SPRING_PROFILES_ACTIVE=demo JWT_SECRET=uma_chave_com_pelo_menos_32_caracteres ./mvnw spring-boot:run
 ```
 
-Entre com `demo@orbiscrm.com` (a senha está em `DemoSeeder.java`). O `JWT_SECRET` continua obrigatório e nunca fica no código.
+Entre com `demo@example.com` (a senha está em `DemoSeeder.java`). O `JWT_SECRET` continua obrigatório e nunca fica no código.
 
 ## Endpoints principais
 
