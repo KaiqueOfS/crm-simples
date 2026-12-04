@@ -1684,3 +1684,21 @@ textarea.o-campo {
     transition: none;
   }
 }
+
+.o-titulo-auth {
+  font-size: 34px;
+  margin-bottom: 6px;
+}
+.o-auth-topo-curto {
+  margin-bottom: 22px;
+}
+
+.o-th {
+  padding-top: 4px;
+}
+.o-th .o-sub {
+  margin-top: 2px;
+}
+.o-pg-relatorios .o-sub {
+  margin-top: 14px;
+}
