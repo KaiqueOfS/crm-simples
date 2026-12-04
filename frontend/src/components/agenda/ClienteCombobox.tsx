@@ -16,6 +16,7 @@ export function ClienteCombobox({
   carregando,
   value,
   erro,
+  semClienteRotulo,
   onChange,
 }: {
   id?: string;
@@ -23,6 +24,8 @@ export function ClienteCombobox({
   carregando: boolean;
   value: number | "";
   erro?: boolean;
+  /** Texto do campo quando o compromisso não tem cliente vinculado (ex.: o cliente foi removido). */
+  semClienteRotulo?: string;
   onChange: (clienteId: number) => void;
 }) {
   const [aberto, setAberto] = useState(false);
@@ -111,7 +114,7 @@ export function ClienteCombobox({
             </span>
           ) : (
             <span className="text-muted-foreground">
-              {carregando ? "Carregando clientes…" : "Selecione um cliente"}
+              {carregando ? "Carregando clientes…" : (semClienteRotulo ?? "Selecione um cliente")}
             </span>
           )}
           <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
@@ -166,7 +169,7 @@ export function ClienteCombobox({
                   indice === indiceAtivo ? "bg-accent" : "hover:bg-accent/60",
                 )}
               >
-                <span className="min-w-0 flex-1 truncate">
+                <span className="min-w-0 flex-1 break-words">
                   <span className="font-medium text-foreground">{cliente.nome}</span>
                   <span className="ml-2 text-xs text-muted-foreground">{cliente.telefone}</span>
                 </span>

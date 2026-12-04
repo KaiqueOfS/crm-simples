@@ -119,7 +119,10 @@ export function CompromissoDialog({
   async function aoSubmeter(e: FormEvent) {
     e.preventDefault();
     const clienteEscolhido = clientes.find((c) => c.id === valores.clienteId);
-    if (!clienteEscolhido) {
+    // Compromisso que ficou sem cliente (o cliente foi removido): continua
+    // editável sem escolher outro. O nome da pessoa segue como estava.
+    const semClienteVinculado = compromisso !== null && compromisso.clienteId == null;
+    if (!clienteEscolhido && !semClienteVinculado) {
       setClienteObrigatorio(true);
       return;
     }
@@ -132,8 +135,8 @@ export function CompromissoDialog({
     try {
       await aoSalvar({
         titulo: valores.titulo,
-        pessoa: clienteEscolhido.nome,
-        clienteId: clienteEscolhido.id,
+        pessoa: clienteEscolhido ? clienteEscolhido.nome : (compromisso?.pessoa ?? ""),
+        clienteId: clienteEscolhido ? clienteEscolhido.id : null,
         data: valores.data,
         hora: valores.hora,
         categoria: valores.categoria,
@@ -166,12 +169,19 @@ export function CompromissoDialog({
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="compromisso-cliente">Cliente *</Label>
+              <Label htmlFor="compromisso-cliente">
+                Cliente{compromisso !== null && compromisso.clienteId == null ? "" : " *"}
+              </Label>
               <ClienteCombobox
                 id="compromisso-cliente"
                 clientes={clientes}
                 carregando={carregandoClientes}
                 value={valores.clienteId}
+                semClienteRotulo={
+                  compromisso !== null && compromisso.clienteId == null && compromisso.pessoa
+                    ? `${compromisso.pessoa} (sem cliente)`
+                    : undefined
+                }
                 erro={clienteObrigatorio}
                 onChange={(clienteId) => {
                   setValores((v) => ({ ...v, clienteId }));

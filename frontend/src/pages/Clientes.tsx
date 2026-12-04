@@ -11,7 +11,7 @@ import { ConfirmarExclusaoDialog } from "@/components/ui/confirmar-exclusao-dial
 import { ClienteFormDialog, type ClienteFormValues } from "@/components/clientes/ClienteFormDialog";
 import { SecaoProximosCompromissos } from "@/components/clientes/SecaoProximosCompromissos";
 import { SecaoHistorico } from "@/components/clientes/SecaoHistorico";
-import { clientesApi, STATUS_LIST, type Cliente, type Status } from "@/lib/api";
+import { agendamentosApi, clientesApi, STATUS_LIST, type Cliente, type Status } from "@/lib/api";
 import { linkWhatsapp } from "@/lib/utils/whatsapp";
 
 /**
@@ -45,7 +45,10 @@ export default function Clientes() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [clientes, setClientes] = useState<Cliente[]>([]);
+  // Resultado da consulta atual (muda com busca e filtro) e total real da
+  // conta (só muda ao carregar sem filtro, criar ou excluir).
   const [totalClientes, setTotalClientes] = useState(0);
+  const [totalGeral, setTotalGeral] = useState<number | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -56,7 +59,9 @@ export default function Clientes() {
   const [clienteSelecionado, setClienteSelecionado] = useState<Cliente | null>(null);
   const [clienteEmEdicao, setClienteEmEdicao] = useState<Cliente | null>(null);
   const [formAberto, setFormAberto] = useState(false);
-  const [clienteParaExcluir, setClienteParaExcluir] = useState<Cliente | null>(null);
+  // Cliente em exclusão + quantos compromissos estão vinculados a ele
+  // (null = não deu para consultar). Esses compromissos continuam na agenda.
+  const [exclusao, setExclusao] = useState<{ cliente: Cliente; compromissos: number | null } | null>(null);
 
   // Pesquisa instantânea: aguarda uma pequena pausa de digitação antes de
   // consultar a API, para não disparar uma requisição a cada tecla.
@@ -107,6 +112,7 @@ export default function Clientes() {
       if (isCancelado()) return;
       setClientes(resposta.conteudo);
       setTotalClientes(resposta.totalElementos);
+      if (!buscaEfetiva && filtroStatus === "TODOS") setTotalGeral(resposta.totalElementos);
     } catch (err) {
       if (isCancelado()) return;
       setErro(err instanceof Error ? err.message : "Não foi possível carregar os clientes.");
@@ -134,8 +140,14 @@ export default function Clientes() {
         toast.success("Cliente atualizado");
       } else {
         const criado = await clientesApi.create({ ...valores, statusLead: "NOVO" });
-        setClientes((atual) => [criado, ...atual]);
-        setTotalClientes((t) => t + 1);
+        setTotalGeral((t) => (t === null ? t : t + 1));
+        if (!buscaEfetiva && filtroStatus === "TODOS") {
+          setClientes((atual) => [criado, ...atual]);
+          setTotalClientes((t) => t + 1);
+        } else {
+          // Com busca ou filtro ativo o novo cliente pode não combinar: recarrega a consulta.
+          void carregarClientes();
+        }
         toast.success("Cliente cadastrado");
       }
       setFormAberto(false);
@@ -145,16 +157,29 @@ export default function Clientes() {
     }
   }
 
+  // Antes de confirmar, conta os compromissos do cliente: eles não são
+  // apagados (a regra do backend desvincula o cliente), e a pessoa precisa saber.
+  async function pedirExclusao(cliente: Cliente) {
+    let compromissos: number | null = null;
+    try {
+      compromissos = (await agendamentosApi.listarPorCliente(cliente.id)).length;
+    } catch {
+      compromissos = null;
+    }
+    setExclusao({ cliente, compromissos });
+  }
+
   async function confirmarExclusao() {
-    if (!clienteParaExcluir) return;
+    if (!exclusao) return;
     // Se a API recusar, o erro sobe para a confirmação, que mostra o motivo
     // e continua aberta (o detalhe fica aberto por trás).
-    const id = clienteParaExcluir.id;
+    const id = exclusao.cliente.id;
     await clientesApi.remove(id);
     setClientes((atual) => atual.filter((c) => c.id !== id));
     setTotalClientes((t) => Math.max(0, t - 1));
+    setTotalGeral((t) => (t === null ? t : Math.max(0, t - 1)));
     setClienteSelecionado(null);
-    setClienteParaExcluir(null);
+    setExclusao(null);
     toast.success("Cliente removido");
   }
 
@@ -177,17 +202,23 @@ export default function Clientes() {
       cliente={c}
       aoFechar={() => setClienteSelecionado(null)}
       aoEditar={() => abrirEdicao(c)}
-      aoExcluir={() => setClienteParaExcluir(c)}
+      aoExcluir={() => void pedirExclusao(c)}
       aoMudarStatus={(status) => mudarStatus(c, status)}
     />
   );
+
+  // Total real da conta; com busca ou filtro, soma quantos foram encontrados.
+  const filtrando = buscaEfetiva !== "" || filtroStatus !== "TODOS";
+  const textoTotal = totalGeral === null ? "" : `${totalGeral} ${totalGeral === 1 ? "cliente no funil" : "clientes no funil"}`;
+  const textoEncontrados = totalClientes === 0 ? "nenhum encontrado" : `${totalClientes} ${totalClientes === 1 ? "encontrado" : "encontrados"}`;
+  const subtitulo = !filtrando || carregando ? textoTotal : textoTotal ? `${textoTotal} · ${textoEncontrados}` : textoEncontrados;
 
   return (
     <div className="o-pg o-pg-larga">
       <div className="o-th o-sobe" style={{ "--d": "0.04s" } as React.CSSProperties}>
         <div>
           <h1 className="o-d o-titulo">Clientes</h1>
-          <div className="o-sub" aria-live="polite">{totalClientes} {totalClientes === 1 ? "cliente no funil" : "clientes no funil"}</div>
+          <div className="o-sub" aria-live="polite">{subtitulo}</div>
         </div>
         <button type="button" className="o-add" onClick={abrirCriacao}>
           <Plus aria-hidden="true" />
@@ -280,16 +311,25 @@ export default function Clientes() {
         aoSalvar={salvarCliente}
       />
 
-      {clienteParaExcluir && (
+      {exclusao && (
         <ConfirmarExclusaoDialog
           titulo="Remover cliente"
-          nomeItem={clienteParaExcluir.nome}
-          aoCancelar={() => setClienteParaExcluir(null)}
+          nomeItem={exclusao.cliente.nome}
+          aviso={avisoCompromissos(exclusao.compromissos)}
+          aoCancelar={() => setExclusao(null)}
           aoConfirmar={confirmarExclusao}
         />
       )}
     </div>
   );
+}
+
+function avisoCompromissos(n: number | null): string | undefined {
+  if (n === null) return "Não foi possível verificar os compromissos deste cliente. Se houver algum, ele continuará na agenda, sem cliente vinculado.";
+  if (n === 0) return undefined;
+  return n === 1
+    ? "Este cliente tem 1 compromisso. Ele continuará na agenda, sem cliente vinculado."
+    : `Este cliente tem ${n} compromissos. Eles continuarão na agenda, sem cliente vinculado.`;
 }
 
 function SeloStatus({ status }: { status: Status }) {
