@@ -402,3 +402,37 @@
 @media (prefers-reduced-motion: reduce) {
   .orbis-orbita { animation: none; }
 }
+
+/* ─────────────────────────────────────────────────────────────
+   Preferências da pessoa (/perfil): vêm de lib/preferencias.ts
+   ───────────────────────────────────────────────────────────── */
+
+/* Animações desligadas: nada anima, mas o conteúdo continua igual. */
+html.calm *,
+html.calm *::before,
+html.calm *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Cor escolhida: troca o azul da marca (botões, links, aba ativa, foco no claro).
+   O azul Orbis é o padrão e não escreve nada aqui. */
+html[data-cor] {
+  --primary: var(--cor-k);
+  --action: var(--cor-k);
+  --sidebar-primary: var(--cor-k);
+  --orbis-blue: var(--cor-k);
+  --ring: var(--cor-k);
+  --cor-k-claro: color-mix(in oklab, var(--cor-k) 50%, white);
+}
+html.dark[data-cor] {
+  --primary: color-mix(in oklab, var(--cor-k) 82%, white);
+  --action: color-mix(in oklab, var(--cor-k) 82%, white);
+  --orbis-blue: var(--cor-k-claro);
+  --ring: #2ee6f2;
+}
+
+/* Texto grande: o zoom do <html> aumenta tudo; a tela cheia compensa a altura. */
+html[data-texto] .md-shell {
+  height: calc(100dvh / var(--texto));
+}

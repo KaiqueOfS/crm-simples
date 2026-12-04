@@ -1,11 +1,11 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { lerPreferencias } from "@/lib/preferencias";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { authApi, configPublicaApi, getToken, setToken, type ConfigPublica } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { OrbisLogo } from "@/components/ui/orbis-logo";
-import { aplicarTema, temaEscuroInicial } from "@/lib/tema";
 import { bloquearTeclaInvalidaNome, cn, filtrarNome } from "@/lib/utils";
 import { Mail, Lock, User, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
@@ -67,14 +67,8 @@ export default function Auth() {
   const forca = modo === "cadastro" ? forcaSenha(senha) : null;
 
   useEffect(() => {
-    if (getToken()) navigate("/hoje", { replace: true });
+    if (getToken()) navigate(lerPreferencias().inicio, { replace: true });
   }, [navigate]);
-
-  // A tela de entrada segue o tema escolhido no app (ou o do sistema), sem
-  // gravar nada: só o botão de tema do app grava a preferência.
-  useLayoutEffect(() => {
-    aplicarTema(temaEscuroInicial(), false);
-  }, []);
 
   useEffect(() => {
     let ativo = true;
@@ -104,7 +98,7 @@ export default function Auth() {
       if (modo === "login") {
         const { token } = await authApi.login(email, senha);
         setToken(token);
-        navigate("/hoje", { replace: true });
+        navigate(lerPreferencias().inicio, { replace: true });
       } else {
         // Remove espaços nas extremidades e colapsa espaços duplos —
         // evita nomes como "   Maria   Silva   " indo pro banco.
@@ -143,7 +137,7 @@ export default function Auth() {
         const { token } = await authApi.login(emailNormalizado, senha);
         setToken(token);
         toast.success("Conta criada com sucesso!");
-        navigate("/hoje", { replace: true });
+        navigate(lerPreferencias().inicio, { replace: true });
       }
     } catch (err) {
       toast.error(

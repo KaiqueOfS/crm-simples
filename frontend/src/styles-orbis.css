@@ -1,0 +1,393 @@
+/* ─────────────────────────────────────────────────────────────
+   Peças do protótipo completo, compartilhadas pelas telas.
+   Prefixo "o-". Cores vêm dos tokens (claro e escuro) e do --cor-k.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --o-card: #ffffff;
+  --o-sombra: 0 18px 30px -26px rgb(15 30 61 / 0.55);
+  --o-sombra-leve: 0 14px 24px -20px rgb(15 30 61 / 0.55);
+  --o-cor: var(--cor-k, #1d46d2);
+  --o-suave: #f0f3fd;
+  --o-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dark {
+  --o-card: #14234a;
+  --o-sombra: none;
+  --o-sombra-leve: none;
+  --o-cor: var(--cor-k-claro, #6e8bff);
+  --o-suave: #14234a;
+}
+
+/* Página interna: mesmo respiro do protótipo (20px dos lados) */
+.o-pg {
+  margin-inline: auto;
+  max-width: 34rem;
+  padding: 16px 20px 28px;
+  font: 400 15px/1.4 var(--font-sans);
+  color: var(--foreground);
+}
+@media (min-width: 1024px) {
+  .o-pg {
+    max-width: 44rem;
+    padding: 32px 28px 40px;
+  }
+}
+.o-d {
+  font-family: var(--md-display, var(--font-display));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.o-titulo {
+  font-size: 29px;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+}
+.o-sub {
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+
+/* Cartão de grupo */
+.o-grp {
+  background: var(--o-card);
+  border-radius: 22px;
+  padding: 18px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--o-sombra);
+}
+.dark .o-grp {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+.o-grp h2 {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+.o-lb {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 14px 0 8px;
+}
+
+/* Chips (grupo de rádios) */
+.o-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.o-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background: var(--o-card);
+  box-shadow: 0 0 0 1px var(--field-border) inset;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s var(--o-ease);
+}
+.o-chip:active {
+  transform: scale(0.96);
+}
+.o-chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.o-chip:has(input:checked) {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: none;
+}
+.dark .o-chip:has(input:checked) {
+  background: var(--primary);
+}
+.o-chip:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Cores */
+.o-cores {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.o-cor {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--k);
+  transition: box-shadow 0.25s, transform 0.12s;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.o-cor:active {
+  transform: scale(0.94);
+}
+.o-cor input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.o-cor:has(input:checked) {
+  box-shadow: 0 0 0 3px var(--o-card), 0 0 0 5px var(--k);
+}
+.o-cor:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 6px;
+}
+
+/* Linha com interruptor ou ação */
+.o-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: inherit;
+  font: 600 15px/1.4 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.o-linha:last-child {
+  border-bottom: 0;
+}
+.o-linha:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.o-linha em {
+  display: block;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+.o-sw {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 28px;
+  border-radius: 20px;
+  background: #8d98b0;
+  transition: background 0.25s;
+}
+.o-sw::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.25s var(--o-ease);
+}
+[aria-checked="true"] > .o-sw {
+  background: var(--o-cor);
+}
+.dark [aria-checked="true"] > .o-sw {
+  background: var(--primary);
+}
+[aria-checked="true"] > .o-sw::after {
+  transform: translateX(18px);
+}
+
+/* Campos */
+.o-fl {
+  display: block;
+  margin-bottom: 12px;
+}
+.o-fl > span:first-child {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+.o-campo {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--foreground);
+  background: var(--input);
+  border: 1px solid var(--field-border);
+  border-radius: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+textarea.o-campo {
+  padding: 12px 14px;
+  resize: vertical;
+}
+.o-campo:focus {
+  outline: 0;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 25%, transparent);
+}
+.o-campo:disabled {
+  background: var(--secondary);
+  color: var(--muted-foreground);
+}
+
+/* Botões */
+.o-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  font: 700 15px var(--font-sans);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s var(--o-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.o-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.o-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.o-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.o-azul {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 12px 22px -14px var(--primary);
+}
+.o-suave {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.o-branco {
+  background: #fff;
+  color: #0f1e3d;
+}
+.o-perigo {
+  background: var(--action-danger);
+  color: #fff;
+}
+
+/* Balão de prévia (WhatsApp) */
+.o-balao {
+  background: #e3f7e8;
+  color: #10331c;
+  border-radius: 6px 18px 18px 18px;
+  padding: 11px 14px;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 42px;
+}
+.dark .o-balao {
+  background: #14452a;
+  color: #e3f7e8;
+}
+
+/* Entrada: cada bloco sobe um pouco, em sequência */
+.o-sobe {
+  animation: o-sobe 0.5s var(--o-ease) both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes o-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Quadrado de iniciais */
+.o-ini {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 20px;
+  font-weight: 700;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .o-sobe {
+    animation: none;
+  }
+  .o-chip,
+  .o-btn,
+  .o-cor,
+  .o-sw,
+  .o-sw::after {
+    transition: none;
+  }
+}
+
+.o-eu {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.o-eu-ini {
+  width: 60px;
+  height: 60px;
+  font-size: 19px;
+}
+.o-eu-nome {
+  font-size: 21px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.o-link {
+  font: 600 13px var(--font-sans);
+  color: var(--o-cor);
+  background: none;
+  border: 0;
+  min-height: 36px;
+  cursor: pointer;
+  text-align: right;
+}
+.o-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.o-nota {
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  background: var(--o-suave);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 4px 0 12px;
+}

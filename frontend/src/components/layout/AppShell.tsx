@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Calendar, ChartNoAxesColumn, Home, Moon, SlidersHorizontal, Sun, User, Users, X } from "lucide-react";
 import { clearToken, SESSION_EXPIRED_EVENT } from "@/lib/api";
-import { aplicarTema, temaEscuroInicial } from "@/lib/tema";
+import { definirPreferencias, temaEhEscuro, usePreferencias } from "@/lib/preferencias";
 import { cn } from "@/lib/utils";
 import { OrbisLogo } from "@/components/ui/orbis-logo";
 import { iniciais } from "@/lib/meuDia";
@@ -33,12 +33,9 @@ export function AppShell({ children, nomeUsuario }: { children: React.ReactNode;
   const avatar = inicial || <User className="h-4 w-4" strokeWidth={2} aria-hidden />;
 
   const [contaAberta, setContaAberta] = useState(false);
-  const [modoEscuro, setModoEscuro] = useState(temaEscuroInicial);
-
-  // Aplica classe dark no <html>
-  useEffect(() => {
-    aplicarTema(modoEscuro);
-  }, [modoEscuro]);
+  // O tema vem das preferências (claro, escuro ou automático); o botão alterna entre claro e escuro.
+  const { tema } = usePreferencias();
+  const modoEscuro = temaEhEscuro(tema);
 
   // Fecha o painel da conta ao navegar (mobile)
   useEffect(() => {
@@ -86,7 +83,7 @@ export function AppShell({ children, nomeUsuario }: { children: React.ReactNode;
           <p className="truncate text-sm font-semibold leading-none text-foreground" title={nomeExibido}>{nomeExibido}</p>
         </div>
         <button
-          onClick={() => setModoEscuro((v) => !v)}
+          onClick={() => definirPreferencias({ tema: modoEscuro ? "claro" : "escuro" })}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground orbis-transition hover:bg-accent hover:text-foreground"
           aria-label={modoEscuro ? "Usar tema claro" : "Usar tema escuro"}
         >

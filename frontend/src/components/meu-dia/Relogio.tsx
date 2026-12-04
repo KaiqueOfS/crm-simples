@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { EstiloRelogio } from "@/lib/estiloRelogio";
+import { usarSegundos } from "@/lib/preferencias";
 import "./meu-dia.css";
 
 interface Props {
@@ -25,7 +26,7 @@ const CIRCUNFERENCIA = 565; // 2π · 90
  */
 export function Relogio({ estilo, progresso, atrasado, rotulo, texto, segundos = 0, comTexto = true }: Props) {
   const gradiente = `g${useId().replace(/:/g, "")}`;
-  const longo = texto.length > 5;
+  const longo = texto.length > 5 && !texto.endsWith("min");
 
   return (
     <div
@@ -61,7 +62,7 @@ export function Relogio({ estilo, progresso, atrasado, rotulo, texto, segundos =
         <svg className="md-rel-marcas" viewBox="0 0 200 200" aria-hidden="true">
           {Array.from({ length: 60 }, (_, i) => {
             const grande = i % 5 === 0;
-            const classe = i === Math.floor(segundos) % 60 ? "s" : i <= progresso * 59 ? "f" : undefined;
+            const classe = i === Math.floor(segundos) % 60 && usarSegundos() ? "s" : i <= progresso * 59 ? "f" : undefined;
             return (
               <line
                 key={i}

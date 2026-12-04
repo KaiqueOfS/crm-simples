@@ -23,9 +23,11 @@ import { linkWhatsapp } from "@/lib/utils/whatsapp";
 export function SecaoProximosCompromissos({
   clienteId,
   telefoneCliente,
+  nomeCliente,
 }: {
   clienteId: number;
   telefoneCliente: string;
+  nomeCliente?: string;
 }) {
   const navigate = useNavigate();
   const [compromissos, setCompromissos] = useState<Agendamento[]>([]);
@@ -91,7 +93,7 @@ export function SecaoProximosCompromissos({
                       {cfg.rotulo}
                     </span>
                     <button
-                      onClick={() => window.open(linkWhatsapp(telefoneCliente), "_blank", "noopener,noreferrer")}
+                      onClick={() => window.open(linkWhatsapp(telefoneCliente, nomeCliente), "_blank", "noopener,noreferrer")}
                       aria-label="Abrir WhatsApp"
                       className="flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground orbis-transition hover:bg-accent hover:text-foreground"
                     >
