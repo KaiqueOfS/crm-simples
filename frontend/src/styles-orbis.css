@@ -406,11 +406,22 @@ textarea.o-campo {
   color: #07184f;
 }
 
+/* ── Camadas (da mais baixa para a mais alta) ──
+   fundo do menu < menu < folha/diálogo < lista aberta sobre a folha
+   < confirmação de exclusão < avisos (sonner, 999999999). */
+:root {
+  --z-fundo: 40;
+  --z-menu: 50;
+  --z-folha: 60;
+  --z-lista: 70;
+  --z-confirma: 80;
+}
+
 /* ── Folha (diálogo): sobe do rodapé no celular, centralizada no desktop ── */
 .o-veu {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: var(--z-folha);
   animation: o-fade 0.25s both;
 }
 .o-folha {
@@ -987,8 +998,14 @@ textarea.o-campo {
 }
 .o-nav-periodo .o-nav-hoje {
   flex: 1;
+  min-width: 0;
+  padding: 0 8px;
   font: 600 14px var(--font-sans);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+.o-strip { touch-action: pan-y; }
 .o-nav-periodo button:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
@@ -1763,4 +1780,39 @@ body:has(.md-shell) {
 }
 .md-shell main {
   overscroll-behavior-y: contain;
+}
+
+/* Confirmação de exclusão: centralizada, acima da folha de detalhe. */
+.o-veu.o-veu-confirma { z-index: var(--z-confirma); }
+.o-confirma {
+  position: fixed;
+  z-index: var(--z-confirma);
+  left: 50%;
+  top: 50%;
+  width: calc(100% - 2rem);
+  max-width: 24rem;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-lg);
+  outline: none;
+}
+
+/* Lista do campo Cliente: opaca, rolável por toque e sempre acima da folha. */
+.o-lista-cliente {
+  background: var(--card);
+  opacity: 1;
+  max-width: calc(100vw - 1.5rem);
+}
+.o-lista-rola {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.o-lista-rola li {
+  min-height: 2.75rem;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }

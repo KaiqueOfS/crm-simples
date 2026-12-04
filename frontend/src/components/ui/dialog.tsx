@@ -14,7 +14,7 @@ export function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       className={cn(
-        "fixed inset-0 z-50",
+        "fixed inset-0 z-[var(--z-folha)]",
         "o-veu bg-[rgb(7_18_43/0.5)]",
         className
       )}
@@ -35,7 +35,7 @@ export function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          "o-folha fixed z-50",
+          "o-folha fixed z-[var(--z-folha)]",
           "flex flex-col overflow-hidden",
           "bg-card shadow-[var(--shadow-lg)]",
           "outline-none",

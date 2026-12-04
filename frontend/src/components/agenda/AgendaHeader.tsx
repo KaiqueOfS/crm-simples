@@ -17,6 +17,7 @@ export function AgendaHeader({
   visao,
   aoMudarVisao,
   rotuloPeriodo,
+  rotuloNavegacao,
   aoAnterior,
   aoProximo,
   aoHoje,
@@ -25,6 +26,8 @@ export function AgendaHeader({
   visao: Visualizacao;
   aoMudarVisao: (v: Visualizacao) => void;
   rotuloPeriodo: string;
+  /** Período curto exibido entre as setas ("6 – 12 dez", "Dezembro 2026"). */
+  rotuloNavegacao: string;
   aoAnterior: () => void;
   aoProximo: () => void;
   aoHoje: () => void;
@@ -80,7 +83,14 @@ export function AgendaHeader({
           <button type="button" onClick={aoAnterior} aria-label={visao === "semana" ? "Semana anterior" : "Mês anterior"}>
             <ChevronLeft aria-hidden="true" />
           </button>
-          <button type="button" className="o-nav-hoje" onClick={aoHoje}>Hoje</button>
+          <button
+            type="button"
+            className="o-nav-hoje"
+            onClick={aoHoje}
+            aria-label={`${rotuloNavegacao}. Voltar para ${visao === "semana" ? "a semana atual" : "o mês atual"}`}
+          >
+            {rotuloNavegacao}
+          </button>
           <button type="button" onClick={aoProximo} aria-label={visao === "semana" ? "Próxima semana" : "Próximo mês"}>
             <ChevronRight aria-hidden="true" />
           </button>

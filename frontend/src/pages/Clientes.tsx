@@ -147,16 +147,15 @@ export default function Clientes() {
 
   async function confirmarExclusao() {
     if (!clienteParaExcluir) return;
-    try {
-      await clientesApi.remove(clienteParaExcluir.id);
-      setClientes((atual) => atual.filter((c) => c.id !== clienteParaExcluir.id));
-      setTotalClientes((t) => Math.max(0, t - 1));
-      toast.success("Cliente removido");
-      setClienteSelecionado((atual) => (atual && atual.id === clienteParaExcluir.id ? null : atual));
-      setClienteParaExcluir(null);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível remover o cliente.");
-    }
+    // Se a API recusar, o erro sobe para a confirmação, que mostra o motivo
+    // e continua aberta (o detalhe fica aberto por trás).
+    const id = clienteParaExcluir.id;
+    await clientesApi.remove(id);
+    setClientes((atual) => atual.filter((c) => c.id !== id));
+    setTotalClientes((t) => Math.max(0, t - 1));
+    setClienteSelecionado(null);
+    setClienteParaExcluir(null);
+    toast.success("Cliente removido");
   }
 
   async function mudarStatus(cliente: Cliente, status: Status) {
