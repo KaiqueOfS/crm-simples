@@ -41,27 +41,25 @@ function VisaoHoje({
 
   return (
     <div>
-      <p className="mb-4 text-sm font-medium text-foreground">{rotulo}</p>
+      <h3 className="o-h3 first-letter:uppercase">{rotulo}</h3>
       {doDia.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 text-center">
-          <CalendarDays className="mb-2 h-8 w-8 text-muted-foreground/50" strokeWidth={1.5} />
-          <p className="text-sm font-medium text-foreground">Nenhum compromisso hoje</p>
-          <p className="mt-1 text-xs text-muted-foreground">Aproveite o dia livre!</p>
+        <div className="o-vazio">
+          <CalendarDays aria-hidden="true" />
+          <b>Nenhum compromisso hoje</b>
+          <em>Aproveite o dia livre!</em>
         </div>
       ) : (
-        <div className="flex flex-col gap-2">
-          {doDia.map((compromisso) => (
-            <AgendaItem
-              key={compromisso.id}
-              compromisso={compromisso}
-              selecionado={selecionadoId === compromisso.id}
-              aoClicar={() => aoSelecionar(compromisso.id)}
-              aoEditar={() => aoEditar(compromisso)}
-              aoExcluir={() => aoExcluir(compromisso)}
-              aoConcluir={() => aoConcluir(compromisso)}
-            />
-          ))}
-        </div>
+        doDia.map((compromisso) => (
+          <AgendaItem
+            key={compromisso.id}
+            compromisso={compromisso}
+            selecionado={selecionadoId === compromisso.id}
+            aoClicar={() => aoSelecionar(compromisso.id)}
+            aoEditar={() => aoEditar(compromisso)}
+            aoExcluir={() => aoExcluir(compromisso)}
+            aoConcluir={() => aoConcluir(compromisso)}
+          />
+        ))
       )}
     </div>
   );
@@ -238,8 +236,7 @@ export default function Agenda() {
   }
 
   return (
-    <div className="mx-auto max-w-[1200px] p-4 sm:p-6 lg:p-8">
-
+    <div className="o-pg o-pg-agenda">
       <AgendaHeader
         visao={visao}
         aoMudarVisao={(v) => { setVisao(v); setSelecionadoId(null); }}
@@ -250,20 +247,21 @@ export default function Agenda() {
         aoNovoCompromisso={abrirCriacao}
       />
 
-      {/* Conteúdo */}
-      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+      <div className="o-sobe" style={{ "--d": "0.14s" } as React.CSSProperties}>
         {erro ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-orbis-red-tint py-16 text-center">
-            <AlertTriangle className="mb-2 h-8 w-8 text-orbis-red/70" strokeWidth={1.5} />
-            <p className="text-sm font-medium text-foreground">Não foi possível carregar a agenda</p>
-            <p className="mt-1 text-xs text-muted-foreground">{erro}</p>
-            <Button variant="outline" size="sm" className="mt-4" onClick={() => void carregarCompromissos()}>
+          <div className="o-vazio" role="alert">
+            <AlertTriangle aria-hidden="true" />
+            <b>Não foi possível carregar a agenda</b>
+            <em className="break-words">{erro}</em>
+            <Button variant="outline" size="sm" className="mt-3" onClick={() => void carregarCompromissos()}>
               Tentar novamente
             </Button>
           </div>
         ) : carregando ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-16 text-center">
-            <p className="text-sm text-muted-foreground">Carregando agenda…</p>
+          <div aria-busy="true" aria-label="Carregando agenda">
+            {[0, 1, 2].map((k) => (
+              <div key={k} className="o-row o-esqueleto" style={{ marginBottom: 9 }} />
+            ))}
           </div>
         ) : (
           <>

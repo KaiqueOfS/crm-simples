@@ -178,13 +178,14 @@ export function CompromissoDialog({
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 [&>div]:min-w-0">
               <div className="space-y-1">
                 <Label htmlFor="compromisso-data">Data *</Label>
                 <Input
                   id="compromisso-data"
                   type="date"
                   required
+                  className="min-w-0 px-3"
                   value={valores.data}
                   onChange={(e) => setValores((v) => ({ ...v, data: e.target.value }))}
                 />
@@ -195,6 +196,7 @@ export function CompromissoDialog({
                   id="compromisso-hora"
                   type="time"
                   required
+                  className="min-w-0 px-3"
                   value={valores.hora}
                   onChange={(e) => setValores((v) => ({ ...v, hora: e.target.value }))}
                 />
@@ -231,7 +233,7 @@ export function CompromissoDialog({
                           setLocalObrigatorio(false);
                         }}
                         className={cn(
-                          "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium orbis-transition",
+                          "flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold orbis-transition active:scale-[0.96]",
                           selecionado
                             ? "border-transparent bg-orbis-blue-tint text-orbis-blue"
                             : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -255,7 +257,7 @@ export function CompromissoDialog({
               Cancelar
             </Button>
             <Button type="submit" disabled={salvando}>
-              {salvando ? "Salvando…" : compromisso ? "Salvar alterações" : "Salvar compromisso"}
+              {salvando ? "Salvando…" : "Salvar"}
             </Button>
           </DialogFooter>
         </form>
