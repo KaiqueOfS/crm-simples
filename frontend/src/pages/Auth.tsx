@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { authApi, configPublicaApi, getToken, setToken, type ConfigPublica } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { OrbisLogo } from "@/components/ui/orbis-logo";
+import { aplicarTema, temaEscuroInicial } from "@/lib/tema";
 import { bloquearTeclaInvalidaNome, cn, filtrarNome } from "@/lib/utils";
 import { Mail, Lock, User, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
@@ -68,6 +69,12 @@ export default function Auth() {
   useEffect(() => {
     if (getToken()) navigate("/hoje", { replace: true });
   }, [navigate]);
+
+  // A tela de entrada segue o tema escolhido no app (ou o do sistema), sem
+  // gravar nada: só o botão de tema do app grava a preferência.
+  useLayoutEffect(() => {
+    aplicarTema(temaEscuroInicial(), false);
+  }, []);
 
   useEffect(() => {
     let ativo = true;
@@ -152,50 +159,44 @@ export default function Auth() {
   }
 
   return (
-    <div className="dark relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-40 left-1/2 h-[420px] w-[420px] -translate-x-1/2 rounded-full blur-3xl"
-        style={{ backgroundColor: "var(--orbis-blue)", opacity: 0.35 }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-24 -top-24 h-[320px] w-[320px] rounded-full blur-3xl"
-        style={{ backgroundColor: "var(--orbis-blue)", opacity: 0.16 }}
-      />
+    <div className="grid min-h-dvh bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
 
-      <div
-        className="relative z-10 w-full max-w-[380px] rounded-[28px] border border-border bg-card/60 p-7 shadow-[var(--shadow-xl)] backdrop-blur-xl orbis-transition sm:p-9"
-      >
-        <div className="mb-5 flex justify-center">
-          <div
-            style={{
-              filter: "drop-shadow(0 0 14px color-mix(in oklch, var(--orbis-blue) 65%, transparent))",
-            }}
-          >
-            <OrbisLogo size={40} showWordmark={false} />
-          </div>
+      {/* Marca: faixa no topo no celular, coluna inteira no desktop */}
+      <aside className="relative overflow-hidden bg-brand-gradient px-6 pb-8 pt-[max(1.75rem,env(safe-area-inset-top))] text-on-brand lg:flex lg:min-h-dvh lg:flex-col lg:justify-between lg:p-12">
+        <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 grid h-[360px] w-[360px] place-items-center lg:-right-32 lg:top-1/2 lg:h-[560px] lg:w-[560px] lg:-translate-y-1/2">
+          <span className="orbis-orbita h-full w-full" />
+          <span className="orbis-orbita orbis-orbita-2 h-[78%] w-[78%]" />
         </div>
 
-        <div className="mb-7 text-center">
-          <h1
-            className="font-semibold tracking-tight text-foreground"
-            style={{ fontSize: "var(--font-size-2xl)" }}
-          >
-            Bem-vindo ao Orbis
+        <OrbisLogo size={36} className="relative text-on-brand" />
+
+        <div className="relative mt-8 lg:mt-0">
+          <p className="font-display max-w-[16ch] text-[2rem] font-bold leading-[1.05] tracking-tight text-on-brand sm:text-4xl lg:text-5xl">
+            Seu dia, em ordem.
+          </p>
+          <p className="mt-3 max-w-[34ch] text-base text-on-brand-muted lg:text-lg">
+            Clientes, compromissos e pendências em um só lugar, sem complicação.
+          </p>
+        </div>
+
+        <p className="relative hidden text-sm text-on-brand-muted lg:block">Orbis Soluções Digitais</p>
+      </aside>
+
+      <main className="flex items-start justify-center px-5 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 lg:items-center lg:py-12">
+      <div className="w-full max-w-[400px]">
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-foreground sm:text-[1.75rem]">
+            {modo === "login" ? "Entrar na sua conta" : "Criar sua conta"}
           </h1>
-          <p
-            className="mx-auto mt-2 max-w-[280px] text-muted-foreground"
-            style={{ fontSize: "var(--font-size-xs)", lineHeight: "var(--line-height-relaxed)" }}
-          >
-            Tenha controle do seu negócio sem complicação. Acompanhe clientes, compromissos e tarefas do seu dia.
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            {modo === "login" ? "Use seu e-mail e sua senha para continuar." : "Preencha os dados abaixo para começar."}
           </p>
         </div>
 
         {demo && (
-          <div className="mb-6 rounded-2xl border border-border bg-black/20 p-4 text-center">
-            <p className="text-xs font-medium text-foreground">Demonstração pública</p>
-            <p className="mt-1 text-xs text-muted-foreground">
+          <div className="mb-6 rounded-2xl border border-border bg-secondary p-4 text-center">
+            <p className="text-sm font-semibold text-foreground">Demonstração pública</p>
+            <p className="mt-1 text-sm text-muted-foreground">
               Todos os dados são fictícios e apagados quando o servidor reinicia. O cadastro de novas contas está desativado.
             </p>
             <Button type="button" variant="outline" size="sm" className="mt-3 h-auto rounded-full px-4 py-2" onClick={preencherContaDemo}>
@@ -205,14 +206,14 @@ export default function Auth() {
         )}
 
         {!demo && (
-        <div className="mb-6 grid grid-cols-2 gap-1 rounded-full border border-border bg-black/20 p-1">
+        <div className="mb-6 grid grid-cols-2 gap-1 rounded-full border border-border bg-secondary p-1">
           <button
             type="button"
             onClick={() => setModo("login")}
             className={cn(
-              "rounded-full py-2 text-sm font-medium orbis-transition",
+              "rounded-full py-2.5 text-sm font-semibold orbis-transition",
               modo === "login"
-                ? "bg-white/10 text-foreground shadow-[var(--shadow-xs)]"
+                ? "bg-card text-foreground shadow-[var(--shadow-sm)]"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -222,9 +223,9 @@ export default function Auth() {
             type="button"
             onClick={() => setModo("cadastro")}
             className={cn(
-              "rounded-full py-2 text-sm font-medium orbis-transition",
+              "rounded-full py-2.5 text-sm font-semibold orbis-transition",
               modo === "cadastro"
-                ? "bg-white/10 text-foreground shadow-[var(--shadow-xs)]"
+                ? "bg-card text-foreground shadow-[var(--shadow-sm)]"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -381,7 +382,7 @@ export default function Auth() {
               <button
                 type="button"
                 onClick={() => toast.info("Recuperação de senha ainda não disponível.")}
-                className="text-orbis-blue orbis-transition hover:opacity-80"
+                className="py-2 text-orbis-blue orbis-transition hover:underline"
                 style={{ fontSize: "var(--font-size-xs)", fontWeight: "var(--font-weight-medium)" }}
               >
                 Esqueci minha senha
@@ -394,8 +395,8 @@ export default function Auth() {
             loading={ocupado}
             className="w-full rounded-full"
             style={{
-              height: "48px",
-              boxShadow: "0 10px 30px -8px color-mix(in oklch, var(--orbis-blue) 70%, transparent)",
+              height: "52px",
+              boxShadow: "0 12px 28px -10px color-mix(in srgb, var(--action) 60%, transparent)",
             }}
           >
             {modo === "login" ? "Entrar" : "Criar conta"}
@@ -403,14 +404,14 @@ export default function Auth() {
         </form>
 
         {!demo && (
-        <p className="mt-6 text-center text-xs text-muted-foreground">
+        <p className="mt-6 text-center text-sm text-muted-foreground">
           {modo === "login" ? (
             <>
               Não tem conta?{" "}
               <button
                 type="button"
                 onClick={() => setModo("cadastro")}
-                className="font-medium text-orbis-blue orbis-transition hover:opacity-80"
+                className="py-2 font-semibold text-orbis-blue orbis-transition hover:underline"
               >
                 Criar conta
               </button>
@@ -421,7 +422,7 @@ export default function Auth() {
               <button
                 type="button"
                 onClick={() => setModo("login")}
-                className="font-medium text-orbis-blue orbis-transition hover:opacity-80"
+                className="py-2 font-semibold text-orbis-blue orbis-transition hover:underline"
               >
                 Entrar
               </button>
@@ -430,6 +431,7 @@ export default function Auth() {
         </p>
         )}
       </div>
+      </main>
     </div>
   );
 }
