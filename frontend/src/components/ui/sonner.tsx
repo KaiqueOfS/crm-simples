@@ -9,6 +9,8 @@ export function Toaster(props: ToasterProps) {
   return (
     <Sonner
       position="bottom-right"
+      // No celular o aviso sobe acima da barra inferior (64 px + área segura do iPhone), em vez de cobri-la.
+      mobileOffset={{ bottom: "calc(72px + env(safe-area-inset-bottom))" }}
       closeButton
       toastOptions={{
         classNames: {
@@ -16,7 +18,7 @@ export function Toaster(props: ToasterProps) {
             "!rounded-xl !border !border-border !bg-card !text-foreground !shadow-[var(--shadow-lg)]",
           title: "!text-foreground !font-medium",
           description: "!text-muted-foreground",
-          actionButton: "!bg-orbis-blue !text-white",
+          actionButton: "!bg-action !text-action-foreground",
           cancelButton: "!bg-surface-2 !text-foreground",
           closeButton:
             "!border-border !bg-surface-2 !text-muted-foreground hover:!text-foreground",

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SeletorEstiloRelogio } from "@/components/meu-dia/SeletorEstiloRelogio";
 import { toast } from "sonner";
 
 // Mesma regra do backend (AtualizarPerfilRequest/CadastroUsuarioRequest):
@@ -139,6 +140,16 @@ export default function Perfil() {
               <Button type="submit" disabled={salvando || demo}>{salvando ? "Salvando…" : "Salvar alterações"}</Button>
             </form>
           ) : null}
+        </CardContent>
+      </Card>
+
+      <Card className="mt-4">
+        <CardHeader>
+          <CardTitle className="text-base">Estilo do relógio</CardTitle>
+          <p className="text-sm text-muted-foreground">Como a contagem aparece nas cartas do Meu Dia. Fica salvo neste aparelho.</p>
+        </CardHeader>
+        <CardContent>
+          <SeletorEstiloRelogio />
         </CardContent>
       </Card>
     </div>

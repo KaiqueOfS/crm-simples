@@ -1,0 +1,92 @@
+/* Barra inferior do celular (AppShell). Separada do Meu Dia para a tela
+   poder ser refeita sem mexer na navegação. */
+.md-nav {
+  --md-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.md-nav a {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ── Barra inferior (celular) ─────────────────────────────── */
+.md-nav {
+  position: relative;
+  background: color-mix(in oklch, var(--card) 94%, transparent);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -8px 24px -18px rgb(15 30 61 / 0.35);
+}
+.md-ind {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 20%;
+  height: 3px;
+  pointer-events: none;
+  transition:
+    transform 0.35s var(--md-ease),
+    opacity 0.2s;
+}
+.md-ind::after {
+  content: "";
+  display: block;
+  margin: 0 auto;
+  width: 34px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--primary);
+}
+.dark .md-ind::after {
+  background: var(--orbis-blue);
+}
+.md-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 10px 2px 9px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--muted-foreground);
+}
+.md-tab[aria-current="page"] {
+  color: var(--primary);
+  font-weight: 700;
+}
+.dark .md-tab[aria-current="page"] {
+  color: var(--orbis-blue);
+}
+.md-tab-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  transition: transform 0.12s var(--md-ease);
+}
+.md-tab:active .md-tab-in {
+  transform: scale(0.94);
+}
+.md-tab svg {
+  width: 22px;
+  height: 22px;
+  transition: transform 0.35s var(--md-ease);
+}
+.md-tab[aria-current="page"] svg {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-nav *,
+  .md-nav *::before,
+  .md-nav *::after {
+    animation: none !important;
+    transition-property: color, background-color, border-color, opacity !important;
+  }
+  .md-ind {
+    transition: none;
+  }
+}

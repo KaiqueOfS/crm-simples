@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { OrbisLogo } from "@/components/ui/orbis-logo";
 import { iniciais } from "@/lib/meuDia";
 import { toast } from "sonner";
+import "./barra-inferior.css";
 
 /* ─── Navegação ──────────────────────────────────────────── */
 // "curto" é o rótulo da barra inferior do celular (5 colunas em 375 px);
