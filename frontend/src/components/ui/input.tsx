@@ -26,7 +26,7 @@ export const Input = React.forwardRef<
           "bg-input text-foreground",
           "px-4 py-2",
           "text-sm",
-          "placeholder:text-muted-foreground/70",
+          "placeholder:text-muted-foreground",
           "orbis-transition",
           "outline-none",
           "hover:border-border-strong",

@@ -1,45 +1,42 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Calendar, LineChart, Menu, Moon, Settings, Sun, Users, Home } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Calendar, LineChart, Moon, Settings, Sun, Users, Home, X } from "lucide-react";
 import { clearToken, SESSION_EXPIRED_EVENT } from "@/lib/api";
+import { aplicarTema, temaEscuroInicial } from "@/lib/tema";
 import { cn } from "@/lib/utils";
 import { OrbisLogo } from "@/components/ui/orbis-logo";
 import { toast } from "sonner";
 
 /* ─── Navegação ──────────────────────────────────────────── */
+// "curto" é o rótulo da barra inferior do celular (5 colunas em 375 px);
+// o nome completo continua no aria-label e no menu lateral do desktop.
 const NAV_PRINCIPAL = [
-  { para: "/hoje",      icone: Home,      rotulo: "Meu Dia"       },
-  { para: "/clientes",  icone: Users,     rotulo: "Clientes"      },
-  { para: "/agenda",    icone: Calendar,  rotulo: "Agenda"        },
-  { para: "/dashboard", icone: LineChart, rotulo: "Relatórios"    },
-  { para: "/perfil",    icone: Settings,  rotulo: "Configurações" },
+  { para: "/hoje",      icone: Home,      rotulo: "Meu Dia",       curto: "Meu Dia"    },
+  { para: "/clientes",  icone: Users,     rotulo: "Clientes",      curto: "Clientes"   },
+  { para: "/agenda",    icone: Calendar,  rotulo: "Agenda",        curto: "Agenda"     },
+  { para: "/dashboard", icone: LineChart, rotulo: "Relatórios",    curto: "Relatórios" },
+  { para: "/perfil",    icone: Settings,  rotulo: "Configurações", curto: "Config."    },
 ] as const;
 
 /* ─── Componente ─────────────────────────────────────────── */
 export function AppShell({ children, nomeUsuario }: { children: React.ReactNode; nomeUsuario?: string }) {
   const navigate = useNavigate();
+  const { pathname: path } = useLocation();
   // Sem nome (perfil não carregou) mantém o rótulo genérico de antes.
   const nomeExibido = nomeUsuario?.trim() || "Minha conta";
   const inicial = nomeUsuario?.trim() ? nomeUsuario.trim().charAt(0).toUpperCase() : "U";
-  const path = window.location.pathname;
 
-  const [sidebarAberta, setSidebarAberta] = useState(false);
-  const [modoEscuro, setModoEscuro] = useState(() => {
-    if (typeof window === "undefined") return true;
-    const salvo = localStorage.getItem("orbis-tema");
-    if (salvo) return salvo === "escuro";
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
+  const [contaAberta, setContaAberta] = useState(false);
+  const [modoEscuro, setModoEscuro] = useState(temaEscuroInicial);
 
   // Aplica classe dark no <html>
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", modoEscuro);
-    localStorage.setItem("orbis-tema", modoEscuro ? "escuro" : "claro");
+    aplicarTema(modoEscuro);
   }, [modoEscuro]);
 
-  // Fecha sidebar ao navegar (mobile)
+  // Fecha o painel da conta ao navegar (mobile)
   useEffect(() => {
-    setSidebarAberta(false);
+    setContaAberta(false);
   }, [path]);
 
   // Escuta expiração de sessão em qualquer página protegida
@@ -52,6 +49,14 @@ export function AppShell({ children, nomeUsuario }: { children: React.ReactNode;
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, aoExpirar);
   }, [navigate]);
 
+  // Esc fecha o painel da conta
+  useEffect(() => {
+    if (!contaAberta) return;
+    const aoTeclar = (e: KeyboardEvent) => e.key === "Escape" && setContaAberta(false);
+    window.addEventListener("keydown", aoTeclar);
+    return () => window.removeEventListener("keydown", aoTeclar);
+  }, [contaAberta]);
+
   function sair() {
     clearToken();
     navigate("/auth", { replace: true });
@@ -62,98 +67,148 @@ export function AppShell({ children, nomeUsuario }: { children: React.ReactNode;
     return path.startsWith(para);
   }
 
-  /* ── Sidebar ── */
-  const sidebar = (
-    <aside
-      className={cn(
-        "fixed inset-y-0 left-0 z-50 flex w-56 flex-col",
-        "bg-sidebar border-r border-sidebar-border",
-        "transition-transform duration-200 ease-out will-change-transform",
-        "lg:static lg:translate-x-0",
-        sidebarAberta ? "translate-x-0" : "-translate-x-full",
-      )}
-    >
-      {/* Logo */}
-      <div className="flex h-14 shrink-0 items-center border-b border-sidebar-border px-4">
-        <OrbisLogo />
-      </div>
-
-      {/* Links */}
-      <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 py-3">
-        {NAV_PRINCIPAL.map((item) => {
-          const Icone = item.icone;
-          return (
-            <Link
-              key={item.para}
-              to={item.para}
-              className={cn(
-                "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm select-none orbis-transition",
-                estaAtivo(item.para)
-                  ? "bg-orbis-blue-tint font-medium text-orbis-blue"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
-              )}
-            >
-              <Icone className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <span className="truncate">{item.rotulo}</span>
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* Usuário */}
-      <div className="shrink-0 border-t border-sidebar-border p-2">
-        <div className="flex items-center gap-2.5 rounded-lg px-2.5 py-2">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full avatar-gradient text-white text-xs font-semibold">
-            {inicial}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium leading-none text-foreground" title={nomeExibido}>{nomeExibido}</p>
-          </div>
-          <button
-            onClick={() => setModoEscuro((v) => !v)}
-            className="shrink-0 text-muted-foreground orbis-transition hover:text-foreground"
-            aria-label="Alternar tema"
-          >
-            {modoEscuro ? <Sun className="h-4 w-4" strokeWidth={1.75} /> : <Moon className="h-4 w-4" strokeWidth={1.75} />}
-          </button>
+  /* ── Bloco da conta (usuário, tema, sair) — igual no desktop e no painel do celular ── */
+  const blocoConta = (
+    <div className="shrink-0 border-t border-sidebar-border p-2">
+      <div className="flex items-center gap-2.5 rounded-xl px-2.5 py-2">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full avatar-gradient text-xs font-bold text-white">
+          {inicial}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold leading-none text-foreground" title={nomeExibido}>{nomeExibido}</p>
         </div>
         <button
-          onClick={sair}
-          className="mt-1 w-full rounded-lg px-2.5 py-1.5 text-left text-xs text-muted-foreground orbis-transition hover:bg-accent hover:text-foreground"
+          onClick={() => setModoEscuro((v) => !v)}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground orbis-transition hover:bg-accent hover:text-foreground"
+          aria-label={modoEscuro ? "Usar tema claro" : "Usar tema escuro"}
         >
-          Sair da conta
+          {modoEscuro ? <Sun className="h-4 w-4" strokeWidth={1.75} /> : <Moon className="h-4 w-4" strokeWidth={1.75} />}
         </button>
       </div>
-    </aside>
+      <button
+        onClick={sair}
+        className="mt-1 w-full rounded-xl px-2.5 py-2.5 text-left text-sm text-muted-foreground orbis-transition hover:bg-accent hover:text-foreground"
+      >
+        Sair da conta
+      </button>
+    </div>
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
-      {/* Overlay mobile */}
-      {sidebarAberta && (
+    <div className="flex h-dvh overflow-hidden bg-background">
+      {/* Fundo do painel da conta (celular) */}
+      {contaAberta && (
         <div
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
-          onClick={() => setSidebarAberta(false)}
+          className="fixed inset-0 z-40 bg-ink/50 backdrop-blur-sm lg:hidden"
+          onClick={() => setContaAberta(false)}
           aria-hidden="true"
         />
       )}
 
-      {sidebar}
+      {/* Barra lateral (desktop). No celular a mesma coluna vira o painel da
+          conta e traz só a conta: os itens de navegação ficam na barra
+          inferior, para não aparecerem duas vezes. */}
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col",
+          "bg-sidebar border-r border-sidebar-border",
+          "transition-transform duration-200 ease-out will-change-transform",
+          "lg:static lg:w-60 lg:translate-x-0",
+          contaAberta ? "translate-x-0" : "-translate-x-full",
+        )}
+        aria-label="Conta e navegação"
+      >
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-sidebar-border pl-5 pr-3 pt-[env(safe-area-inset-top)] lg:pt-0">
+          <OrbisLogo size={30} />
+          <button
+            onClick={() => setContaAberta(false)}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground orbis-transition hover:bg-accent hover:text-foreground lg:hidden"
+            aria-label="Fechar painel da conta"
+          >
+            <X className="h-5 w-5" strokeWidth={1.75} />
+          </button>
+        </div>
+
+        <nav className="hidden flex-1 space-y-1 overflow-y-auto px-3 py-4 lg:block" aria-label="Principal">
+          {NAV_PRINCIPAL.map((item) => {
+            const Icone = item.icone;
+            const ativo = estaAtivo(item.para);
+            return (
+              <Link
+                key={item.para}
+                to={item.para}
+                aria-current={ativo ? "page" : undefined}
+                className={cn(
+                  "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm select-none orbis-transition",
+                  ativo
+                    ? "bg-orbis-blue-tint font-semibold text-orbis-blue"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                )}
+              >
+                {ativo && <span aria-hidden className="absolute -left-3 top-2 bottom-2 w-1 rounded-r-full bg-orbis-blue" />}
+                <Icone className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+                <span className="truncate">{item.rotulo}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* No celular o painel não tem links: o espaço fica vazio acima da conta */}
+        <div className="flex-1 lg:hidden" />
+
+        <div className="pb-[env(safe-area-inset-bottom)]">{blocoConta}</div>
+      </aside>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Cabeçalho mobile */}
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background px-4 lg:hidden">
+        {/* Cabeçalho (celular): marca à esquerda, conta à direita */}
+        <header className="flex shrink-0 items-center justify-between border-b border-border bg-background px-4 pt-[env(safe-area-inset-top)] lg:hidden">
+          <div className="flex h-14 items-center">
+            <OrbisLogo size={28} />
+          </div>
           <button
-            onClick={() => setSidebarAberta(true)}
-            className="rounded-lg p-1.5 text-muted-foreground orbis-transition hover:bg-accent hover:text-foreground"
-            aria-label="Abrir menu"
+            onClick={() => setContaAberta(true)}
+            className="flex h-11 w-11 items-center justify-center rounded-full"
+            aria-label="Abrir conta e preferências"
+            aria-expanded={contaAberta}
           >
-            <Menu className="h-5 w-5" strokeWidth={1.75} />
+            <span className="flex h-9 w-9 items-center justify-center rounded-full avatar-gradient text-sm font-bold text-white">
+              {inicial}
+            </span>
           </button>
-          <OrbisLogo size={24} />
         </header>
 
         <main className="flex-1 overflow-y-auto">{children}</main>
+
+        {/* Barra inferior (celular). Fica no fluxo, abaixo do conteúdo, então
+            nunca cobre botões ou listas; respeita a área segura do iPhone. */}
+        <nav
+          aria-label="Principal"
+          className="shrink-0 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+        >
+          <ul className="grid grid-cols-5">
+            {NAV_PRINCIPAL.map((item) => {
+              const Icone = item.icone;
+              const ativo = estaAtivo(item.para);
+              return (
+                <li key={item.para}>
+                  <Link
+                    to={item.para}
+                    aria-label={item.rotulo}
+                    aria-current={ativo ? "page" : undefined}
+                    className={cn(
+                      "relative flex h-16 flex-col items-center justify-center gap-1 px-0.5 text-[11px] leading-none select-none orbis-transition",
+                      ativo ? "font-bold text-orbis-blue" : "font-medium text-muted-foreground active:bg-accent",
+                    )}
+                  >
+                    {ativo && <span aria-hidden className="absolute inset-x-4 top-0 h-[3px] rounded-b-full bg-orbis-blue" />}
+                    <Icone className="h-[22px] w-[22px]" strokeWidth={ativo ? 2.25 : 1.75} />
+                    <span className="max-w-full truncate">{item.curto}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       </div>
     </div>
   );

@@ -38,7 +38,7 @@ export function Button({
   const variants = {
 
     primary:
-    "bg-orbis-blue text-white shadow-[var(--shadow-xs)] hover:opacity-90 active:opacity-95",
+    "bg-action text-action-foreground shadow-[var(--shadow-xs)] hover:opacity-90 active:opacity-95",
 
     secondary:
     "bg-surface-2 text-foreground border border-border hover:bg-surface-3",
@@ -50,10 +50,10 @@ export function Button({
       "text-foreground hover:bg-accent",
 
     danger:
-      "bg-orbis-red text-white shadow-[var(--shadow-xs)] hover:opacity-90 active:opacity-95",
+      "bg-action-danger text-white shadow-[var(--shadow-xs)] hover:opacity-90 active:opacity-95",
 
     success:
-      "bg-orbis-green text-white shadow-[var(--shadow-xs)] hover:opacity-90 active:opacity-95"
+      "bg-action-success text-white shadow-[var(--shadow-xs)] hover:opacity-90 active:opacity-95"
 
   };
 
@@ -74,8 +74,8 @@ export function Button({
 
   const classes = cn(
     "inline-flex items-center justify-center",
-    "rounded-xl",
-    "font-medium",
+    "rounded-full",
+    "font-semibold",
     "orbis-transition",
     "duration-[var(--duration-slow)]",
     "focus:outline-none",
