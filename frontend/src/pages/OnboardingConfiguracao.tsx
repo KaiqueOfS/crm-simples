@@ -53,7 +53,7 @@ export default function OnboardingConfiguracao() {
   return (
     <div className="o-auth">
       <main className="o-pg o-auth-pg">
-        <header className="o-auth-topo">
+        <header className="o-auth-topo o-auth-topo-curto">
           <span className="o-auth-marca">
             <img src="/logo-orbis.svg" width={32} height={32} alt="" decoding="async" />
             <b>Orbis</b>

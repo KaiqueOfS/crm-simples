@@ -170,7 +170,7 @@ export default function Auth() {
         </header>
 
         <div className="o-sobe" style={{ "--d": "0.05s" } as React.CSSProperties}>
-          <h1 className="o-d o-titulo">{modo === "login" ? "Bom te ver de novo." : "Vamos começar."}</h1>
+          <h1 className="o-d o-titulo o-titulo-auth">{modo === "login" ? "Bom te ver de novo." : "Vamos começar."}</h1>
           <p className="o-sub">{modo === "login" ? "Entre para ver o seu dia." : "Crie sua conta para organizar o dia."}</p>
         </div>
 
