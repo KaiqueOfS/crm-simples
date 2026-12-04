@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, History } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Card } from "@/components/ui/card";
 import { CATEGORIA_CFG, STATUS_AGENDAMENTO_CFG } from "@/components/agenda/AgendaItem";
 import { agendamentosApi, type Agendamento } from "@/lib/api";
 import { formatarDataLonga, formatarHora } from "@/lib/datas";
@@ -47,46 +46,42 @@ export function SecaoHistorico({ clienteId }: { clienteId: number }) {
   const statusCfg = STATUS_AGENDAMENTO_CFG.CONCLUIDO;
 
   return (
-    <div className="space-y-2">
-      <div>
-        <label className="text-xs font-medium text-muted-foreground">Histórico</label>
-        <p className="text-[11px] text-muted-foreground/70">Serviços já realizados para este cliente.</p>
-      </div>
+    <div>
+      <h3 className="o-h3">Histórico</h3>
+      <p className="o-mais mb-2">Serviços já realizados para este cliente.</p>
 
       {erro ? (
-        <p className="text-xs text-muted-foreground">{erro}</p>
+        <p className="o-caixa o-mais">{erro}</p>
       ) : carregando ? (
-        <p className="text-sm text-muted-foreground">Carregando histórico…</p>
+        <p className="o-caixa o-mais">Carregando histórico…</p>
       ) : compromissos.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-8 text-center">
-          <History className="mb-2 h-6 w-6 text-muted-foreground/50" strokeWidth={1.5} />
-          <p className="text-sm text-muted-foreground">Nenhum serviço concluído para este cliente.</p>
+        <div className="o-caixa o-vazio-mini">
+          <History className="h-5 w-5" strokeWidth={1.5} aria-hidden />
+          <p>Nenhum serviço concluído para este cliente.</p>
         </div>
       ) : (
-        <div className="space-y-2">
+        <ul className="o-comps">
           {compromissos.map((compromisso) => {
             const cfg = CATEGORIA_CFG[compromisso.categoria];
             return (
-              <Card key={compromisso.id} className="p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <span className={cn("mb-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium", statusCfg.selo)}>
-                      <Check className="h-3 w-3" strokeWidth={2} />
-                      {statusCfg.rotulo}
-                    </span>
-                    <p className="truncate text-sm font-medium text-foreground">{compromisso.titulo}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatarDataLonga(compromisso.data)} · {formatarHora(compromisso.hora)}
-                    </p>
-                  </div>
-                  <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium", cfg.selo)}>
-                    {cfg.rotulo}
+              <li key={compromisso.id} className="o-caixa o-comp">
+                <div className="min-w-0 flex-1">
+                  <span className={cn("mb-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium", statusCfg.selo)}>
+                    <Check className="h-3 w-3" strokeWidth={2} />
+                    {statusCfg.rotulo}
                   </span>
+                  <p className="truncate font-semibold text-foreground">{compromisso.titulo}</p>
+                  <p className="o-mais">
+                    {formatarDataLonga(compromisso.data)} · {formatarHora(compromisso.hora)}
+                  </p>
                 </div>
-              </Card>
+                <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium", cfg.selo)}>
+                  {cfg.rotulo}
+                </span>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );

@@ -15,9 +15,7 @@ export function DialogOverlay({
     <DialogPrimitive.Overlay
       className={cn(
         "fixed inset-0 z-50",
-        "bg-black/55 backdrop-blur-sm",
-        "data-[state=open]:animate-in data-[state=open]:fade-in-0",
-        "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
+        "o-veu bg-[rgb(7_18_43/0.5)]",
         className
       )}
       {...props}
@@ -36,25 +34,22 @@ export function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          "fixed z-50",
-          "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2",
-          "w-full max-w-lg max-h-[90vh]",
+          "o-folha fixed z-50",
           "flex flex-col overflow-hidden",
-          "rounded-2xl border border-border bg-card shadow-[var(--shadow-lg)]",
-          "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+          "bg-card shadow-[var(--shadow-lg)]",
           "outline-none",
           className
         )}
         {...props}
       >
+        <span className="o-folha-barra" aria-hidden="true" />
         {children}
         {showClose && (
           <DialogPrimitive.Close
             className={cn(
-              "absolute right-4 top-4 shrink-0 rounded-lg p-1.5",
-              "text-muted-foreground orbis-transition",
-              "hover:bg-accent hover:text-foreground",
+              "absolute right-4 top-4 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary",
+              "text-foreground orbis-transition",
+              "hover:bg-accent",
               "focus:outline-none focus:ring-4 focus:ring-ring/20"
             )}
             aria-label="Fechar"
@@ -72,7 +67,7 @@ export function DialogContent({
 export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex flex-col gap-1 border-b border-border px-6 py-5 pr-12", className)}
+      className={cn("flex flex-col gap-1 px-5 pb-3 pt-2 pr-16 sm:px-6 sm:pt-5", className)}
       {...props}
     />
   );
@@ -84,7 +79,7 @@ export function DialogTitle({
 }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
-      className={cn("text-base font-semibold tracking-tight text-foreground", className)}
+      className={cn("o-d text-[21px] leading-tight text-foreground", className)}
       {...props}
     />
   );
@@ -103,13 +98,13 @@ export function DialogDescription({
 }
 
 export function DialogBody({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex-1 space-y-4 overflow-y-auto px-6 py-5", className)} {...props} />;
+  return <div className={cn("flex-1 space-y-4 overflow-y-auto px-5 py-3 sm:px-6", className)} {...props} />;
 }
 
 export function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex items-center justify-end gap-2 border-t border-border px-6 py-4", className)}
+      className={cn("grid grid-cols-2 gap-2 px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 sm:flex sm:items-center sm:justify-end sm:px-6 sm:pb-5", className)}
       {...props}
     />
   );
