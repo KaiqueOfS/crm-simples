@@ -120,18 +120,39 @@ export default function Agenda() {
     setSelecionadoId((atual) => (atual === id ? null : id));
   }
 
+  // O dia selecionado acompanha o mês exibido: no mês atual é hoje; nos
+  // outros, o dia 1 (senão a lista ficaria presa ao dia do mês anterior).
+  function chaveInicialDoMes(ano: number, mes: number): string {
+    const h = hoje();
+    if (ano === h.getFullYear() && mes === h.getMonth()) return hojeChave();
+    return `${ano}-${String(mes + 1).padStart(2, "0")}-01`;
+  }
+
+  function irParaMes(ano: number, mes: number) {
+    setAnoCalendario(ano);
+    setMesCalendario(mes);
+    setDataSelecionada(chaveInicialDoMes(ano, mes));
+    setSelecionadoId(null);
+  }
+
+  function mudarVisao(nova: Visualizacao) {
+    // Cada visão abre no período atual, nunca onde a anterior parou.
+    setDataBase(hoje());
+    setAnoCalendario(hoje().getFullYear());
+    setMesCalendario(hoje().getMonth());
+    setDataSelecionada(hojeChave());
+    setVisao(nova);
+    setSelecionadoId(null);
+  }
+
   function periodoAnterior() {
     if (visao === "semana") {
       const d = new Date(dataBase);
       d.setDate(d.getDate() - 7);
       setDataBase(d);
     } else if (visao === "mes") {
-      if (mesCalendario === 0) {
-        setAnoCalendario((a) => a - 1);
-        setMesCalendario(11);
-      } else {
-        setMesCalendario((m) => m - 1);
-      }
+      if (mesCalendario === 0) irParaMes(anoCalendario - 1, 11);
+      else irParaMes(anoCalendario, mesCalendario - 1);
     }
   }
 
@@ -141,22 +162,9 @@ export default function Agenda() {
       d.setDate(d.getDate() + 7);
       setDataBase(d);
     } else if (visao === "mes") {
-      if (mesCalendario === 11) {
-        setAnoCalendario((a) => a + 1);
-        setMesCalendario(0);
-      } else {
-        setMesCalendario((m) => m + 1);
-      }
+      if (mesCalendario === 11) irParaMes(anoCalendario + 1, 0);
+      else irParaMes(anoCalendario, mesCalendario + 1);
     }
-  }
-
-  function irParaHoje() {
-    setDataBase(hoje());
-    setAnoCalendario(hoje().getFullYear());
-    setMesCalendario(hoje().getMonth());
-    setDataSelecionada(hojeChave());
-    setVisao("hoje");
-    setSelecionadoId(null);
   }
 
   function rotuloPeriodo(): string {
@@ -167,12 +175,16 @@ export default function Agenda() {
       const semana = datasDaSemana(dataBase);
       const primeiro = semana[0];
       const ultimo = semana[6];
-      if (primeiro.getMonth() === ultimo.getMonth()) {
-        return `${primeiro.getDate()} – ${ultimo.getDate()} de ${MESES[primeiro.getMonth()]} ${primeiro.getFullYear()}`;
+      const mesDe = (d: Date) => MESES[d.getMonth()].toLowerCase();
+      if (primeiro.getFullYear() !== ultimo.getFullYear()) {
+        return `${primeiro.getDate()} de ${mesDe(primeiro)} de ${primeiro.getFullYear()} – ${ultimo.getDate()} de ${mesDe(ultimo)} de ${ultimo.getFullYear()}`;
       }
-      return `${primeiro.getDate()} ${MESES[primeiro.getMonth()]} – ${ultimo.getDate()} ${MESES[ultimo.getMonth()]}`;
+      if (primeiro.getMonth() === ultimo.getMonth()) {
+        return `${primeiro.getDate()} – ${ultimo.getDate()} de ${mesDe(ultimo)} de ${ultimo.getFullYear()}`;
+      }
+      return `${primeiro.getDate()} de ${mesDe(primeiro)} – ${ultimo.getDate()} de ${mesDe(ultimo)} de ${ultimo.getFullYear()}`;
     }
-    return `${MESES[mesCalendario]} ${anoCalendario}`;
+    return `${MESES[mesCalendario]} de ${anoCalendario}`;
   }
 
   function dataPadraoParaNovoCompromisso(): string {
@@ -239,11 +251,11 @@ export default function Agenda() {
     <div className="o-pg o-pg-agenda">
       <AgendaHeader
         visao={visao}
-        aoMudarVisao={(v) => { setVisao(v); setSelecionadoId(null); }}
+        aoMudarVisao={mudarVisao}
         rotuloPeriodo={rotuloPeriodo()}
         aoAnterior={periodoAnterior}
         aoProximo={proximoPeriodo}
-        aoHoje={irParaHoje}
+        aoHoje={() => mudarVisao(visao)}
         aoNovoCompromisso={abrirCriacao}
       />
 

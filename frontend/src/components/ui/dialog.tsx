@@ -27,6 +27,7 @@ export function DialogContent({
   className,
   children,
   showClose = true,
+  onOpenAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & { showClose?: boolean }) {
   return (
@@ -40,6 +41,17 @@ export function DialogContent({
           "outline-none",
           className
         )}
+        onOpenAutoFocus={(e) => {
+          onOpenAutoFocus?.(e);
+          if (e.defaultPrevented) return;
+          // No celular o foco automático no primeiro campo abre o teclado e
+          // cobre a folha. A folha em si recebe o foco (o foco continua preso
+          // dentro dela e o leitor de tela anuncia o título).
+          if (typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches) {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement).focus({ preventScroll: true });
+          }
+        }}
         {...props}
       >
         <span className="o-folha-barra" aria-hidden="true" />
@@ -98,7 +110,7 @@ export function DialogDescription({
 }
 
 export function DialogBody({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex-1 space-y-4 overflow-y-auto px-5 py-3 sm:px-6", className)} {...props} />;
+  return <div className={cn("o-rola flex-1 space-y-4 overflow-y-auto px-5 py-3 sm:px-6", className)} {...props} />;
 }
 
 export function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {

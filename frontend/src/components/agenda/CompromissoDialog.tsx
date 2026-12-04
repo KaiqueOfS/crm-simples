@@ -178,14 +178,14 @@ export function CompromissoDialog({
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3 [&>div]:min-w-0">
+            <div className="o-data-hora">
               <div className="space-y-1">
                 <Label htmlFor="compromisso-data">Data *</Label>
                 <Input
                   id="compromisso-data"
                   type="date"
                   required
-                  className="min-w-0 px-3"
+                  className="o-campo-nativo"
                   value={valores.data}
                   onChange={(e) => setValores((v) => ({ ...v, data: e.target.value }))}
                 />
@@ -196,7 +196,7 @@ export function CompromissoDialog({
                   id="compromisso-hora"
                   type="time"
                   required
-                  className="min-w-0 px-3"
+                  className="o-campo-nativo"
                   value={valores.hora}
                   onChange={(e) => setValores((v) => ({ ...v, hora: e.target.value }))}
                 />

@@ -349,7 +349,7 @@ function DetalheConteudo({
         </button>
       </div>
 
-      <div className="o-det-corpo">
+      <div className="o-det-corpo o-rola">
         <div className="o-duas">
           <button type="button" className="o-btn o-azul" onClick={() => window.open(linkWhatsapp(cliente.telefone, cliente.nome), "_blank", "noopener,noreferrer")}>
             <MessageCircle aria-hidden="true" />
