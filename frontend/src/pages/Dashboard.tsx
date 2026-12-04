@@ -29,8 +29,9 @@ const ETAPAS: Etapa[] = [
   { status: "PERDIDO",    rotulo: "Perdido",    campo: "perdidos",   cor: "#D92D20", largura: 46 },
 ];
 
-function EtapaFunil({ etapa, quantidade, indice }: { etapa: Etapa; quantidade: number; indice: number }) {
-  const [aberta, setAberta] = useState(false);
+function EtapaFunil({
+  etapa, quantidade, indice, aberta, aoAlternar,
+}: { etapa: Etapa; quantidade: number; indice: number; aberta: boolean; aoAlternar: () => void }) {
   const [clientes, setClientes] = useState<Cliente[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
@@ -50,7 +51,7 @@ function EtapaFunil({ etapa, quantidade, indice }: { etapa: Etapa; quantidade: n
 
   function alternar() {
     const abrir = !aberta;
-    setAberta(abrir);
+    aoAlternar();
     if (abrir && clientes === null && quantidade > 0 && !carregando) void carregar();
   }
 
@@ -100,6 +101,8 @@ export default function Dashboard() {
   const [dados, setDados] = useState<DadosDashboard | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
+  // Só uma etapa aberta por vez: abrir uma fecha a anterior.
+  const [etapaAberta, setEtapaAberta] = useState<Status | null>(null);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -160,7 +163,14 @@ export default function Dashboard() {
         <>
           <div className="o-funil">
             {ETAPAS.map((etapa, i) => (
-              <EtapaFunil key={etapa.status} etapa={etapa} quantidade={dados[etapa.campo]} indice={i} />
+              <EtapaFunil
+                key={etapa.status}
+                etapa={etapa}
+                quantidade={dados[etapa.campo]}
+                indice={i}
+                aberta={etapaAberta === etapa.status}
+                aoAlternar={() => setEtapaAberta((atual) => (atual === etapa.status ? null : etapa.status))}
+              />
             ))}
           </div>
           <div className="o-sum o-sobe" style={{ "--d": "0.6s" } as React.CSSProperties}>

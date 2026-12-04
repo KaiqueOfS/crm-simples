@@ -1702,3 +1702,65 @@ textarea.o-campo {
 .o-pg-relatorios .o-sub {
   margin-top: 14px;
 }
+
+/* Rolagem contida nas folhas e listas internas (sem efeito elástico que
+   descola o cabeçalho do conteúdo). */
+.o-rola {
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+}
+.o-folha .o-det {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+.o-det-corpo {
+  background: var(--card);
+}
+
+/* Data e hora lado a lado, cabendo de 320 a 430 px. Os campos nativos do iOS
+   têm largura mínima própria: aqui ela é anulada. */
+.o-data-hora {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.o-data-hora > div {
+  min-width: 0;
+}
+@media (max-width: 359px) {
+  .o-data-hora {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+input[type="date"],
+input[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  min-width: 0;
+  text-align: left;
+  margin: 0;
+}
+.o-campo-nativo {
+  min-width: 0;
+  padding-inline: 12px;
+}
+
+/* A página do app é a tela inteira: quem rola é o <main>. Sem isso, puxar
+   além do fim rola o documento (elástico do iOS) e a barra inferior sobe. */
+html:has(.md-shell),
+body:has(.md-shell) {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.md-shell main {
+  overscroll-behavior-y: contain;
+}
