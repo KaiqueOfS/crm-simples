@@ -409,9 +409,13 @@
   height: 250%;
   border-radius: 43%;
   background: #2b63e0;
-  top: calc((1 - var(--p)) * 100% - 4%);
+  top: 0;
+  /* Nível da maré: antes era `top` (muda o layout a cada segundo); `translate`
+     dá a mesma posição (a altura do elemento é 250% da do relógio, daí o / 2.5)
+     e anima no compositor. */
+  translate: 0 calc(((1 - var(--p)) * 100% - 4%) / 2.5);
   animation: md-gira 9s linear infinite;
-  transition: top 1s linear;
+  transition: translate 1s linear;
 }
 .md-rel-mare u + u {
   background: #2ee6f2;
@@ -713,4 +717,10 @@
   .md-toast {
     transform: translate(-50%, 0);
   }
+}
+
+/* Relógio fora da tela: animações contínuas pausadas (ver Relogio.tsx). */
+.md-relogio[data-fora],
+.md-relogio[data-fora] * {
+  animation-play-state: paused !important;
 }

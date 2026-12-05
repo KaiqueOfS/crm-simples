@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { EstiloRelogio } from "@/lib/estiloRelogio";
 import { usarSegundos } from "@/lib/preferencias";
 import "./meu-dia.css";
@@ -27,9 +27,23 @@ const CIRCUNFERENCIA = 565; // 2π · 90
 export function Relogio({ estilo, progresso, atrasado, rotulo, texto, segundos = 0, comTexto = true }: Props) {
   const gradiente = `g${useId().replace(/:/g, "")}`;
   const longo = texto.length > 5 && !texto.endsWith("min");
+  const raiz = useRef<HTMLDivElement>(null);
+
+  // Fora da tela (rolou para longe) as animações contínuas ficam pausadas.
+  useEffect(() => {
+    const el = raiz.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) el.removeAttribute("data-fora");
+      else el.setAttribute("data-fora", "");
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   return (
     <div
+      ref={raiz}
       className="md-relogio"
       data-estilo={estilo}
       data-atrasado={atrasado}
