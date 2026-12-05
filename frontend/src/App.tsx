@@ -2,7 +2,7 @@ import { lerPreferencias } from "@/lib/preferencias";
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
-import { getToken, usuariosApi } from "@/lib/api";
+import { getToken, perfilLembrado, usuariosApi } from "@/lib/api";
 import { AppShell } from "@/components/layout/AppShell";
 
 // Páginas públicas
@@ -33,10 +33,16 @@ import OnboardingConfiguracao from "@/pages/OnboardingConfiguracao";
  * token válido.
  */
 function GateOnboarding({ children }: { children: React.ReactNode }) {
-  const [status, setStatus] = useState<"carregando" | "ok" | "pendente" | "nao-autenticado">("carregando");
-  const [nomeUsuario, setNomeUsuario] = useState<string | undefined>(undefined);
+  // Com perfil já conhecido a tela abre na hora (sem ficar em branco a cada
+  // troca de aba); ele só é rebuscado se estiver velho.
+  const lembrado = perfilLembrado();
+  const [status, setStatus] = useState<"carregando" | "ok" | "pendente" | "nao-autenticado">(
+    lembrado ? (lembrado.usuario.onboardingConcluido ? "ok" : "pendente") : "carregando",
+  );
+  const [nomeUsuario, setNomeUsuario] = useState<string | undefined>(lembrado?.usuario.nome);
 
   useEffect(() => {
+    if (lembrado?.recente) return;
     let ativo = true;
     usuariosApi
       .perfil()
