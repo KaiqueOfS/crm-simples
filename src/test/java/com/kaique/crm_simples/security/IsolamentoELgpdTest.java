@@ -44,7 +44,7 @@ class IsolamentoELgpdTest {
                 {"nome":"Maria Silva","email":"%s","senha":"%s","confirmarSenha":"%s","aceitouTermos":%s}
                 """.formatted(email, SENHA, SENHA, aceitou);
         mvc.perform(post("/api/usuarios").contentType(MediaType.APPLICATION_JSON).content(corpo))
-                .andExpect(status().is(aceitou ? 200 : 400));
+                .andExpect(status().is(aceitou ? 200 : 422));
     }
 
     private String logar(String email) throws Exception {
