@@ -247,11 +247,11 @@ export const authApi = {
       body: JSON.stringify({ email, senha }),
     }),
 
-  cadastrar: (nome: string, email: string, senha: string, confirmarSenha: string) =>
+  cadastrar: (nome: string, email: string, senha: string, confirmarSenha: string, aceitouTermos: boolean) =>
     api<{ id: number; nome: string; email: string }>("/api/usuarios", {
       method: "POST",
       auth: false,
-      body: JSON.stringify({ nome, email, senha, confirmarSenha }),
+      body: JSON.stringify({ nome, email, senha, confirmarSenha, aceitouTermos }),
     }),
 
 };
@@ -340,6 +340,16 @@ export const agendamentosApi = {
 
 export const usuariosApi = {
   perfil: () => api<Usuario>("/api/usuarios/perfil"),
+
+  /** LGPD: todos os dados da conta em JSON. */
+  meusDados: () => api<unknown>("/api/usuarios/meus-dados"),
+
+  /** LGPD: exclui a conta e todos os dados ligados a ela (pede a senha atual). */
+  excluirConta: (senha: string) =>
+    api<void>("/api/usuarios/conta", {
+      method: "DELETE",
+      body: JSON.stringify({ senha }),
+    }),
 
   atualizarPerfil: (dados: { nome: string; novaSenha?: string; confirmarSenha?: string }) =>
     api<Usuario>("/api/usuarios/perfil", {

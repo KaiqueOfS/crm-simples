@@ -53,6 +53,7 @@ export default function Auth() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
+  const [aceitouTermos, setAceitouTermos] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [mostrarConfirmarSenha, setMostrarConfirmarSenha] = useState(false);
@@ -102,7 +103,12 @@ export default function Auth() {
           return;
         }
 
-        await authApi.cadastrar(nomeNormalizado, emailNormalizado, senha, confirmarSenha);
+        if (!aceitouTermos) {
+          toast.error("Para criar a conta, aceite os Termos de Uso e o Aviso de Privacidade.");
+          return;
+        }
+
+        await authApi.cadastrar(nomeNormalizado, emailNormalizado, senha, confirmarSenha, aceitouTermos);
 
         // Após cadastrar, autentica automaticamente para não obrigar
         // o usuário a digitar tudo de novo na tela de login.
@@ -346,6 +352,28 @@ export default function Auth() {
                 Esqueci minha senha
               </button>
             </div>
+          )}
+
+          {modo === "cadastro" && (
+            <label className="flex items-start gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={aceitouTermos}
+                onChange={(e) => setAceitouTermos(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0"
+              />
+              <span>
+                Li e aceito os{" "}
+                <a href="/termos" target="_blank" rel="noopener noreferrer" className="text-orbis-blue underline">
+                  Termos de Uso
+                </a>{" "}
+                e o{" "}
+                <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="text-orbis-blue underline">
+                  Aviso de Privacidade
+                </a>
+                .
+              </span>
+            </label>
           )}
 
           <Button

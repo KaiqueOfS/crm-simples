@@ -1,5 +1,6 @@
 package com.kaique.crm_simples.model;
 
+import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
@@ -47,6 +48,12 @@ public class Usuario {
     // V5__add_onboarding_usuario.sql) e verão a tela de onboarding.
     private boolean onboardingConcluido = false;
 
+    // LGPD: quando e qual versão dos Termos/Privacidade o usuário aceitou.
+    private LocalDateTime aceiteTermosEm;
+
+    @Column(length = 20)
+    private String versaoTermos;
+
     public Long getId() { return id; }
 
     public String getNome() { return nome; }
@@ -73,6 +80,15 @@ public class Usuario {
      * @param senhaCriptografada senha criptografada.
      */
     public void alterarSenha(String senhaCriptografada) { this.senha = senhaCriptografada; }
+
+    public LocalDateTime getAceiteTermosEm() { return aceiteTermosEm; }
+    public String getVersaoTermos() { return versaoTermos; }
+
+    /** Registra o aceite dos Termos de Uso e do Aviso de Privacidade. */
+    public void registrarAceite(String versao, LocalDateTime quando) {
+        this.versaoTermos = versao;
+        this.aceiteTermosEm = quando;
+    }
 
     public boolean isOnboardingConcluido() { return onboardingConcluido; }
 

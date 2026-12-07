@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
-import { type Usuario, usuariosApi } from "@/lib/api";
+import { Link, useNavigate } from "react-router-dom";
+import { clearToken, type Usuario, usuariosApi } from "@/lib/api";
 import { bloquearTeclaInvalidaNome, filtrarNome } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,39 @@ export default function Perfil() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
+  const navigate = useNavigate();
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
+  const [senhaExclusao, setSenhaExclusao] = useState("");
+  const [excluindo, setExcluindo] = useState(false);
+
+  async function baixarMeusDados() {
+    try {
+      const dados = await usuariosApi.meusDados();
+      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "meus-dados-orbis.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível baixar seus dados.");
+    }
+  }
+
+  async function excluirConta() {
+    setExcluindo(true);
+    try {
+      await usuariosApi.excluirConta(senhaExclusao);
+      clearToken();
+      toast.success("Sua conta e seus dados foram excluídos.");
+      navigate("/", { replace: true });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível excluir a conta.");
+    } finally {
+      setExcluindo(false);
+    }
+  }
 
   useEffect(() => {
     void carregarPerfil();
@@ -129,6 +163,50 @@ export default function Perfil() {
               <Button type="submit" disabled={salvando}>{salvando ? "Salvando…" : "Salvar alterações"}</Button>
             </form>
           ) : null}
+        </CardContent>
+      </Card>
+
+      <Card className="mt-6">
+        <CardHeader><CardTitle className="text-base">Privacidade e seus dados</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Você pode baixar uma cópia de tudo que está na sua conta ou excluí-la de vez. Veja também o{" "}
+            <Link to="/privacidade" className="text-orbis-blue underline">Aviso de Privacidade</Link> e os{" "}
+            <Link to="/termos" className="text-orbis-blue underline">Termos de Uso</Link>.
+          </p>
+          <Button type="button" variant="outline" onClick={() => void baixarMeusDados()}>
+            Baixar meus dados
+          </Button>
+
+          <div className="border-t pt-4">
+            {!confirmandoExclusao ? (
+              <Button type="button" variant="outline" onClick={() => setConfirmandoExclusao(true)}>
+                Excluir minha conta
+              </Button>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm">
+                  Isso apaga sua conta, seus clientes e seus agendamentos. <strong>Não dá para desfazer.</strong>{" "}
+                  Digite sua senha para confirmar.
+                </p>
+                <Input
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="Sua senha atual"
+                  value={senhaExclusao}
+                  onChange={(e) => setSenhaExclusao(e.target.value)}
+                />
+                <div className="flex gap-2">
+                  <Button type="button" disabled={excluindo || !senhaExclusao} onClick={() => void excluirConta()}>
+                    {excluindo ? "Excluindo…" : "Excluir definitivamente"}
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => { setConfirmandoExclusao(false); setSenhaExclusao(""); }}>
+                    Cancelar
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
         </CardContent>
       </Card>
     </div>

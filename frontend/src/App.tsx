@@ -7,6 +7,8 @@ import { AppShell } from "@/components/layout/AppShell";
 // Páginas públicas
 import Landing from "@/pages/Landing";
 import Auth    from "@/pages/Auth";
+import Privacidade from "@/pages/Privacidade";
+import Termos      from "@/pages/Termos";
 
 // Páginas protegidas
 import Hoje      from "@/pages/Hoje";
@@ -82,6 +84,8 @@ export default function App() {
         {/* Públicas */}
         <Route path="/"     element={<Landing />} />
         <Route path="/auth" element={<Auth />} />
+        <Route path="/privacidade" element={<Privacidade />} />
+        <Route path="/termos" element={<Termos />} />
 
         {/* Onboarding — protegida, mas sem AppShell */}
         <Route

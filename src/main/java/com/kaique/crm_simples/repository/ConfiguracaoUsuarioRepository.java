@@ -12,4 +12,5 @@ import java.util.Optional;
 public interface ConfiguracaoUsuarioRepository extends JpaRepository<ConfiguracaoUsuario, Long> {
 
     Optional<ConfiguracaoUsuario> findByUsuario(Usuario usuario);
+    void deleteByUsuario(Usuario usuario);
 }

@@ -97,7 +97,7 @@ public class ClienteService {
         cliente.setUsuario(usuario);
 
         Cliente salvo = repository.save(cliente);
-        log.info("Cliente criado: id={} usuario={}", salvo.getId(), usuario.getEmail());
+        log.info("Cliente criado: id={} usuario={}", salvo.getId(), usuario.getId());
         return ClienteResponse.de(salvo);
     }
 

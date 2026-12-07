@@ -1,5 +1,6 @@
 package com.kaique.crm_simples.service;
 
+import java.time.LocalDateTime;
 import com.kaique.crm_simples.dto.AtualizarPerfilRequest;
 import com.kaique.crm_simples.dto.CadastroUsuarioRequest;
 import com.kaique.crm_simples.exception.EmailJaCadastradoException;
@@ -30,6 +31,9 @@ public class UsuarioService {
     // bytes — validamos em bytes, não em caracteres, porque um caractere
     // multibyte (acentos, emojis, CJK) pode passar de 1 byte cada.
     private static final int SENHA_MAX_BYTES = 72;
+
+    /** Versão vigente dos Termos de Uso / Aviso de Privacidade (atualize ao mudar os textos). */
+    public static final String VERSAO_TERMOS = "2026-12";
 
     // Só letras (com acento), espaço, hífen e apóstrofo.
     private static final Pattern NOME_CARACTERES_VALIDOS = Pattern.compile("^[\\p{L}\\s'-]+$");
@@ -75,6 +79,7 @@ public class UsuarioService {
         usuario.setNome(request.getNome());
         usuario.setEmail(request.getEmail());
         usuario.alterarSenha(request.getSenha());
+        usuario.registrarAceite(VERSAO_TERMOS, LocalDateTime.now());
 
         return salvar(usuario);
     }

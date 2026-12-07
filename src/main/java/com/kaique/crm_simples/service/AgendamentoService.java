@@ -134,7 +134,7 @@ public class AgendamentoService {
         aplicarCliente(agendamento, request, usuario);
 
         Agendamento salvo = repository.save(agendamento);
-        log.info("Agendamento criado: id={} usuario={}", salvo.getId(), usuario.getEmail());
+        log.info("Agendamento criado: id={} usuario={}", salvo.getId(), usuario.getId());
         return AgendamentoResponse.de(salvo);
     }
 
