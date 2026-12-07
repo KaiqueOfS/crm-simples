@@ -8,6 +8,10 @@ package com.kaique.crm_simples.exception;
  */
 public class MuitasTentativasException extends RuntimeException {
 
+    public MuitasTentativasException(String mensagem) {
+        super(mensagem);
+    }
+
     public MuitasTentativasException() {
         super("Muitas tentativas de login. Tente novamente em instantes.");
     }
