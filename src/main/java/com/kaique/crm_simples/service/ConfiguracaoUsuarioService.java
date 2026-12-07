@@ -86,7 +86,7 @@ public class ConfiguracaoUsuarioService {
             usuarioRepository.save(usuario);
         }
 
-        log.info("Configuração inicial salva: usuario={} tipoAtendimento={}", usuario.getEmail(), request.getTipoAtendimento());
+        log.info("Configuração inicial salva: usuario={} tipoAtendimento={}", usuario.getId(), request.getTipoAtendimento());
         return ConfiguracaoUsuarioResponse.de(salva);
     }
 }

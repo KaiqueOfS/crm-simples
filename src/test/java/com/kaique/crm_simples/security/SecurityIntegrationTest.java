@@ -108,7 +108,7 @@ class SecurityIntegrationTest {
         mockMvc.perform(post("/api/usuarios")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"nome": "%s", "email": "%s", "senha": "%s", "confirmarSenha": "%s"}
+                                {"nome": "%s", "email": "%s", "senha": "%s", "confirmarSenha": "%s", "aceitouTermos": true}
                                 """.formatted(nome, email, senha, senha)))
                 .andExpect(status().isOk());
     }
