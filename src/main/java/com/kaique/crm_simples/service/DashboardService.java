@@ -42,7 +42,7 @@ public class DashboardService {
     public DashboardResponse gerarDashboard() {
         Usuario usuario = usuarioAutenticadoService.obterUsuarioLogado();
 
-        log.debug("Gerando dashboard para usuário: {}", usuario.getEmail());
+        log.debug("Gerando dashboard para usuário: {}", usuario.getId());
 
         DashboardResponse dashboard = new DashboardResponse();
 

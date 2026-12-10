@@ -73,6 +73,39 @@ export default function Perfil() {
   // Na demonstração pública a conta é compartilhada: perfil e senha ficam somente leitura.
   const [demo, setDemo] = useState(false);
 
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
+  const [senhaExclusao, setSenhaExclusao] = useState("");
+  const [excluindo, setExcluindo] = useState(false);
+
+  async function baixarMeusDados() {
+    try {
+      const dados = await usuariosApi.meusDados();
+      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "meus-dados-orbis.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível baixar seus dados.");
+    }
+  }
+
+  async function excluirConta() {
+    setExcluindo(true);
+    try {
+      await usuariosApi.excluirConta(senhaExclusao);
+      clearToken();
+      toast.success("Sua conta e seus dados foram excluídos.");
+      navigate("/", { replace: true });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível excluir a conta.");
+    } finally {
+      setExcluindo(false);
+    }
+  }
+
   useEffect(() => {
     void carregarPerfil();
     configPublicaApi.get().then((c) => setDemo(c.demo)).catch(() => setDemo(false));
