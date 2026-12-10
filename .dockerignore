@@ -9,3 +9,4 @@ frontend/.env.local
 .idea/
 .vscode/
 *.log
+src/main/resources/static/
