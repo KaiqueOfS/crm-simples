@@ -112,6 +112,17 @@ npm run build
 
 O build é gerado em `src/main/resources/static`. Depois, inicie o backend e acesse `http://localhost:8080`.
 
+## Primeiro uso com Docker (passo a passo)
+
+1. Copie `.env.example` para `.env` (o `.env` nunca vai para o Git).
+2. Preencha `DB_PASSWORD`, `DB_ROOT_PASSWORD` (diferente da anterior) e `JWT_SECRET`
+   (mínimo 32 caracteres). Para gerar: `openssl rand -base64 32`. `DB_USER` não pode ser `root`.
+3. `docker compose up -d`. O MySQL cria o usuário e o banco sozinho; as tabelas vêm das migrations.
+4. Guarde essas senhas em um gerenciador de senhas.
+
+Se já existir um volume antigo do MySQL, o usuário novo não é criado sozinho: apague o volume
+(`docker compose down -v`, **apaga os dados**) ou crie o usuário à mão.
+
 ## Executando com Docker
 
 Sobe o backend (que já serve o frontend buildado) e um MySQL, sem precisar instalar Java, Node ou MySQL na máquina.

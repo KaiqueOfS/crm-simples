@@ -1,5 +1,6 @@
 package com.kaique.crm_simples.dto;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -37,6 +38,13 @@ public class CadastroUsuarioRequest {
 
     @NotBlank(message = "Confirmação de senha é obrigatória")
     private String confirmarSenha;
+
+    @AssertTrue(message = "É preciso aceitar os Termos de Uso e o Aviso de Privacidade.")
+    private boolean aceitouTermos;
+
+    public boolean isAceitouTermos() { return aceitouTermos; }
+
+    public void setAceitouTermos(boolean aceitouTermos) { this.aceitouTermos = aceitouTermos; }
 
     public String getNome() { return nome; }
 

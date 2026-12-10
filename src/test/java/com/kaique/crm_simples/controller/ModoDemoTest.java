@@ -12,6 +12,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -19,13 +20,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Com o perfil "demo" o cadastro e a alteração de perfil/senha ficam
- * bloqueados (a conta demo é compartilhada); sem ele nada muda.
+ * Com o perfil "demo" o cadastro, a alteração de perfil/senha e a exclusão da conta
+ * ficam bloqueados (a conta demo é compartilhada); sem ele nada muda.
  */
 class ModoDemoTest {
 
     private static final String CADASTRO = """
-            {"nome": "Pessoa Nova", "email": "nova@teste.local", "senha": "senha1234", "confirmarSenha": "senha1234"}
+            {"nome": "Pessoa Nova", "email": "nova@teste.local", "senha": "senha1234", "confirmarSenha": "senha1234", "aceitouTermos": true}
             """;
 
     @Nested
@@ -74,6 +75,21 @@ class ModoDemoTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"nome\": \"Outro Nome\"}"))
                     .andExpect(status().isForbidden());
+        }
+
+        @Test
+        void contaDemoNaoPodeSerExcluida() throws Exception {
+            // Um login só: o limite de tentativas vale também para os que dão certo.
+            String token = token();
+            mockMvc.perform(delete("/api/usuarios/conta")
+                            .header("Authorization", "Bearer " + token)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"senha\": \"%s\"}".formatted(DemoSeeder.SENHA)))
+                    .andExpect(status().isForbidden());
+
+            // A conta continua lá.
+            mockMvc.perform(get("/api/usuarios/perfil").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk());
         }
 
         @Test

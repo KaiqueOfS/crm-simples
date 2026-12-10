@@ -63,6 +63,7 @@ export default function Auth() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
+  const [aceitouTermos, setAceitouTermos] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [mostrarConfirmarSenha, setMostrarConfirmarSenha] = useState(false);
@@ -133,7 +134,12 @@ export default function Auth() {
           return;
         }
 
-        await authApi.cadastrar(nomeNormalizado, emailNormalizado, senha, confirmarSenha);
+        if (!aceitouTermos) {
+          toast.error("Para criar a conta, aceite os Termos de Uso e o Aviso de Privacidade.");
+          return;
+        }
+
+        await authApi.cadastrar(nomeNormalizado, emailNormalizado, senha, confirmarSenha, aceitouTermos);
 
         // Após cadastrar, autentica automaticamente para não obrigar
         // o usuário a digitar tudo de novo na tela de login.
@@ -271,6 +277,17 @@ export default function Auth() {
                 Esqueci minha senha
               </button>
             </div>
+          )}
+
+          {modo === "cadastro" && (
+            <label className="o-aceite">
+              <input type="checkbox" checked={aceitouTermos} onChange={(e) => setAceitouTermos(e.target.checked)} />
+              <span>
+                Li e aceito os{" "}
+                <a href="/termos" target="_blank" rel="noopener noreferrer">Termos de Uso</a> e a{" "}
+                <a href="/privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>.
+              </span>
+            </label>
           )}
 
           <button type="submit" className="o-btn o-azul o-auth-enviar" disabled={ocupado}>

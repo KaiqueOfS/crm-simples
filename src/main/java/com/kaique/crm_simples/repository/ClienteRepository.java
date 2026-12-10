@@ -16,6 +16,10 @@ import java.util.List;
  */
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
+    java.util.List<Cliente> findByUsuarioOrderByIdAsc(Usuario usuario);
+    void deleteByUsuario(Usuario usuario);
+
+
     // Busca clientes de um usuário, com termo e status opcionais (NULL =
     // não filtra por aquele critério). Uma única query cobre os cinco
     // cenários da tela de Clientes: sem filtro, só termo, só status, ou

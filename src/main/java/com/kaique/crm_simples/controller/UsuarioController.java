@@ -1,6 +1,15 @@
 package com.kaique.crm_simples.controller;
 
 import com.kaique.crm_simples.config.ModoDemo;
+import com.kaique.crm_simples.config.CadastroRateLimiter;
+import com.kaique.crm_simples.dto.ExcluirContaRequest;
+import com.kaique.crm_simples.exception.MuitasTentativasException;
+import com.kaique.crm_simples.model.Usuario;
+import com.kaique.crm_simples.service.ContaService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
+import java.util.Map;
 import com.kaique.crm_simples.dto.AtualizarPerfilRequest;
 import com.kaique.crm_simples.dto.CadastroUsuarioRequest;
 import com.kaique.crm_simples.dto.UsuarioResponse;
@@ -22,13 +31,19 @@ public class UsuarioController {
     private final UsuarioService service;
     private final UsuarioAutenticadoService usuarioAutenticadoService;
     private final ModoDemo modoDemo;
+    private final ContaService contaService;
+    private final CadastroRateLimiter cadastroRateLimiter;
 
     public UsuarioController(
             UsuarioService service,
             UsuarioAutenticadoService usuarioAutenticadoService,
+            ContaService contaService,
+            CadastroRateLimiter cadastroRateLimiter,
             ModoDemo modoDemo) {
         this.service = service;
         this.usuarioAutenticadoService = usuarioAutenticadoService;
+        this.contaService = contaService;
+        this.cadastroRateLimiter = cadastroRateLimiter;
         this.modoDemo = modoDemo;
     }
 
@@ -41,8 +56,13 @@ public class UsuarioController {
      * @return dados públicos do usuário salvo (nunca a senha).
      */
     @PostMapping
-    public UsuarioResponse cadastrar(@Valid @RequestBody CadastroUsuarioRequest request) {
+    public UsuarioResponse cadastrar(
+            @Valid @RequestBody CadastroUsuarioRequest request,
+            HttpServletRequest httpRequest) {
         modoDemo.exigirDesligado("O cadastro de contas");
+        if (!cadastroRateLimiter.tentativaPermitida(obterIp(httpRequest))) {
+            throw new MuitasTentativasException("Muitos cadastros a partir desta conexão. Tente novamente mais tarde.");
+        }
         return UsuarioResponse.de(service.cadastrar(request));
     }
 
@@ -72,5 +92,39 @@ public class UsuarioController {
 
         String email = usuarioAutenticadoService.obterUsuarioLogado().getEmail();
         return UsuarioResponse.de(service.atualizarPerfil(email, request));
+    }
+
+    /**
+     * Direito de acesso/portabilidade (LGPD): devolve todos os dados do
+     * usuário autenticado em JSON, como arquivo para download.
+     */
+    @GetMapping("/meus-dados")
+    public ResponseEntity<Map<String, Object>> meusDados() {
+        Usuario usuario = usuarioAutenticadoService.obterUsuarioLogado();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"meus-dados-orbis.json\"")
+                .body(contaService.exportarDados(usuario));
+    }
+
+    /**
+     * Direito de eliminação (LGPD): apaga a conta e todos os dados ligados
+     * a ela. Exige a senha atual.
+     */
+    @DeleteMapping("/conta")
+    public ResponseEntity<Void> excluirConta(@RequestBody ExcluirContaRequest request) {
+        // Na demonstração a conta é compartilhada: ninguém pode apagá-la.
+        modoDemo.exigirDesligado("A exclusão da conta");
+        Usuario usuario = usuarioAutenticadoService.obterUsuarioLogado();
+        contaService.excluirConta(usuario, request.getSenha());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** IP do cliente: primeiro valor de X-Forwarded-For (atrás de proxy) ou o da conexão. */
+    private String obterIp(HttpServletRequest request) {
+        String encaminhado = request.getHeader("X-Forwarded-For");
+        if (encaminhado != null && !encaminhado.isBlank()) {
+            return encaminhado.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 }

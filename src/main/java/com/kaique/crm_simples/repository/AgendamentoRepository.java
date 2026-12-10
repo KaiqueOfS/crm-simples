@@ -17,6 +17,7 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
 
     // Busca todos os agendamentos de um usuário
     List<Agendamento> findByUsuarioOrderByDataAscHoraAsc(Usuario usuario);
+    void deleteByUsuario(Usuario usuario);
 
     // Busca agendamentos de um usuário em uma data específica
     List<Agendamento> findByUsuarioAndDataOrderByHoraAsc(Usuario usuario, LocalDate data);
