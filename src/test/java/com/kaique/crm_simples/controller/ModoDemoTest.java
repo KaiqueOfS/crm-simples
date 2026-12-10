@@ -93,6 +93,31 @@ class ModoDemoTest {
         }
 
         @Test
+        void contaDemoNaoEsbarraNoLimitePorEmail() throws Exception {
+            for (int i = 1; i <= 12; i++) {
+                logarDe("10.20.0." + i, DemoSeeder.EMAIL, DemoSeeder.SENHA).andExpect(status().isOk());
+            }
+        }
+
+        @Test
+        void outrosEmailsContinuamComOLimiteNormal() throws Exception {
+            for (int i = 1; i <= 5; i++) {
+                logarDe("10.30.0." + i, "outra@teste.local", "x").andExpect(status().isUnauthorized());
+            }
+            logarDe("10.30.0.9", "outra@teste.local", "x").andExpect(status().isTooManyRequests());
+        }
+
+        private org.springframework.test.web.servlet.ResultActions logarDe(String ip, String email, String senha) throws Exception {
+            return mockMvc.perform(post("/api/auth/login")
+                    .with(r -> {
+                        r.setRemoteAddr(ip);
+                        return r;
+                    })
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"email\": \"%s\", \"senha\": \"%s\"}".formatted(email, senha)));
+        }
+
+        @Test
         void configPublicaInformaModoDemoECredenciais() throws Exception {
             mockMvc.perform(get("/api/config-publica"))
                     .andExpect(status().isOk())
