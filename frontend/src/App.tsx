@@ -10,6 +10,8 @@ import Landing from "@/pages/Landing";
 import Auth    from "@/pages/Auth";
 import Privacidade from "@/pages/Privacidade";
 import Termos      from "@/pages/Termos";
+import Cookies     from "@/pages/Cookies";
+import Fornecedor  from "@/pages/Fornecedor";
 
 // Páginas protegidas
 import Hoje      from "@/pages/Hoje";
@@ -96,6 +98,8 @@ export default function App() {
         <Route path="/auth" element={<Auth />} />
         <Route path="/privacidade" element={<Privacidade />} />
         <Route path="/termos" element={<Termos />} />
+        <Route path="/cookies" element={<Cookies />} />
+        <Route path="/fornecedor" element={<Fornecedor />} />
 
         {/* Onboarding — protegida, mas sem AppShell */}
         <Route

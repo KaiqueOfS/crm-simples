@@ -4,6 +4,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { authApi, configPublicaApi, getToken, setToken, type ConfigPublica } from "@/lib/api";
 import { bloquearTeclaInvalidaNome, filtrarNome } from "@/lib/utils";
 import { toast } from "sonner";
+import { TEXTO_AVISO_DEMO } from "@/components/layout/AvisoDemo";
+import { RodapeLegal } from "@/components/layout/RodapeLegal";
 
 type Modo = "login" | "cadastro";
 
@@ -183,9 +185,8 @@ export default function Auth() {
         {demo && (
           <div className="o-nota o-auth-demo">
             <b>Demonstração pública</b>
-            <span>
-              Todos os dados são fictícios e apagados quando o servidor reinicia. O cadastro de novas contas está desativado.
-            </span>
+            <span>{TEXTO_AVISO_DEMO}</span>
+            <span>O cadastro de novas contas está desativado.</span>
             <button type="button" className="o-btn o-suave" onClick={preencherContaDemo}>
               Usar a conta de demonstração
             </button>
@@ -303,6 +304,7 @@ export default function Auth() {
             </button>
           </p>
         )}
+        <RodapeLegal />
       </main>
     </div>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { clearToken, configPublicaApi, type Usuario, usuariosApi } from "@/lib/api";
@@ -323,6 +323,50 @@ export default function Perfil() {
           <span>Sair da conta</span>
           <span aria-hidden="true">›</span>
         </button>
+      </section>
+
+      <section className="o-grp o-sobe" style={{ "--d": "0.34s" } as React.CSSProperties} aria-labelledby="aj-dados">
+        <h2 id="aj-dados" className="o-d">Privacidade e seus dados</h2>
+        <Link to="/privacidade" className="o-linha">
+          <span>Política de Privacidade</span>
+          <span aria-hidden="true">›</span>
+        </Link>
+        <Link to="/termos" className="o-linha">
+          <span>Termos de Uso</span>
+          <span aria-hidden="true">›</span>
+        </Link>
+        <button type="button" className="o-linha" onClick={() => void baixarMeusDados()}>
+          <span>
+            Baixar meus dados
+            <em>Cópia em arquivo JSON</em>
+          </span>
+          <span aria-hidden="true">›</span>
+        </button>
+        {demo ? (
+          <p className="o-nota mt-3">Demonstração pública: a conta é compartilhada e não pode ser excluída.</p>
+        ) : (
+          <>
+            <button type="button" className="o-linha" aria-expanded={confirmandoExclusao} onClick={() => { setConfirmandoExclusao((v) => !v); setSenhaExclusao(""); }}>
+              <span>
+                Excluir minha conta
+                <em>Apaga conta, clientes e agendamentos</em>
+              </span>
+              <span aria-hidden="true">{confirmandoExclusao ? "−" : "＋"}</span>
+            </button>
+            {confirmandoExclusao && (
+              <form className="py-3" onSubmit={(e) => { e.preventDefault(); void excluirConta(); }}>
+                <p className="o-nota">Não dá para desfazer. Digite sua senha para confirmar.</p>
+                <label className="o-fl">
+                  <span>Sua senha atual</span>
+                  <input className="o-campo" type="password" autoComplete="current-password" value={senhaExclusao} onChange={(e) => setSenhaExclusao(e.target.value)} />
+                </label>
+                <button type="submit" className="o-btn o-azul" disabled={excluindo || !senhaExclusao}>
+                  {excluindo ? "Excluindo…" : "Excluir definitivamente"}
+                </button>
+              </form>
+            )}
+          </>
+        )}
       </section>
     </div>
   );

@@ -4,6 +4,7 @@ import { getToken } from "@/lib/api";
 import { lerPreferencias } from "@/lib/preferencias";
 import { reduzirMovimento } from "@/lib/relogioMeuDia";
 import "./landing.css";
+import { RodapeLegal } from "@/components/layout/RodapeLegal";
 
 /**
  * Página inicial. A abertura "Três coisas. Uma órbita." acompanha a rolagem:
@@ -142,6 +143,7 @@ export default function Landing() {
         <p className="o-ja-tenho">
           Já tem conta? <Link to="/auth" state={{ modo: "login" }}>Entrar</Link>
         </p>
+        <RodapeLegal />
       </div>
     </div>
   );
