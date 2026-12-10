@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { CalendarDays, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { CATEGORIA_CFG } from "@/components/agenda/AgendaItem";
 import { hojeChave, formatarDataCurta, formatarHora } from "@/lib/datas";
 import { agendamentosApi, type Agendamento } from "@/lib/api";
@@ -23,9 +22,11 @@ import { linkWhatsapp } from "@/lib/utils/whatsapp";
 export function SecaoProximosCompromissos({
   clienteId,
   telefoneCliente,
+  nomeCliente,
 }: {
   clienteId: number;
   telefoneCliente: string;
+  nomeCliente?: string;
 }) {
   const navigate = useNavigate();
   const [compromissos, setCompromissos] = useState<Agendamento[]>([]);
@@ -56,53 +57,49 @@ export function SecaoProximosCompromissos({
   }, [clienteId]);
 
   return (
-    <div className="space-y-2">
+    <div>
       <div className="flex items-center justify-between">
-        <label className="text-xs font-medium text-muted-foreground">Próximos compromissos</label>
+        <h3 className="o-h3">Próximos compromissos</h3>
         <Button variant="ghost" size="sm" onClick={() => navigate("/agenda")}>
           Ver agenda
         </Button>
       </div>
 
       {erro ? (
-        <p className="text-xs text-muted-foreground">{erro}</p>
+        <p className="o-caixa o-mais">{erro}</p>
       ) : carregando ? (
-        <p className="text-sm text-muted-foreground">Carregando compromissos…</p>
+        <p className="o-caixa o-mais">Carregando compromissos…</p>
       ) : compromissos.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-8 text-center">
-          <CalendarDays className="mb-2 h-6 w-6 text-muted-foreground/50" strokeWidth={1.5} />
-          <p className="text-sm text-muted-foreground">Nenhum compromisso agendado</p>
+        <div className="o-caixa o-vazio-mini">
+          <CalendarDays className="h-5 w-5" strokeWidth={1.5} aria-hidden />
+          <p>Nenhum compromisso agendado</p>
         </div>
       ) : (
-        <div className="space-y-2">
+        <ul className="o-comps">
           {compromissos.map((compromisso) => {
             const cfg = CATEGORIA_CFG[compromisso.categoria];
             return (
-              <Card key={compromisso.id} className="p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-xs text-muted-foreground">
-                      {formatarDataCurta(compromisso.data)} · {formatarHora(compromisso.hora)}
-                    </p>
-                    <p className="truncate text-sm font-medium text-foreground">{compromisso.titulo}</p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", cfg.selo)}>
-                      {cfg.rotulo}
-                    </span>
-                    <button
-                      onClick={() => window.open(linkWhatsapp(telefoneCliente), "_blank", "noopener,noreferrer")}
-                      aria-label="Abrir WhatsApp"
-                      className="flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground orbis-transition hover:bg-accent hover:text-foreground"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    </button>
-                  </div>
+              <li key={compromisso.id} className="o-caixa o-comp">
+                <div className="min-w-0 flex-1">
+                  <p className="o-mais">
+                    {formatarDataCurta(compromisso.data)} · {formatarHora(compromisso.hora)}
+                  </p>
+                  <p className="line-clamp-2 break-words font-semibold text-foreground">{compromisso.titulo}</p>
                 </div>
-              </Card>
+                <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium", cfg.selo)}>
+                  {cfg.rotulo}
+                </span>
+                <button
+                  onClick={() => window.open(linkWhatsapp(telefoneCliente, nomeCliente), "_blank", "noopener,noreferrer")}
+                  aria-label="Abrir WhatsApp"
+                  className="o-comp-wa"
+                >
+                  <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );

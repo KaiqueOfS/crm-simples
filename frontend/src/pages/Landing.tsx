@@ -1,104 +1,147 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getToken } from "@/lib/api";
-import { Button } from "@/components/ui/button";
-import { OrbisLogo } from "@/components/ui/orbis-logo";
+import { lerPreferencias } from "@/lib/preferencias";
+import { reduzirMovimento } from "@/lib/relogioMeuDia";
+import "./landing.css";
 
+/**
+ * Página inicial. A abertura "Três coisas. Uma órbita." acompanha a rolagem:
+ * a logo cresce até virar a tela e três cores revelam Agenda, Clientes e
+ * Retornos. Depois vem a parte explicativa. Com "reduzir movimento" (ou
+ * animações desligadas nos Ajustes) nada acompanha a rolagem: tudo aparece
+ * empilhado, na ordem de leitura.
+ */
 export default function Landing() {
   const navigate = useNavigate();
+  const trilhaRef = useRef<HTMLDivElement>(null);
+  const palcoRef = useRef<HTMLDivElement>(null);
+  const calmo = reduzirMovimento();
 
   useEffect(() => {
-    if (getToken()) navigate("/hoje", { replace: true });
+    if (getToken()) navigate(lerPreferencias().inicio, { replace: true });
   }, [navigate]);
 
+  useEffect(() => {
+    if (calmo) return;
+    let quadro = 0;
+
+    function atualizar() {
+      quadro = 0;
+      const trilha = trilhaRef.current;
+      const palco = palcoRef.current;
+      if (!trilha || !palco) return;
+      const caixa = trilha.getBoundingClientRect();
+      const total = caixa.height - window.innerHeight;
+      const p = total <= 0 ? 0 : Math.min(1, Math.max(0, -caixa.top / total));
+      palco.style.setProperty("--p", p.toFixed(4));
+      palco.dataset.fase = String(p < 0.22 ? -1 : p < 0.5 ? 0 : p < 0.76 ? 1 : 2);
+    }
+
+    function aoRolar() {
+      if (!quadro) quadro = requestAnimationFrame(atualizar);
+    }
+
+    atualizar();
+    window.addEventListener("scroll", aoRolar, { passive: true });
+    window.addEventListener("resize", aoRolar);
+    return () => {
+      window.removeEventListener("scroll", aoRolar);
+      window.removeEventListener("resize", aoRolar);
+      if (quadro) cancelAnimationFrame(quadro);
+    };
+  }, [calmo]);
+
   return (
-    <div className="dark relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-6 py-20 text-center">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-56 left-1/2 h-[560px] w-[560px] -translate-x-1/2 rounded-full blur-3xl"
-        style={{ backgroundColor: "var(--orbis-blue)", opacity: 0.32 }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-32 -top-32 h-[380px] w-[380px] rounded-full blur-3xl"
-        style={{ backgroundColor: "var(--orbis-blue)", opacity: 0.14 }}
-      />
+    <div className={calmo ? "o-home o-home-calmo" : "o-home"}>
+      <div className="o-trilha" ref={trilhaRef}>
+        <div className="o-palco" ref={palcoRef} data-fase="-1">
+          <header className="o-hd">
+            <img src="/logo-orbis.svg" width={26} height={26} alt="" decoding="async" />
+            <b>Orbis</b>
+            <Link to="/auth" state={{ modo: "login" }} className="o-hd-entrar">
+              Entrar
+            </Link>
+          </header>
 
-      <div
-        aria-hidden
-        className="orbis-float pointer-events-none absolute left-[6%] top-[22%] hidden w-52 -rotate-6 rounded-2xl border border-border bg-card/60 p-4 text-left shadow-[var(--shadow-lg)] backdrop-blur-xl md:block"
-      >
-        <p className="text-[11px] font-medium text-muted-foreground">Meu Dia</p>
-        <div className="mt-3 flex items-center gap-4">
-          <div>
-            <p className="text-xl font-semibold text-foreground">6</p>
-            <p className="text-[10px] text-muted-foreground">pendentes</p>
+          <div className="o-a">
+            <h1>
+              Três coisas.
+              <br />
+              Uma órbita.
+            </h1>
+            {!calmo && <small aria-hidden="true">role</small>}
           </div>
-          <div>
-            <p className="text-xl font-semibold text-orbis-green">3</p>
-            <p className="text-[10px] text-muted-foreground">concluídos</p>
+
+          <div className="o-big" aria-hidden="true">
+            <img src="/logo-orbis.svg" alt="" draggable={false} />
           </div>
+
+          <section className="o-f o-f0">
+            <h2>Agenda</h2>
+            <p>Quem vem hoje e a que horas.</p>
+          </section>
+          <section className="o-f o-f1">
+            <h2>Clientes</h2>
+            <p>Em que pé está cada conversa.</p>
+          </section>
+          <section className="o-f o-f2">
+            <h2>Retornos</h2>
+            <p>Quem ficou esperando.</p>
+          </section>
         </div>
       </div>
 
-      <div
-        aria-hidden
-        className="orbis-float pointer-events-none absolute right-[8%] bottom-[20%] hidden w-56 rotate-3 rounded-2xl border border-border bg-card/60 p-4 text-left shadow-[var(--shadow-lg)] backdrop-blur-xl md:block"
-        style={{ animationDelay: "1.5s" }}
-      >
-        <p className="text-[11px] font-medium text-muted-foreground">Próximo cliente</p>
-        <div className="mt-3 flex items-center gap-2.5">
-          <div className="avatar-gradient flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold text-white">
-            MA
+      <div className="o-exp">
+        <article className="o-ft">
+          <h3>O dia já vem organizado</h3>
+          <p>O próximo atendimento aparece primeiro.</p>
+          <div className="o-mk">
+            <u style={{ background: "#1D46D2" }} />
+            <span>
+              <b>Próximo atendimento</b>
+              <em>com a contagem em tempo real</em>
+            </span>
           </div>
-          <div>
-            <p className="text-sm font-medium text-foreground">Maria Aparecida</p>
-            <p className="text-[10px] text-muted-foreground">14:30 · Retorno</p>
+          <div className="o-mk">
+            <u style={{ background: "#D92D20" }} />
+            <span>
+              <b>Atendimento atrasado</b>
+              <em>fica em vermelho até você concluir</em>
+            </span>
           </div>
-        </div>
-      </div>
+        </article>
 
-      <div className="relative z-10 flex max-w-xl animate-in fade-in-0 slide-in-from-bottom-4 flex-col items-center duration-700">
-        <div
-          className="mb-8"
-          style={{
-            filter: "drop-shadow(0 0 16px color-mix(in oklch, var(--orbis-blue) 65%, transparent))",
-          }}
-        >
-          <OrbisLogo size={44} showWordmark={false} />
-        </div>
+        <article className="o-ft">
+          <h3>Cada cliente em uma etapa</h3>
+          <p>Do primeiro contato até fechar.</p>
+          <div className="o-steps">
+            <i>Novo</i>
+            <i>Contatado</i>
+            <i>Negociação</i>
+            <i>Proposta</i>
+            <i>Ganho</i>
+          </div>
+        </article>
 
-        <h1
-          className="font-semibold tracking-tight text-foreground"
-          style={{ fontSize: "var(--font-size-3xl)", lineHeight: "var(--line-height-tight)" }}
-        >
-          Organize seu negócio.
-          <br />
-          Conquiste mais clientes.
-        </h1>
+        <article className="o-ft">
+          <h3>Agenda no celular</h3>
+          <p>Hoje, semana e mês.</p>
+          <div className="o-mk">
+            <u style={{ background: "#E29A2D" }} />
+            <span>
+              <b>Cada compromisso com o cliente</b>
+              <em>e o WhatsApp a um toque</em>
+            </span>
+          </div>
+        </article>
 
-        <p
-          className="mx-auto mt-4 max-w-[380px] text-muted-foreground"
-          style={{ fontSize: "var(--font-size-base)", lineHeight: "var(--line-height-relaxed)" }}
-        >
-          Um CRM simples e inteligente para microempreendedores gerenciarem clientes, agenda e vendas em um só lugar.
+        <Link to="/auth" state={{ modo: "cadastro" }} className="o-comecar">
+          Começar agora
+        </Link>
+        <p className="o-ja-tenho">
+          Já tem conta? <Link to="/auth" state={{ modo: "login" }}>Entrar</Link>
         </p>
-
-        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-          <Button
-            asChild
-            size="lg"
-            className="rounded-full"
-            style={{
-              boxShadow: "0 10px 30px -8px color-mix(in oklch, var(--orbis-blue) 70%, transparent)",
-            }}
-          >
-            <Link to="/auth" state={{ modo: "cadastro" }}>Começar agora</Link>
-          </Button>
-          <Button asChild variant="outline" size="lg" className="rounded-full">
-            <Link to="/auth" state={{ modo: "login" }}>Entrar</Link>
-          </Button>
-        </div>
       </div>
     </div>
   );

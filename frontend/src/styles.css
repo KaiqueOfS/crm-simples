@@ -1,3 +1,9 @@
+/* Fontes da marca (as mesmas do site da Orbis), autohospedadas: sem CDN. */
+@import "@fontsource/bricolage-grotesque/latin-700.css";
+@import "@fontsource/instrument-sans/latin-400.css";
+@import "@fontsource/instrument-sans/latin-600.css";
+@import "@fontsource/instrument-sans/latin-700.css";
+
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -5,6 +11,18 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-sans:    "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
+
+  --color-action:            var(--action);
+  --color-action-foreground: var(--action-foreground);
+  --color-ink:               var(--ink);
+  --color-on-brand:          var(--on-brand);
+  --color-on-brand-muted:    var(--on-brand-muted);
+  --color-brand-cyan:        var(--brand-cyan);
+  --color-action-success:    var(--action-success);
+  --color-action-danger:     var(--action-danger);
+
   --radius-sm:  calc(var(--radius) - 4px);
   --radius-md:  calc(var(--radius) - 2px);
   --radius-lg:  var(--radius);
@@ -30,6 +48,7 @@
   --color-border:                  var(--border);
   --color-border-strong:           var(--border-strong);
   --color-input:                   var(--input);
+  --color-field-border:            var(--field-border);
   --color-ring:                    var(--ring);
 
   --color-sidebar:                     var(--sidebar);
@@ -100,12 +119,12 @@
   --ease-out:      cubic-bezier(0, 0, 0.2, 1);
   --ease-in:       cubic-bezier(0.4, 0, 1, 1);
 
-  /* Sombras (elevação) — sutis, tom neutro do tema */
-  --shadow-xs: 0 1px 2px 0 oklch(0.12 0.025 264 / 0.04);
-  --shadow-sm: 0 1px 2px 0 oklch(0.12 0.025 264 / 0.05), 0 1px 1px 0 oklch(0.12 0.025 264 / 0.03);
-  --shadow-md: 0 4px 8px -2px oklch(0.12 0.025 264 / 0.06), 0 2px 4px -2px oklch(0.12 0.025 264 / 0.04);
-  --shadow-lg: 0 12px 24px -4px oklch(0.12 0.025 264 / 0.10), 0 4px 8px -4px oklch(0.12 0.025 264 / 0.06);
-  --shadow-xl: 0 24px 48px -8px oklch(0.12 0.025 264 / 0.14), 0 8px 16px -8px oklch(0.12 0.025 264 / 0.08);
+  /* Sombras (elevação) — tom azul-marinho da marca (#0F1E3D) */
+  --shadow-xs: 0 1px 2px 0 rgb(15 30 61 / 0.05);
+  --shadow-sm: 0 1px 2px 0 rgb(15 30 61 / 0.06), 0 1px 1px 0 rgb(15 30 61 / 0.04);
+  --shadow-md: 0 6px 14px -4px rgb(15 30 61 / 0.10), 0 2px 4px -2px rgb(15 30 61 / 0.06);
+  --shadow-lg: 0 14px 30px -6px rgb(15 30 61 / 0.16), 0 4px 8px -4px rgb(15 30 61 / 0.08);
+  --shadow-xl: 0 24px 50px -10px rgb(15 30 61 / 0.24), 0 8px 16px -8px rgb(15 30 61 / 0.12);
 }
 
 .dark {
@@ -116,92 +135,115 @@
   --shadow-xl: 0 24px 48px -8px oklch(0 0 0 / 0.56), 0 8px 16px -8px oklch(0 0 0 / 0.38);
 }
 
-/* LIGHT MODE */
+/* LIGHT MODE — paleta do site da Orbis.
+   Contrastes medidos (WCAG): texto #0F1E3D em #F2F5FA 15,1:1; secundário
+   #46546F em #F2F5FA 7,0:1; azul #1D46D2 em #F2F5FA 6,7:1 e em branco 7,3:1;
+   branco sobre #1D46D2 7,3:1. Foco: #1D46D2 (6,7:1 sobre o fundo). */
 :root {
   --radius: 0.625rem;
 
-  --background:           oklch(0.985 0.002 264);
-  --foreground:           oklch(0.12  0.025 264);
-  --card:                 oklch(1.000 0.000   0);
-  --card-foreground:      oklch(0.12  0.025 264);
-  --popover:              oklch(1.000 0.000   0);
-  --popover-foreground:   oklch(0.12  0.025 264);
+  --ink:                  #0F1E3D;
+  --brand-cyan:           #2EE6F2;
 
-  --surface-1:            oklch(0.970 0.002 264);
-  --surface-2:            oklch(0.940 0.004 264);
-  --surface-3:            oklch(0.900 0.005 264);
+  --background:           #F2F5FA;
+  --foreground:           #0F1E3D;
+  --card:                 #FFFFFF;
+  --card-foreground:      #0F1E3D;
+  --popover:              #FFFFFF;
+  --popover-foreground:   #0F1E3D;
 
-  --primary:              oklch(0.14  0.025 264);
-  --primary-foreground:   oklch(0.985 0.002 264);
-  --secondary:            oklch(0.960 0.005 264);
-  --secondary-foreground: oklch(0.14  0.025 264);
-  --muted:                oklch(0.960 0.005 264);
-  --muted-foreground:     oklch(0.50  0.020 264);
-  --accent:               oklch(0.960 0.005 264);
-  --accent-foreground:    oklch(0.14  0.025 264);
+  --surface-1:            #EAEFF8;
+  --surface-2:            #E1E8F5;
+  --surface-3:            #D3DDF0;
+
+  --primary:              #1D46D2;
+  --primary-foreground:   #FFFFFF;
+  --action:               #1D46D2;
+  --action-foreground:    #FFFFFF;
+  --action-success:       #15803D;
+  --action-danger:        #C8281F;
+  --secondary:            #E8EEFB;
+  --secondary-foreground: #0F1E3D;
+  --muted:                #E8EEFB;
+  --muted-foreground:     #46546F;
+  --accent:               #E8EEFB;
+  --accent-foreground:    #0F1E3D;
   --destructive:          oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border:               oklch(0.900 0.008 264);
-  --border-strong:        oklch(0.800 0.010 264);
-  --input:                oklch(0.975 0.003 264);
-  --ring:                 oklch(0.55  0.18  264);
+  --destructive-foreground: #FFFFFF;
+  --border:               #E1E5EE;
+  --border-strong:        #B8C3DA;
+  --input:                #FFFFFF;
+  --field-border:         #7D8BA8; /* borda de campo: 3,4:1 sobre branco (WCAG 1.4.11) */
+  --ring:                 #1D46D2;
 
-  --sidebar:              oklch(0.990 0.001 264);
-  --sidebar-foreground:   oklch(0.12  0.025 264);
-  --sidebar-primary:      oklch(0.14  0.025 264);
-  --sidebar-primary-foreground: oklch(0.985 0.002 264);
-  --sidebar-accent:       oklch(0.960 0.005 264);
-  --sidebar-accent-foreground: oklch(0.14 0.025 264);
-  --sidebar-border:       oklch(0.900 0.008 264);
+  --sidebar:              #FFFFFF;
+  --sidebar-foreground:   #0F1E3D;
+  --sidebar-primary:      #1D46D2;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent:       #E8EEFB;
+  --sidebar-accent-foreground: #0F1E3D;
+  --sidebar-border:       #E1E5EE;
 
-  --orbis-blue:           oklch(0.50  0.20  264);
+  --on-brand:             #FFFFFF;
+  --on-brand-muted:       #DCE6FF;
+  --brand-gradient:       linear-gradient(145deg, #1D46D2, #0F1E3D);
+
+  --orbis-blue:           #1D46D2;
   --orbis-green:          oklch(0.50  0.18  155);
   --orbis-amber:          oklch(0.58  0.18   70);
   --orbis-red:            oklch(0.52  0.24   25);
   --orbis-purple:         oklch(0.50  0.22  305);
 }
 
-/* DARK MODE */
+/* DARK MODE — o azul-marinho da marca vira o fundo.
+   Texto #F2F5FA em #0F1E3D 15,1:1; secundário #AEBBD6 8,5:1; azul de texto
+   #7C9BFF 6,3:1 sobre o cartão; botão #2F52D9 com texto branco 6,3:1.
+   Foco: ciano #2EE6F2 (10,8:1 sobre o cartão). */
 .dark {
-  --background:           oklch(0.095 0.008 264);
-  --foreground:           oklch(0.940 0.005 264);
-  --card:                 oklch(0.130 0.010 264);
-  --card-foreground:      oklch(0.940 0.005 264);
-  --popover:              oklch(0.160 0.012 264);
-  --popover-foreground:   oklch(0.940 0.005 264);
+  --background:           #0A1429;
+  --foreground:           #F2F5FA;
+  --card:                 #0F1E3D;
+  --card-foreground:      #F2F5FA;
+  --popover:              #14264A;
+  --popover-foreground:   #F2F5FA;
 
-  --surface-1:            oklch(0.130 0.010 264);
-  --surface-2:            oklch(0.160 0.012 264);
-  --surface-3:            oklch(0.200 0.014 264);
+  --surface-1:            #0F1E3D;
+  --surface-2:            #16294D;
+  --surface-3:            #1F3563;
 
-  --primary:              oklch(0.940 0.005 264);
-  --primary-foreground:   oklch(0.140 0.025 264);
-  --secondary:            oklch(0.200 0.014 264);
-  --secondary-foreground: oklch(0.940 0.005 264);
-  --muted:                oklch(0.200 0.014 264);
-  --muted-foreground:     oklch(0.550 0.018 264);
-  --accent:               oklch(0.200 0.014 264);
-  --accent-foreground:    oklch(0.940 0.005 264);
+  --primary:              #2F52D9;
+  --primary-foreground:   #FFFFFF;
+  --action:               #2F52D9;
+  --action-foreground:    #FFFFFF;
+  --action-success:       #15803D;
+  --action-danger:        #C8281F;
+  --secondary:            #16294D;
+  --secondary-foreground: #F2F5FA;
+  --muted:                #16294D;
+  --muted-foreground:     #AEBBD6;
+  --accent:               #1A2F58;
+  --accent-foreground:    #F2F5FA;
   --destructive:          oklch(0.650 0.220  25);
-  --destructive-foreground: oklch(0.940 0.005 264);
-  --border:               oklch(1.000 0.000   0 / 0.08);
-  --border-strong:        oklch(1.000 0.000   0 / 0.16);
-  --input:                oklch(1.000 0.000   0 / 0.06);
-  --ring:                 oklch(0.680 0.180 264);
+  --destructive-foreground: #FFFFFF;
+  --border:               rgb(255 255 255 / 0.12);
+  --border-strong:        rgb(255 255 255 / 0.24);
+  --input:                #0A1429;
+  --field-border:         #6B7FA6; /* 4,6:1 sobre o campo escuro */
+  --ring:                 #2EE6F2;
 
-  --sidebar:              oklch(0.120 0.010 264);
-  --sidebar-foreground:   oklch(0.940 0.005 264);
-  --sidebar-primary:      oklch(0.600 0.180 264);
-  --sidebar-primary-foreground: oklch(0.985 0.002 264);
-  --sidebar-accent:       oklch(0.180 0.012 264);
-  --sidebar-accent-foreground: oklch(0.940 0.005 264);
-  --sidebar-border:       oklch(1.000 0.000   0 / 0.07);
+  --sidebar:              #0C1731;
+  --sidebar-foreground:   #F2F5FA;
+  --sidebar-primary:      #2EE6F2;
+  --sidebar-primary-foreground: #0F1E3D;
+  --sidebar-accent:       #1A2F58;
+  --sidebar-accent-foreground: #F2F5FA;
+  --sidebar-border:       rgb(255 255 255 / 0.10);
 
-  --orbis-blue:           oklch(0.65  0.18  264);
-  --orbis-green:          oklch(0.65  0.17  155);
-  --orbis-amber:          oklch(0.72  0.16   70);
-  --orbis-red:            oklch(0.65  0.22   25);
-  --orbis-purple:         oklch(0.65  0.20  305);
+  --orbis-blue:           #7C9BFF;
+  --orbis-green:          oklch(0.68  0.17  155);
+  --orbis-amber:          oklch(0.76  0.16   70);
+  --orbis-red:            oklch(0.70  0.20   25);
+  --orbis-purple:         oklch(0.72  0.17  305);
 }
 
 @layer base {
@@ -214,10 +256,14 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
   :focus-visible {
-    outline: 2px solid var(--color-ring);
+    outline: 3px solid var(--color-ring);
     outline-offset: 2px;
   }
 }
@@ -258,19 +304,18 @@
   .bg-surface-3 { background-color: var(--surface-3); }
 
   .avatar-gradient {
-    background: linear-gradient(135deg, var(--orbis-blue), var(--orbis-purple));
+    background: linear-gradient(135deg, #1D46D2, #0F1E3D);
   }
+
+  /* Cartão de destaque (mesmo degradê da chamada final do site). Dentro dele
+     o texto usa as cores "on-brand", que têm contraste fixo sobre o degradê. */
+  .bg-brand-gradient { background: var(--brand-gradient); }
+
 
   .orbis-transition {
     transition-property: color, background-color, border-color, opacity, transform, box-shadow;
     transition-duration: var(--duration-base);
     transition-timing-function: var(--ease-standard);
-  }
-
-  @theme inline {
-
-    --font-display: "Inter", sans-serif;
-
   }
 
   .orbis-title {
@@ -301,4 +346,93 @@
     0%, 100% { transform: translateY(0); }
     50%      { transform: translateY(-12px); }
   }
+}
+
+/* ─── Marca: abertura com a logo e órbitas ───────────────── */
+/* Abertura: ~0,9 s, uma vez por sessão. Não captura toques
+   (pointer-events: none) e some sozinha; com "reduzir movimento" nem aparece. */
+.orbis-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #0F1E3D;
+  pointer-events: none;
+  animation: orbis-splash-fundo 900ms ease-out both;
+}
+.orbis-splash img {
+  width: 96px;
+  height: 96px;
+  animation: orbis-splash-logo 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes orbis-splash-fundo {
+  0%, 62% { opacity: 1; }
+  100%    { opacity: 0; visibility: hidden; }
+}
+@keyframes orbis-splash-logo {
+  0%   { opacity: 0; transform: rotate(-120deg) scale(0.6); }
+  55%  { opacity: 1; transform: rotate(0deg) scale(1); }
+  100% { opacity: 1; transform: rotate(0deg) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbis-splash { display: none; }
+}
+
+/* Órbitas finas da tela de entrada (como na seção "ideia" do site). */
+.orbis-orbita {
+  position: absolute;
+  border: 1px solid #3B568F;
+  border-radius: 9999px;
+  animation: orbis-gira 24s linear infinite;
+}
+.orbis-orbita::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 7px);
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #2EE6F2;
+  box-shadow: 0 0 18px #2EE6F2;
+}
+.orbis-orbita-2 { animation-duration: 16s; animation-direction: reverse; }
+@keyframes orbis-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .orbis-orbita { animation: none; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Preferências da pessoa (/perfil): vêm de lib/preferencias.ts
+   ───────────────────────────────────────────────────────────── */
+
+/* Animações desligadas: nada anima, mas o conteúdo continua igual. */
+html.calm *,
+html.calm *::before,
+html.calm *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Cor escolhida: troca o azul da marca (botões, links, aba ativa, foco no claro).
+   O azul Orbis é o padrão e não escreve nada aqui. */
+html[data-cor] {
+  --primary: var(--cor-k);
+  --action: var(--cor-k);
+  --sidebar-primary: var(--cor-k);
+  --orbis-blue: var(--cor-k);
+  --ring: var(--cor-k);
+  --cor-k-claro: color-mix(in oklab, var(--cor-k) 50%, white);
+}
+html.dark[data-cor] {
+  --primary: color-mix(in oklab, var(--cor-k) 82%, white);
+  --action: color-mix(in oklab, var(--cor-k) 82%, white);
+  --orbis-blue: var(--cor-k-claro);
+  --ring: #2ee6f2;
+}
+
+/* Texto grande: o zoom do <html> aumenta tudo; a tela cheia compensa a altura. */
+html[data-texto] .md-shell {
+  height: calc(100dvh / var(--texto));
 }

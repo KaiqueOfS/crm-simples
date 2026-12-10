@@ -15,10 +15,29 @@ export function getToken(): string | null {
 
 export function setToken(token: string) {
   window.localStorage.setItem(TOKEN_KEY, token);
+  esquecerPerfil();
 }
 
 export function clearToken() {
   window.localStorage.removeItem(TOKEN_KEY);
+  esquecerPerfil();
+}
+
+// Último perfil carregado: as telas protegidas o usam para abrir na hora, sem
+// esperar a rede a cada troca de aba, e o revalidam se estiver velho.
+let perfilConhecido: { usuario: Usuario; em: number } | null = null;
+let perfilEmVoo: Promise<Usuario> | null = null;
+const PERFIL_VALIDADE_MS = 60_000;
+
+export function esquecerPerfil() {
+  perfilConhecido = null;
+  perfilEmVoo = null;
+}
+
+/** Perfil já carregado (pode estar velho) e se ainda é recente. */
+export function perfilLembrado(): { usuario: Usuario; recente: boolean } | null {
+  if (!perfilConhecido) return null;
+  return { usuario: perfilConhecido.usuario, recente: Date.now() - perfilConhecido.em < PERFIL_VALIDADE_MS };
 }
 
 /**
@@ -338,13 +357,41 @@ export const agendamentosApi = {
     }),
 };
 
+// Configuração pública (GET /api/config-publica, sem token). Em modo demo o
+// backend também envia as credenciais da conta demo; fora dele só "demo: false".
+export type ConfigPublica = {
+  demo: boolean;
+  demoEmail?: string;
+  demoSenha?: string;
+};
+
+export const configPublicaApi = {
+  get: () => api<ConfigPublica>("/api/config-publica", { auth: false }),
+};
+
 export const usuariosApi = {
-  perfil: () => api<Usuario>("/api/usuarios/perfil"),
+  // Pedidos simultâneos dividem a mesma requisição (o portão do app e a tela de Ajustes).
+  perfil: () => {
+    if (!perfilEmVoo) {
+      perfilEmVoo = api<Usuario>("/api/usuarios/perfil")
+        .then((usuario) => {
+          perfilConhecido = { usuario, em: Date.now() };
+          return usuario;
+        })
+        .finally(() => {
+          perfilEmVoo = null;
+        });
+    }
+    return perfilEmVoo;
+  },
 
   atualizarPerfil: (dados: { nome: string; novaSenha?: string; confirmarSenha?: string }) =>
     api<Usuario>("/api/usuarios/perfil", {
       method: "PUT",
       body: JSON.stringify(dados),
+    }).then((usuario) => {
+      perfilConhecido = { usuario, em: Date.now() };
+      return usuario;
     }),
 };
 
@@ -355,5 +402,8 @@ export const configuracaoUsuarioApi = {
     api<ConfiguracaoUsuario>("/api/configuracao-usuario", {
       method: "POST",
       body: JSON.stringify({ tipoAtendimento }),
+    }).then((r) => {
+      esquecerPerfil(); // o onboarding foi concluído: o perfil lembrado está desatualizado
+      return r;
     }),
 };

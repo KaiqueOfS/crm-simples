@@ -56,6 +56,10 @@ public class SecurityConfig {
                         // ver HealthController) — também público, sem token.
                         .requestMatchers("/api/health").permitAll()
 
+                        // Configuração pública (flag de demonstração) lida pelo
+                        // frontend antes do login.
+                        .requestMatchers("/api/config-publica").permitAll()
+
                         // Rotas públicas de autenticação
                         .requestMatchers("/api/auth/**").permitAll()
 

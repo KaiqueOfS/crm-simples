@@ -1,16 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AlertTriangle, ChevronDown, FileText, MessageCircle, Plus, Search, Users, X } from "lucide-react";
+import { AlertTriangle, ChevronRight, MessageCircle, Plus, Search, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar-inicial";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { ConfirmarExclusaoDialog } from "@/components/ui/confirmar-exclusao-dialog";
 import { ClienteFormDialog, type ClienteFormValues } from "@/components/clientes/ClienteFormDialog";
 import { SecaoProximosCompromissos } from "@/components/clientes/SecaoProximosCompromissos";
 import { SecaoHistorico } from "@/components/clientes/SecaoHistorico";
-import { clientesApi, STATUS_LIST, type Cliente, type Status } from "@/lib/api";
+import { agendamentosApi, clientesApi, STATUS_LIST, type Cliente, type Status } from "@/lib/api";
 import { linkWhatsapp } from "@/lib/utils/whatsapp";
 
 /**
@@ -27,12 +28,12 @@ import { linkWhatsapp } from "@/lib/utils/whatsapp";
  */
 
 const STATUS_CFG: Record<Status, { rotulo: string; selo: string }> = {
-  NOVO:       { rotulo: "Novo",        selo: "bg-orbis-blue-tint text-orbis-blue"     },
-  CONTATADO:  { rotulo: "Contatado",   selo: "bg-orbis-purple-tint text-orbis-purple" },
-  NEGOCIACAO: { rotulo: "Negociação",  selo: "bg-orbis-amber-tint text-orbis-amber"   },
-  PROPOSTA:   { rotulo: "Proposta",    selo: "bg-orbis-blue-tint text-orbis-blue"     },
-  GANHO:      { rotulo: "Ganho",       selo: "bg-orbis-green-tint text-orbis-green"   },
-  PERDIDO:    { rotulo: "Perdido",     selo: "bg-orbis-red-tint text-orbis-red"       },
+  NOVO:       { rotulo: "Novo",        selo: "o-tag-b" },
+  CONTATADO:  { rotulo: "Contatado",   selo: "o-tag-p" },
+  NEGOCIACAO: { rotulo: "Negociação",  selo: "o-tag-a" },
+  PROPOSTA:   { rotulo: "Proposta",    selo: "o-tag-b" },
+  GANHO:      { rotulo: "Ganho",       selo: "o-tag-g" },
+  PERDIDO:    { rotulo: "Perdido",     selo: "o-tag-r" },
 };
 
 /** Formata o `createdAt` (já vindo da API) para "Cliente desde 15 de jan. de 2026". */
@@ -44,7 +45,10 @@ export default function Clientes() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [clientes, setClientes] = useState<Cliente[]>([]);
+  // Resultado da consulta atual (muda com busca e filtro) e total real da
+  // conta (só muda ao carregar sem filtro, criar ou excluir).
   const [totalClientes, setTotalClientes] = useState(0);
+  const [totalGeral, setTotalGeral] = useState<number | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -55,7 +59,9 @@ export default function Clientes() {
   const [clienteSelecionado, setClienteSelecionado] = useState<Cliente | null>(null);
   const [clienteEmEdicao, setClienteEmEdicao] = useState<Cliente | null>(null);
   const [formAberto, setFormAberto] = useState(false);
-  const [clienteParaExcluir, setClienteParaExcluir] = useState<Cliente | null>(null);
+  // Cliente em exclusão + quantos compromissos estão vinculados a ele
+  // (null = não deu para consultar). Esses compromissos continuam na agenda.
+  const [exclusao, setExclusao] = useState<{ cliente: Cliente; compromissos: number | null } | null>(null);
 
   // Pesquisa instantânea: aguarda uma pequena pausa de digitação antes de
   // consultar a API, para não disparar uma requisição a cada tecla.
@@ -106,6 +112,7 @@ export default function Clientes() {
       if (isCancelado()) return;
       setClientes(resposta.conteudo);
       setTotalClientes(resposta.totalElementos);
+      if (!buscaEfetiva && filtroStatus === "TODOS") setTotalGeral(resposta.totalElementos);
     } catch (err) {
       if (isCancelado()) return;
       setErro(err instanceof Error ? err.message : "Não foi possível carregar os clientes.");
@@ -133,8 +140,14 @@ export default function Clientes() {
         toast.success("Cliente atualizado");
       } else {
         const criado = await clientesApi.create({ ...valores, statusLead: "NOVO" });
-        setClientes((atual) => [criado, ...atual]);
-        setTotalClientes((t) => t + 1);
+        setTotalGeral((t) => (t === null ? t : t + 1));
+        if (!buscaEfetiva && filtroStatus === "TODOS") {
+          setClientes((atual) => [criado, ...atual]);
+          setTotalClientes((t) => t + 1);
+        } else {
+          // Com busca ou filtro ativo o novo cliente pode não combinar: recarrega a consulta.
+          void carregarClientes();
+        }
         toast.success("Cliente cadastrado");
       }
       setFormAberto(false);
@@ -144,18 +157,30 @@ export default function Clientes() {
     }
   }
 
-  async function confirmarExclusao() {
-    if (!clienteParaExcluir) return;
+  // Antes de confirmar, conta os compromissos do cliente: eles não são
+  // apagados (a regra do backend desvincula o cliente), e a pessoa precisa saber.
+  async function pedirExclusao(cliente: Cliente) {
+    let compromissos: number | null = null;
     try {
-      await clientesApi.remove(clienteParaExcluir.id);
-      setClientes((atual) => atual.filter((c) => c.id !== clienteParaExcluir.id));
-      setTotalClientes((t) => Math.max(0, t - 1));
-      toast.success("Cliente removido");
-      setClienteSelecionado((atual) => (atual && atual.id === clienteParaExcluir.id ? null : atual));
-      setClienteParaExcluir(null);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível remover o cliente.");
+      compromissos = (await agendamentosApi.listarPorCliente(cliente.id)).length;
+    } catch {
+      compromissos = null;
     }
+    setExclusao({ cliente, compromissos });
+  }
+
+  async function confirmarExclusao() {
+    if (!exclusao) return;
+    // Se a API recusar, o erro sobe para a confirmação, que mostra o motivo
+    // e continua aberta (o detalhe fica aberto por trás).
+    const id = exclusao.cliente.id;
+    await clientesApi.remove(id);
+    setClientes((atual) => atual.filter((c) => c.id !== id));
+    setTotalClientes((t) => Math.max(0, t - 1));
+    setTotalGeral((t) => (t === null ? t : Math.max(0, t - 1)));
+    setClienteSelecionado(null);
+    setExclusao(null);
+    toast.success("Cliente removido");
   }
 
   async function mudarStatus(cliente: Cliente, status: Status) {
@@ -170,126 +195,113 @@ export default function Clientes() {
   }
 
   const semResultado = buscaEfetiva !== "" || filtroStatus !== "TODOS";
+  const desktop = useMediaQuery("(min-width: 1024px)");
+
+  const detalhe = (c: Cliente) => (
+    <DetalheConteudo
+      cliente={c}
+      aoFechar={() => setClienteSelecionado(null)}
+      aoEditar={() => abrirEdicao(c)}
+      aoExcluir={() => void pedirExclusao(c)}
+      aoMudarStatus={(status) => mudarStatus(c, status)}
+    />
+  );
+
+  // Total real da conta; com busca ou filtro, soma quantos foram encontrados.
+  const filtrando = buscaEfetiva !== "" || filtroStatus !== "TODOS";
+  const textoTotal = totalGeral === null ? "" : `${totalGeral} ${totalGeral === 1 ? "cliente no funil" : "clientes no funil"}`;
+  const textoEncontrados = totalClientes === 0 ? "nenhum encontrado" : `${totalClientes} ${totalClientes === 1 ? "encontrado" : "encontrados"}`;
+  const subtitulo = !filtrando || carregando ? textoTotal : textoTotal ? `${textoTotal} · ${textoEncontrados}` : textoEncontrados;
 
   return (
-    <div className="mx-auto max-w-[1400px] p-4 sm:p-6 lg:p-8">
-
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="o-pg o-pg-larga">
+      <div className="o-th o-sobe" style={{ "--d": "0.04s" } as React.CSSProperties}>
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">Clientes</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">{totalClientes} clientes no funil</p>
+          <h1 className="o-d o-titulo">Clientes</h1>
+          <div className="o-sub" aria-live="polite">{subtitulo}</div>
         </div>
-        <Button onClick={abrirCriacao} variant="outline" size="sm" className="w-fit gap-1.5">
-          <Plus className="h-4 w-4" strokeWidth={1.75} />
-          Novo cliente
-        </Button>
+        <button type="button" className="o-add" onClick={abrirCriacao}>
+          <Plus aria-hidden="true" />
+          Novo
+        </button>
       </div>
 
-      {/* Filtros */}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1 sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} />
-          <Input
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar cliente…"
-            className="h-9 pl-9"
-          />
-        </div>
+      <label className="o-busca o-sobe" style={{ "--d": "0.08s" } as React.CSSProperties}>
+        <Search aria-hidden="true" />
+        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar cliente" autoComplete="off" aria-label="Buscar cliente" />
+      </label>
 
-        <div className="flex gap-1 overflow-x-auto pb-1 sm:pb-0">
-          {(["TODOS", ...STATUS_LIST] as const).map((status) => (
-            <button
-              key={status}
-              onClick={() => setFiltroStatus(status)}
-              className={cn(
-                "shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium orbis-transition",
-                filtroStatus === status
-                  ? "bg-primary text-primary-foreground"
-                  : "border border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground",
-              )}
-            >
-              {status === "TODOS" ? "Todos" : STATUS_CFG[status].rotulo}
-            </button>
-          ))}
-        </div>
+      <div role="radiogroup" aria-label="Filtrar por etapa" className="o-fchips o-sobe" style={{ "--d": "0.1s" } as React.CSSProperties}>
+        {(["TODOS", ...STATUS_LIST] as const).map((status) => (
+          <label key={status} className="o-chip">
+            <input type="radio" name="filtro-status" checked={filtroStatus === status} onChange={() => setFiltroStatus(status)} />
+            {status === "TODOS" ? "Todos" : STATUS_CFG[status].rotulo}
+          </label>
+        ))}
       </div>
 
-      {/* Lista + painel lateral */}
-      <div className="grid gap-4 lg:grid-cols-[380px_1fr] lg:items-start">
-
-        {/* Lista */}
-        <div>
+      <div className="o-split">
+        <div className="min-w-0">
           {erro ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-orbis-red-tint py-20 text-center">
-              <AlertTriangle className="mb-2 h-8 w-8 text-orbis-red/70" strokeWidth={1.5} />
-              <p className="text-sm font-medium text-foreground">Não foi possível carregar os clientes</p>
-              <p className="mt-1 text-xs text-muted-foreground">{erro}</p>
-              <Button variant="outline" size="sm" className="mt-4" onClick={() => void carregarClientes()}>
+            <div className="o-vazio" role="alert">
+              <AlertTriangle aria-hidden="true" />
+              <b>Não foi possível carregar os clientes</b>
+              <em className="break-words">{erro}</em>
+              <Button variant="outline" size="sm" className="mt-3" onClick={() => void carregarClientes()}>
                 Tentar novamente
               </Button>
             </div>
           ) : carregando ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-20 text-center">
-              <p className="text-sm text-muted-foreground">Carregando clientes…</p>
-            </div>
-          ) : clientes.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-20 text-center">
-              <Users className="mb-2 h-8 w-8 text-muted-foreground/50" strokeWidth={1.5} />
-              <p className="text-sm font-medium text-foreground">
-                {semResultado ? "Nenhum cliente encontrado" : "Nenhum cliente cadastrado"}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {semResultado ? "Tente outro termo ou filtro" : "Adicione seu primeiro cliente"}
-              </p>
-            </div>
-          ) : (
-            <div className="overflow-hidden rounded-2xl border border-border bg-card">
-              {clientes.map((cliente) => (
-                <CardCliente
-                  key={cliente.id}
-                  cliente={cliente}
-                  selecionado={cliente.id === clienteSelecionado?.id}
-                  aoClicar={() => setClienteSelecionado(cliente)}
-                />
+            <div aria-busy="true" aria-label="Carregando clientes" className="space-y-[9px]">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="o-row o-esqueleto" />
               ))}
             </div>
+          ) : clientes.length === 0 ? (
+            <div className="o-vazio">
+              <Users aria-hidden="true" />
+              <b>{semResultado ? "Nenhum cliente encontrado" : "Nenhum cliente cadastrado"}</b>
+              <em>{semResultado ? "Tente outro termo ou filtro" : "Adicione seu primeiro cliente"}</em>
+            </div>
+          ) : (
+            <ul className="o-lista-clientes">
+              {clientes.map((cliente, k) => (
+                <li key={cliente.id}>
+                  <CardCliente
+                    cliente={cliente}
+                    atraso={Math.min(k, 8) * 0.05 + 0.12}
+                    selecionado={cliente.id === clienteSelecionado?.id}
+                    aoClicar={() => setClienteSelecionado(cliente)}
+                  />
+                </li>
+              ))}
+            </ul>
           )}
         </div>
 
-        {/* Painel lateral de detalhes (desktop) */}
-        <div className="hidden overflow-hidden rounded-2xl border border-border bg-card lg:sticky lg:top-6 lg:block">
-          {clienteSelecionado ? (
-            <DetalheConteudo
-              cliente={clienteSelecionado}
-              aoFechar={() => setClienteSelecionado(null)}
-              aoEditar={() => abrirEdicao(clienteSelecionado)}
-              aoExcluir={() => setClienteParaExcluir(clienteSelecionado)}
-              aoMudarStatus={(status) => mudarStatus(clienteSelecionado, status)}
-            />
-          ) : (
-            <div className="flex flex-col items-center justify-center py-24 text-center">
-              <Users className="mb-2 h-8 w-8 text-muted-foreground/40" strokeWidth={1.5} />
-              <p className="text-sm text-muted-foreground">Selecione um cliente para ver os detalhes</p>
-            </div>
-          )}
-        </div>
+        {/* Painel de detalhes (desktop) */}
+        {desktop && (
+          <div className="o-painel">
+            {clienteSelecionado ? (
+              detalhe(clienteSelecionado)
+            ) : (
+              <div className="o-vazio">
+                <Users aria-hidden="true" />
+                <em>Selecione um cliente para ver os detalhes</em>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Detalhe em bottom sheet (mobile/tablet) */}
-      {clienteSelecionado && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center p-0 lg:hidden">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setClienteSelecionado(null)} />
-          <div className="relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-2xl border border-border bg-card">
-            <DetalheConteudo
-              cliente={clienteSelecionado}
-              aoFechar={() => setClienteSelecionado(null)}
-              aoEditar={() => abrirEdicao(clienteSelecionado)}
-              aoExcluir={() => setClienteParaExcluir(clienteSelecionado)}
-              aoMudarStatus={(status) => mudarStatus(clienteSelecionado, status)}
-            />
-          </div>
-        </div>
+      {/* Detalhe como folha (celular e tablet) */}
+      {!desktop && (
+        <Dialog open={clienteSelecionado !== null} onOpenChange={(aberto) => !aberto && setClienteSelecionado(null)}>
+          <DialogContent showClose={false} aria-describedby={undefined}>
+            <DialogTitle className="sr-only">Detalhes do cliente</DialogTitle>
+            {clienteSelecionado && detalhe(clienteSelecionado)}
+          </DialogContent>
+        </Dialog>
       )}
 
       <ClienteFormDialog
@@ -299,11 +311,12 @@ export default function Clientes() {
         aoSalvar={salvarCliente}
       />
 
-      {clienteParaExcluir && (
+      {exclusao && (
         <ConfirmarExclusaoDialog
           titulo="Remover cliente"
-          nomeItem={clienteParaExcluir.nome}
-          aoCancelar={() => setClienteParaExcluir(null)}
+          nomeItem={exclusao.cliente.nome}
+          aviso={avisoCompromissos(exclusao.compromissos)}
+          aoCancelar={() => setExclusao(null)}
           aoConfirmar={confirmarExclusao}
         />
       )}
@@ -311,36 +324,41 @@ export default function Clientes() {
   );
 }
 
-function SeloStatus({ status }: { status: Status }) {
-  const cfg = STATUS_CFG[status];
-  return <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", cfg.selo)}>{cfg.rotulo}</span>;
+function avisoCompromissos(n: number | null): string | undefined {
+  if (n === null) return "Não foi possível verificar os compromissos deste cliente. Se houver algum, ele continuará na agenda, sem cliente vinculado.";
+  if (n === 0) return undefined;
+  return n === 1
+    ? "Este cliente tem 1 compromisso. Ele continuará na agenda, sem cliente vinculado."
+    : `Este cliente tem ${n} compromissos. Eles continuarão na agenda, sem cliente vinculado.`;
 }
 
-/* ─── Card de cliente na lista ───────────────────────────── */
-function CardCliente({ cliente, selecionado, aoClicar }: { cliente: Cliente; selecionado: boolean; aoClicar: () => void }) {
+function SeloStatus({ status }: { status: Status }) {
+  const cfg = STATUS_CFG[status];
+  return <span className={cn("o-tag", cfg.selo)}>{cfg.rotulo}</span>;
+}
+
+/* ─── Linha de cliente na lista ──────────────────────────── */
+function CardCliente({ cliente, selecionado, atraso, aoClicar }: { cliente: Cliente; selecionado: boolean; atraso: number; aoClicar: () => void }) {
   return (
-    <div
+    <button
+      type="button"
       onClick={aoClicar}
-      className={cn(
-        "flex cursor-pointer items-start gap-3 border-b border-border px-4 py-4 orbis-transition last:border-b-0 hover:bg-accent sm:px-5",
-        selecionado && "bg-accent",
-      )}
+      aria-pressed={selecionado}
+      className="o-row"
+      style={{ "--d": `${atraso}s` } as React.CSSProperties}
     >
       <Avatar nome={cliente.nome} tamanho="md" />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-foreground">{cliente.nome}</p>
-            <p className="text-xs text-muted-foreground">{cliente.telefone}</p>
-          </div>
-          <SeloStatus status={cliente.statusLead} />
-        </div>
-      </div>
-    </div>
+      <span className="o-rt">
+        <b title={cliente.nome}>{cliente.nome}</b>
+        <em>{cliente.telefone}</em>
+      </span>
+      <SeloStatus status={cliente.statusLead} />
+      <ChevronRight className="o-chev" aria-hidden="true" />
+    </button>
   );
 }
 
-/* ─── Conteúdo do painel/detalhe do cliente ──────────────── */
+/* ─── Conteúdo do detalhe do cliente ─────────────────────── */
 function DetalheConteudo({
   cliente,
   aoFechar,
@@ -354,94 +372,61 @@ function DetalheConteudo({
   aoExcluir: () => void;
   aoMudarStatus: (status: Status) => void;
 }) {
+  const idEtapa = useId();
   return (
-    <div className="flex max-h-[90vh] flex-col lg:max-h-[calc(100vh-6rem)]">
-
-      {/* Cabeçalho: nome, status (editável) e telefone */}
-      <div className="flex items-start gap-3 border-b border-border p-5">
-        <Avatar nome={cliente.nome} tamanho="lg" />
+    <div className="o-det">
+      {/* Cabeçalho azul-marinho, sem órbita na foto */}
+      <div className="o-quem">
+        <Avatar nome={cliente.nome} tamanho="md" />
         <div className="min-w-0 flex-1">
-          <p className="text-base font-semibold text-foreground">{cliente.nome}</p>
-          <div className="mt-1"><SeloStatusEditavel status={cliente.statusLead} aoMudar={aoMudarStatus} /></div>
-          <p className="mt-1.5 text-sm text-muted-foreground">{cliente.telefone}</p>
-          <p className="mt-0.5 text-[11px] text-muted-foreground/60">Cliente desde {clienteDesde(cliente.createdAt)}</p>
+          <h2 className="o-d" title={cliente.nome}>{cliente.nome}</h2>
+          <em>{cliente.telefone}</em>
+          <em className="o-desde">Cliente desde {clienteDesde(cliente.createdAt)}</em>
         </div>
-        <button onClick={aoFechar} className="shrink-0 rounded-lg p-1.5 text-muted-foreground orbis-transition hover:bg-accent hover:text-foreground">
-          <X className="h-4 w-4" strokeWidth={1.75} />
+        <button type="button" className="o-x" onClick={aoFechar} aria-label="Fechar detalhes">
+          <X aria-hidden="true" />
         </button>
       </div>
 
-      {/* Informações + observações */}
-      <div className="flex-1 space-y-5 overflow-y-auto p-5">
-        {cliente.email && (
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">E-mail</label>
-            <p className="text-sm text-foreground">{cliente.email}</p>
-          </div>
-        )}
-        <SecaoObservacoes cliente={cliente} />
-        <SecaoProximosCompromissos clienteId={cliente.id} telefoneCliente={cliente.telefone} />
-        <SecaoHistorico clienteId={cliente.id} />
-        {/*
-          Próximas seções (arquivos e integração com Financeiro) entram aqui
-          como novos blocos, seguindo o mesmo padrão de
-          SecaoObservacoes/SecaoProximosCompromissos/SecaoHistorico, assim que
-          o backend passar a suportar esses dados.
-        */}
-      </div>
-
-      {/* Ações rápidas */}
-      <div className="flex flex-col gap-2 border-t border-border p-4">
-        <div className="flex gap-2">
-          <Button variant="outline" className="flex-1 gap-2" onClick={() => window.open(linkWhatsapp(cliente.telefone), "_blank", "noopener,noreferrer")}>
-            <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
+      <div className="o-det-corpo o-rola">
+        <div className="o-duas">
+          <button type="button" className="o-btn o-azul" onClick={() => window.open(linkWhatsapp(cliente.telefone, cliente.nome), "_blank", "noopener,noreferrer")}>
+            <MessageCircle aria-hidden="true" />
             WhatsApp
-          </Button>
-          <Button className="flex-1" onClick={aoEditar}>Editar cliente</Button>
+          </button>
+          <button type="button" className="o-btn o-suave" onClick={aoEditar}>Editar</button>
         </div>
-        <button onClick={aoExcluir} className="self-center text-xs text-muted-foreground orbis-transition hover:text-orbis-red">
+
+        <div className="o-fl">
+          <label htmlFor={idEtapa}>Etapa do funil</label>
+          <select id={idEtapa} className="o-campo" value={cliente.statusLead} onChange={(e) => aoMudarStatus(e.target.value as Status)}>
+            {STATUS_LIST.map((s) => (
+              <option key={s} value={s}>{STATUS_CFG[s].rotulo}</option>
+            ))}
+          </select>
+        </div>
+
+        {cliente.email && (
+          <>
+            <h3 className="o-h3">E-mail</h3>
+            <p className="o-caixa break-all">{cliente.email}</p>
+          </>
+        )}
+
+        <h3 className="o-h3">Observações</h3>
+        {cliente.observacoes ? (
+          <p className="o-caixa whitespace-pre-wrap break-words">{cliente.observacoes}</p>
+        ) : (
+          <p className="o-mais">Nenhuma observação cadastrada.</p>
+        )}
+
+        <SecaoProximosCompromissos clienteId={cliente.id} telefoneCliente={cliente.telefone} nomeCliente={cliente.nome} />
+        <SecaoHistorico clienteId={cliente.id} />
+
+        <button type="button" className="o-excluir" onClick={aoExcluir}>
           Excluir cliente
         </button>
       </div>
-    </div>
-  );
-}
-
-function SeloStatusEditavel({ status, aoMudar }: { status: Status; aoMudar: (status: Status) => void }) {
-  const cfg = STATUS_CFG[status];
-  return (
-    <div className="relative inline-flex">
-      <select
-        value={status}
-        onChange={(e) => aoMudar(e.target.value as Status)}
-        className={cn(
-          "cursor-pointer appearance-none rounded-full py-0.5 pl-2 pr-5 text-[11px] font-medium outline-none orbis-transition hover:opacity-80",
-          cfg.selo,
-        )}
-      >
-        {STATUS_LIST.map((s) => (
-          <option key={s} value={s}>{STATUS_CFG[s].rotulo}</option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-1 top-1/2 h-3 w-3 -translate-y-1/2" strokeWidth={2} />
-    </div>
-  );
-}
-
-function SecaoObservacoes({ cliente }: { cliente: Cliente }) {
-  return (
-    <div className="space-y-1.5">
-      <label className="text-xs font-medium text-muted-foreground">Observações</label>
-      {cliente.observacoes ? (
-        <div className="rounded-xl border border-border bg-surface-1 p-4 text-sm leading-relaxed text-foreground">
-          {cliente.observacoes}
-        </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center py-10 text-center">
-          <FileText className="mb-2 h-6 w-6 text-muted-foreground/50" strokeWidth={1.5} />
-          <p className="text-sm text-muted-foreground">Nenhuma observação cadastrada</p>
-        </div>
-      )}
     </div>
   );
 }

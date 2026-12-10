@@ -41,27 +41,25 @@ function VisaoHoje({
 
   return (
     <div>
-      <p className="mb-4 text-sm font-medium text-foreground">{rotulo}</p>
+      <h3 className="o-h3 first-letter:uppercase">{rotulo}</h3>
       {doDia.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 text-center">
-          <CalendarDays className="mb-2 h-8 w-8 text-muted-foreground/50" strokeWidth={1.5} />
-          <p className="text-sm font-medium text-foreground">Nenhum compromisso hoje</p>
-          <p className="mt-1 text-xs text-muted-foreground">Aproveite o dia livre!</p>
+        <div className="o-vazio">
+          <CalendarDays aria-hidden="true" />
+          <b>Nenhum compromisso hoje</b>
+          <em>Aproveite o dia livre!</em>
         </div>
       ) : (
-        <div className="flex flex-col gap-2">
-          {doDia.map((compromisso) => (
-            <AgendaItem
-              key={compromisso.id}
-              compromisso={compromisso}
-              selecionado={selecionadoId === compromisso.id}
-              aoClicar={() => aoSelecionar(compromisso.id)}
-              aoEditar={() => aoEditar(compromisso)}
-              aoExcluir={() => aoExcluir(compromisso)}
-              aoConcluir={() => aoConcluir(compromisso)}
-            />
-          ))}
-        </div>
+        doDia.map((compromisso) => (
+          <AgendaItem
+            key={compromisso.id}
+            compromisso={compromisso}
+            selecionado={selecionadoId === compromisso.id}
+            aoClicar={() => aoSelecionar(compromisso.id)}
+            aoEditar={() => aoEditar(compromisso)}
+            aoExcluir={() => aoExcluir(compromisso)}
+            aoConcluir={() => aoConcluir(compromisso)}
+          />
+        ))
       )}
     </div>
   );
@@ -122,18 +120,39 @@ export default function Agenda() {
     setSelecionadoId((atual) => (atual === id ? null : id));
   }
 
+  // O dia selecionado acompanha o mês exibido: no mês atual é hoje; nos
+  // outros, o dia 1 (senão a lista ficaria presa ao dia do mês anterior).
+  function chaveInicialDoMes(ano: number, mes: number): string {
+    const h = hoje();
+    if (ano === h.getFullYear() && mes === h.getMonth()) return hojeChave();
+    return `${ano}-${String(mes + 1).padStart(2, "0")}-01`;
+  }
+
+  function irParaMes(ano: number, mes: number) {
+    setAnoCalendario(ano);
+    setMesCalendario(mes);
+    setDataSelecionada(chaveInicialDoMes(ano, mes));
+    setSelecionadoId(null);
+  }
+
+  function mudarVisao(nova: Visualizacao) {
+    // Cada visão abre no período atual, nunca onde a anterior parou.
+    setDataBase(hoje());
+    setAnoCalendario(hoje().getFullYear());
+    setMesCalendario(hoje().getMonth());
+    setDataSelecionada(hojeChave());
+    setVisao(nova);
+    setSelecionadoId(null);
+  }
+
   function periodoAnterior() {
     if (visao === "semana") {
       const d = new Date(dataBase);
       d.setDate(d.getDate() - 7);
       setDataBase(d);
     } else if (visao === "mes") {
-      if (mesCalendario === 0) {
-        setAnoCalendario((a) => a - 1);
-        setMesCalendario(11);
-      } else {
-        setMesCalendario((m) => m - 1);
-      }
+      if (mesCalendario === 0) irParaMes(anoCalendario - 1, 11);
+      else irParaMes(anoCalendario, mesCalendario - 1);
     }
   }
 
@@ -143,22 +162,9 @@ export default function Agenda() {
       d.setDate(d.getDate() + 7);
       setDataBase(d);
     } else if (visao === "mes") {
-      if (mesCalendario === 11) {
-        setAnoCalendario((a) => a + 1);
-        setMesCalendario(0);
-      } else {
-        setMesCalendario((m) => m + 1);
-      }
+      if (mesCalendario === 11) irParaMes(anoCalendario + 1, 0);
+      else irParaMes(anoCalendario, mesCalendario + 1);
     }
-  }
-
-  function irParaHoje() {
-    setDataBase(hoje());
-    setAnoCalendario(hoje().getFullYear());
-    setMesCalendario(hoje().getMonth());
-    setDataSelecionada(hojeChave());
-    setVisao("hoje");
-    setSelecionadoId(null);
   }
 
   function rotuloPeriodo(): string {
@@ -169,12 +175,33 @@ export default function Agenda() {
       const semana = datasDaSemana(dataBase);
       const primeiro = semana[0];
       const ultimo = semana[6];
-      if (primeiro.getMonth() === ultimo.getMonth()) {
-        return `${primeiro.getDate()} – ${ultimo.getDate()} de ${MESES[primeiro.getMonth()]} ${primeiro.getFullYear()}`;
+      const mesDe = (d: Date) => MESES[d.getMonth()].toLowerCase();
+      if (primeiro.getFullYear() !== ultimo.getFullYear()) {
+        return `${primeiro.getDate()} de ${mesDe(primeiro)} de ${primeiro.getFullYear()} – ${ultimo.getDate()} de ${mesDe(ultimo)} de ${ultimo.getFullYear()}`;
       }
-      return `${primeiro.getDate()} ${MESES[primeiro.getMonth()]} – ${ultimo.getDate()} ${MESES[ultimo.getMonth()]}`;
+      if (primeiro.getMonth() === ultimo.getMonth()) {
+        return `${primeiro.getDate()} – ${ultimo.getDate()} de ${mesDe(ultimo)} de ${ultimo.getFullYear()}`;
+      }
+      return `${primeiro.getDate()} de ${mesDe(primeiro)} – ${ultimo.getDate()} de ${mesDe(ultimo)} de ${ultimo.getFullYear()}`;
     }
-    return `${MESES[mesCalendario]} ${anoCalendario}`;
+    return `${MESES[mesCalendario]} de ${anoCalendario}`;
+  }
+
+  // Texto curto do botão entre as setas (cabe em 320 px): "29 nov – 5 dez",
+  // "6 – 12 dez" ou "Dezembro 2026". O ano entra quando não é o atual.
+  function rotuloNavegacao(): string {
+    if (visao === "mes") return `${MESES[mesCalendario]} ${anoCalendario}`;
+    const semana = datasDaSemana(dataBase);
+    const primeiro = semana[0];
+    const ultimo = semana[6];
+    const mesCurto = (d: Date) => MESES[d.getMonth()].slice(0, 3).toLowerCase();
+    const anoAtual = hoje().getFullYear();
+    const virouAno = primeiro.getFullYear() !== ultimo.getFullYear();
+    const sufixo = virouAno || ultimo.getFullYear() !== anoAtual ? ` ${ultimo.getFullYear()}` : "";
+    if (primeiro.getMonth() === ultimo.getMonth() && !virouAno) {
+      return `${primeiro.getDate()} – ${ultimo.getDate()} ${mesCurto(ultimo)}${sufixo}`;
+    }
+    return `${primeiro.getDate()} ${mesCurto(primeiro)} – ${ultimo.getDate()} ${mesCurto(ultimo)}${sufixo}`;
   }
 
   function dataPadraoParaNovoCompromisso(): string {
@@ -226,44 +253,42 @@ export default function Agenda() {
 
   async function confirmarExclusao() {
     if (!compromissoParaExcluir) return;
-    try {
-      await agendamentosApi.remove(compromissoParaExcluir.id);
-      toast.success("Compromisso removido");
-      setCompromissoParaExcluir(null);
-      setSelecionadoId(null);
-      await carregarCompromissos();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível remover o compromisso.");
-    }
+    // Se a API recusar, o erro sobe para a confirmação, que mostra o motivo.
+    await agendamentosApi.remove(compromissoParaExcluir.id);
+    setCompromissoParaExcluir(null);
+    setSelecionadoId(null);
+    toast.success("Compromisso removido");
+    await carregarCompromissos();
   }
 
   return (
-    <div className="mx-auto max-w-[1200px] p-4 sm:p-6 lg:p-8">
-
+    <div className="o-pg o-pg-agenda">
       <AgendaHeader
         visao={visao}
-        aoMudarVisao={(v) => { setVisao(v); setSelecionadoId(null); }}
+        aoMudarVisao={mudarVisao}
         rotuloPeriodo={rotuloPeriodo()}
+        rotuloNavegacao={visao === "hoje" ? "" : rotuloNavegacao()}
         aoAnterior={periodoAnterior}
         aoProximo={proximoPeriodo}
-        aoHoje={irParaHoje}
+        aoHoje={() => mudarVisao(visao)}
         aoNovoCompromisso={abrirCriacao}
       />
 
-      {/* Conteúdo */}
-      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+      <div className="o-sobe" style={{ "--d": "0.14s" } as React.CSSProperties}>
         {erro ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-orbis-red-tint py-16 text-center">
-            <AlertTriangle className="mb-2 h-8 w-8 text-orbis-red/70" strokeWidth={1.5} />
-            <p className="text-sm font-medium text-foreground">Não foi possível carregar a agenda</p>
-            <p className="mt-1 text-xs text-muted-foreground">{erro}</p>
-            <Button variant="outline" size="sm" className="mt-4" onClick={() => void carregarCompromissos()}>
+          <div className="o-vazio" role="alert">
+            <AlertTriangle aria-hidden="true" />
+            <b>Não foi possível carregar a agenda</b>
+            <em className="break-words">{erro}</em>
+            <Button variant="outline" size="sm" className="mt-3" onClick={() => void carregarCompromissos()}>
               Tentar novamente
             </Button>
           </div>
         ) : carregando ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-16 text-center">
-            <p className="text-sm text-muted-foreground">Carregando agenda…</p>
+          <div aria-busy="true" aria-label="Carregando agenda">
+            {[0, 1, 2].map((k) => (
+              <div key={k} className="o-row o-esqueleto" style={{ marginBottom: 9 }} />
+            ))}
           </div>
         ) : (
           <>
@@ -281,6 +306,8 @@ export default function Agenda() {
               <VisaoSemana
                 compromissos={compromissos}
                 dataBase={dataBase}
+                aoAnterior={periodoAnterior}
+                aoProximo={proximoPeriodo}
                 selecionadoId={selecionadoId}
                 aoSelecionar={alternarSelecao}
                 aoEditar={abrirEdicao}

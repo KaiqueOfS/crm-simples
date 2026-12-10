@@ -1,257 +1,311 @@
-import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
-import { AlertTriangle, Calendar, CalendarClock, CalendarDays, CheckCircle2, FileText, MessageCircle, Users, Wallet } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { StatCard } from "@/components/ui/stat-card";
-import { CATEGORIA_CFG, LocalAtendimentoBadge, STATUS_AGENDAMENTO_CFG } from "@/components/agenda/AgendaItem";
 import { CompromissoDialog } from "@/components/agenda/CompromissoDialog";
-import { hojeChave, dataPorExtenso, formatarHora } from "@/lib/datas";
-import { agendamentosApi, type AgendamentoInput } from "@/lib/api";
+import { Baralho } from "@/components/meu-dia/Baralho";
+import { formatarHora, hojeChave } from "@/lib/datas";
+import { agendamentosApi, type Agendamento, type AgendamentoInput } from "@/lib/api";
+import { useEstiloRelogio } from "@/lib/estiloRelogio";
+import { segundosDaHora, situacaoDaCarta } from "@/lib/relogioMeuDia";
 import { useMeuDia } from "@/hooks/useMeuDia";
+import { useAgoraSaoPaulo } from "@/hooks/useAgoraSaoPaulo";
 import { useAbrirWhatsappDoCliente } from "@/hooks/useAbrirWhatsappDoCliente";
+import "@/components/meu-dia/meu-dia.css";
 
 /**
- * Meu Dia — central operacional do Orbis (Fase 12).
- * Toda a agregação (próximo compromisso, pendentes, concluídos, atrasados)
- * vem pronta de GET /api/meu-dia via useMeuDia — esta página só renderiza e
- * dispara ações (concluir, reagendar, WhatsApp, ver cliente), recarregando
- * o painel depois de cada uma.
+ * Meu Dia (/hoje): os compromissos pendentes de hoje como um baralho de
+ * cartas, com contagem em tempo real, e a lista do dia logo abaixo.
  *
- * "Financeiro" e "Orçamentos" ainda não existem como módulos: os cards
- * continuam aqui, mas mostram o estado real vindo do backend
- * (disponivel=false), sem nenhum dado de exemplo.
+ * Os dados vêm de GET /api/meu-dia (o backend decide qual é "hoje" no fuso
+ * de São Paulo). Concluir é otimista: a carta sai na hora, a API confirma, e
+ * o aviso oferece "Desfazer" (volta o status para PENDENTE). Se a API falhar,
+ * a carta volta e o erro aparece.
  */
 
-function saudacao(): string {
-  const h = new Date().getHours();
-  if (h < 12) return "Bom dia";
-  if (h < 18) return "Boa tarde";
-  return "Boa noite";
+type Estado = "pendente" | "atrasado" | "concluido" | "cancelado";
+
+const porHora = (a: Agendamento, b: Agendamento) => segundosDaHora(a.hora) - segundosDaHora(b.hora) || a.id - b.id;
+
+function mensagemDeErro(err: unknown, padrao: string): string {
+  return err instanceof Error && err.message ? err.message : padrao;
 }
 
-/* ─── Skeleton discreto de carregamento ──────────────────── */
-function SkeletonProximoCompromisso() {
+function Esqueleto() {
+  const bloco = "animate-pulse rounded-full bg-surface-2";
   return (
-    <div className="rounded-2xl border border-border bg-card p-6">
-      <div className="mb-4 h-2.5 w-36 animate-pulse rounded-full bg-surface-2" />
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2.5">
-          <div className="h-9 w-20 animate-pulse rounded-lg bg-surface-2" />
-          <div className="h-4 w-40 animate-pulse rounded-full bg-surface-2" />
-          <div className="h-3 w-28 animate-pulse rounded-full bg-surface-2" />
-        </div>
-        <div className="h-8 w-24 animate-pulse rounded-xl bg-surface-2" />
+    <div className="md-pagina" aria-busy="true" aria-label="Carregando seu dia">
+      <div className={`${bloco} h-8 w-52`} />
+      <div className={`${bloco} mt-3 h-[5px] w-full`} />
+      <div className="mt-4 h-[434px] animate-pulse rounded-[30px] bg-surface-2" />
+      <div className="mt-8 space-y-5">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className={`${bloco} h-4 w-full`} />
+        ))}
       </div>
     </div>
   );
 }
 
 export default function Hoje() {
-  const navigate = useNavigate();
   const { dados, carregando, erro, recarregar } = useMeuDia();
+  const agora = useAgoraSaoPaulo();
+  const [estilo] = useEstiloRelogio();
+  const { abrirWhatsapp, abrindoWhatsapp } = useAbrirWhatsappDoCliente();
 
-  const [formAberto, setFormAberto] = useState(false);
-  const [concluindo, setConcluindo] = useState(false);
-  const { abrirWhatsapp: abrirWhatsappProximo, abrindoWhatsapp } = useAbrirWhatsappDoCliente();
-  // Guard síncrono: setState só reflete no próximo render, então dois
-  // cliques disparados antes do React re-renderizar ainda veriam
-  // `concluindo` desatualizado. O ref é atualizado na hora.
-  const concluindoRef = useRef(false);
+  const [reagendando, setReagendando] = useState<Agendamento | null>(null);
+  // Concluídos que a tela já tirou do baralho, mas que o painel ainda traz como pendentes.
+  const [escondidos, setEscondidos] = useState<Set<number>>(new Set());
+  // Carta da frente escolhida pelo usuário (null = a mais cedo).
+  const [frenteId, setFrenteId] = useState<number | null>(null);
+  const emConclusao = useRef(new Set<number>());
+  // Aviso azul-marinho no pé da tela (o "toast" do protótipo).
+  const [aviso, setAviso] = useState<{ texto: string; desfazer?: () => void; erro?: boolean } | null>(null);
+  const [avisoVisivel, setAvisoVisivel] = useState(false);
+  const relogioAviso = useRef<number | undefined>(undefined);
+  // A entrada animada (baralho "dado" e conteúdo surgindo) só vale na primeira exibição.
+  const [entrada, setEntrada] = useState(true);
 
-  const proximo = dados?.proximoCompromisso ?? null;
-  const totalPendentes = dados?.totalPendentes ?? 0;
-  const totalConcluidos = dados?.totalConcluidos ?? 0;
-  const totalAtrasados = dados?.totalAtrasados ?? 0;
-  const compromissosHoje = dados?.compromissosHoje ?? [];
+  function avisar(texto: string, opcoes: { desfazer?: () => void; erro?: boolean } = {}) {
+    window.clearTimeout(relogioAviso.current);
+    setAviso({ texto, ...opcoes });
+    setAvisoVisivel(true);
+    relogioAviso.current = window.setTimeout(() => setAvisoVisivel(false), opcoes.desfazer ? 6000 : opcoes.erro ? 5000 : 2400);
+  }
+  useEffect(() => () => window.clearTimeout(relogioAviso.current), []);
+  const carregou = dados != null;
+  useEffect(() => {
+    if (!carregou) return;
+    const t = window.setTimeout(() => setEntrada(false), 1100);
+    return () => window.clearTimeout(t);
+  }, [carregou]);
 
-  async function concluirProximo() {
-    if (!proximo || concluindoRef.current) return;
-    concluindoRef.current = true;
-    setConcluindo(true);
+  const lista = useMemo(() => [...(dados?.compromissosHoje ?? [])].sort(porHora), [dados]);
+  const pendentes = useMemo(() => lista.filter((a) => a.status === "PENDENTE" && !escondidos.has(a.id)), [lista, escondidos]);
+
+  // Quando o painel confirma que o compromisso já não é pendente, ele deixa de precisar ficar escondido.
+  useEffect(() => {
+    if (!dados) return;
+    setEscondidos((atual) => {
+      if (atual.size === 0) return atual;
+      const aindaPendentes = new Set(dados.compromissosHoje.filter((a) => a.status === "PENDENTE" && atual.has(a.id)).map((a) => a.id));
+      return aindaPendentes.size === atual.size ? atual : aindaPendentes;
+    });
+  }, [dados]);
+
+  // Baralho: mesma ordem do dia (os atrasados vêm antes, por terem horário menor), girada até a carta da frente.
+  const fila = useMemo(() => {
+    if (pendentes.length === 0) return [];
+    const i = Math.max(0, frenteId == null ? 0 : pendentes.findIndex((a) => a.id === frenteId));
+    return [...pendentes.slice(i), ...pendentes.slice(0, i)];
+  }, [pendentes, frenteId]);
+  const posicao = fila.length > 0 ? pendentes.findIndex((a) => a.id === fila[0].id) + 1 : 0;
+
+  const atrasados = pendentes.filter((a) => situacaoDaCarta(a.data, a.hora, agora).atrasado).length;
+  const concluidos = lista.filter((a) => a.status === "CONCLUIDO" || (a.status === "PENDENTE" && escondidos.has(a.id))).length;
+  const total = concluidos + pendentes.length;
+
+  function esconder(id: number, ocultar: boolean) {
+    setEscondidos((atual) => {
+      const novo = new Set(atual);
+      if (ocultar) novo.add(id);
+      else novo.delete(id);
+      return novo;
+    });
+  }
+
+  async function concluir(a: Agendamento) {
+    if (emConclusao.current.has(a.id)) return;
+    emConclusao.current.add(a.id);
+    const seguinte = fila.find((c) => c.id !== a.id)?.id ?? null;
+    esconder(a.id, true);
+    setFrenteId(seguinte);
     try {
-      await agendamentosApi.concluir(proximo.id);
-      toast.success("Compromisso concluído");
-      await recarregar();
+      await agendamentosApi.concluir(a.id);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível concluir o compromisso.");
-    } finally {
-      concluindoRef.current = false;
-      setConcluindo(false);
+      esconder(a.id, false);
+      setFrenteId(a.id);
+      avisar(mensagemDeErro(err, "Não foi possível concluir o compromisso."), { erro: true });
+      emConclusao.current.delete(a.id);
+      return;
     }
+    emConclusao.current.delete(a.id);
+    avisar(`${a.pessoa}: concluído.`, { desfazer: () => void desfazer(a) });
+    await recarregar();
+  }
+
+  /** Volta o compromisso para PENDENTE com os mesmos dados; o horário decide se reaparece como atrasado. */
+  async function desfazer(a: Agendamento) {
+    const valores: AgendamentoInput = {
+      titulo: a.titulo,
+      pessoa: a.pessoa,
+      clienteId: a.clienteId,
+      data: a.data,
+      hora: a.hora,
+      categoria: a.categoria,
+      lembrete: a.lembrete,
+      status: "PENDENTE",
+      localAtendimento: a.localAtendimento ?? undefined,
+    };
+    try {
+      await agendamentosApi.update(a.id, valores);
+    } catch (err) {
+      avisar(`Não foi possível desfazer. ${mensagemDeErro(err, "Tente de novo.")}`, { erro: true });
+      return;
+    }
+    esconder(a.id, false);
+    setFrenteId(null);
+    avisar(`${a.pessoa}: reaberto.`);
+    await recarregar();
   }
 
   async function salvarReagendamento(valores: AgendamentoInput) {
-    if (!proximo) return;
+    if (!reagendando) return;
     try {
-      await agendamentosApi.update(proximo.id, valores);
-      toast.success("Compromisso atualizado");
-      setFormAberto(false);
+      await agendamentosApi.update(reagendando.id, valores);
+      avisar("Compromisso atualizado.");
+      setReagendando(null);
       await recarregar();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível salvar o compromisso.");
+      avisar(mensagemDeErro(err, "Não foi possível salvar o compromisso."), { erro: true });
     }
   }
 
+  /* ── Erro na primeira carga ── */
+  if (!dados && erro && !carregando) {
+    return (
+      <div className="md-pagina">
+        <div className="md-erro" role="alert">
+          <AlertTriangle className="mx-auto mb-2 h-8 w-8 text-orbis-red/70" strokeWidth={1.5} />
+          <p className="text-sm font-semibold text-foreground">Não foi possível carregar seus compromissos</p>
+          <p className="mt-1 break-words text-xs text-muted-foreground">{erro}</p>
+          <Button variant="outline" size="sm" className="mt-4 min-h-11" onClick={() => void recarregar()}>
+            Tentar novamente
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  /* ── Carregando ── */
+  if (!dados) return <Esqueleto />;
+
+  const vazio = total === 0;
+  const emOrdem = !vazio && pendentes.length === 0;
+  const barras = Math.min(total, 10);
+  const barrasCheias = total === 0 ? 0 : Math.round((concluidos / total) * barras);
+
   return (
-    <div className="mx-auto max-w-[1200px] p-4 sm:p-6 lg:p-8">
+    <div className={`md-pagina${entrada ? " md-play" : ""}`}>
+      {erro && (
+        <div className="md-aviso" role="alert">
+          <span>Não consegui atualizar agora. Mostrando o último painel carregado.</span>
+          <Button variant="ghost" size="sm" className="min-h-11 shrink-0" onClick={() => void recarregar()}>
+            Atualizar
+          </Button>
+        </div>
+      )}
 
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          {saudacao()}, tudo pronto para hoje?
+      <div className="md-cabeca">
+        <h1 className="md-titulo md-d" aria-live="polite">
+          {vazio ? "Nada marcado" : emOrdem ? "Tudo feito" : `${pendentes.length} para resolver`}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{dataPorExtenso(new Date())}</p>
-        <p className="mt-2 text-sm text-muted-foreground/70">
-          Resumo do seu dia: compromissos e pendências em um só lugar.
-        </p>
+        {total > 0 && (
+          <small>
+            {concluidos} de {total} feitos
+          </small>
+        )}
       </div>
 
-      {/* Métricas do dia */}
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard
-          icon={Calendar}
-          color="blue"
-          label="Agenda hoje"
-          value={totalPendentes}
-          sub={`${totalConcluidos} concluído${totalConcluidos === 1 ? "" : "s"} hoje`}
-        />
-        <StatCard
-          icon={AlertTriangle}
-          color={totalAtrasados > 0 ? "red" : "default"}
-          label="Atrasados"
-          value={totalAtrasados}
-          sub={totalAtrasados > 0 ? "Precisam de atenção" : "Nenhum atraso"}
-        />
-        <StatCard
-          icon={Wallet}
-          color="default"
-          label="Financeiro"
-          value={dados?.financeiro.disponivel ? "—" : "Em breve"}
-          sub="Módulo ainda não disponível"
-        />
-        <StatCard
-          icon={FileText}
-          color="default"
-          label="Orçamentos"
-          value={dados?.orcamentos.disponivel ? "—" : "Em breve"}
-          sub="Módulo ainda não disponível"
-        />
-      </div>
+      {total > 0 && (
+        <div className="md-barras" aria-hidden="true">
+          {Array.from({ length: barras }, (_, k) => (
+            <i key={k} className={k < barrasCheias ? "f" : undefined} />
+          ))}
+        </div>
+      )}
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+      {fila.length > 0 ? (
+        <Baralho
+          fila={fila}
+          posicao={posicao}
+          total={pendentes.length}
+          agora={agora}
+          estilo={estilo}
+          abrindoWhatsapp={abrindoWhatsapp}
+          aoConcluir={(a) => void concluir(a)}
+          aoReagendar={setReagendando}
+          aoWhatsapp={(a) => void abrirWhatsapp(a.clienteId)}
+          aoPassar={() => setFrenteId(fila[1]?.id ?? null)}
+        />
+      ) : (
+        <div className="md-vazio">
+          <img src="/logo-orbis.svg" alt="" />
+          <h2 className="md-d">{vazio ? "Agenda livre" : "Dia em ordem"}</h2>
+          <p>{vazio ? "Que tal marcar um retorno ou um novo atendimento?" : "Nada mais para hoje."}</p>
+          {vazio && <Link to="/agenda">Abrir a agenda</Link>}
+        </div>
+      )}
 
-        {/* Coluna principal: próximo compromisso */}
-        <div className="flex flex-col gap-4">
-          {erro ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-orbis-red-tint py-16 text-center">
-              <AlertTriangle className="mb-2 h-8 w-8 text-orbis-red/70" strokeWidth={1.5} />
-              <p className="text-sm font-medium text-foreground">Não foi possível carregar seus compromissos</p>
-              <p className="mt-1 text-xs text-muted-foreground">{erro}</p>
-              <Button variant="outline" size="sm" className="mt-4" onClick={() => void recarregar()}>
-                Tentar novamente
-              </Button>
-            </div>
-          ) : carregando ? (
-            <SkeletonProximoCompromisso />
-          ) : proximo ? (
-            <div
-              className="rounded-2xl border bg-orbis-blue-tint p-6"
-              style={{ borderColor: "color-mix(in oklch, var(--orbis-blue) 22%, transparent)" }}
-            >
-              <p className="mb-3 text-[10px] font-semibold uppercase tracking-widest text-orbis-blue">
-                Próximo compromisso
-              </p>
-              <div>
-                <p className="text-4xl font-light tracking-tight tabular-nums text-foreground">{formatarHora(proximo.hora)}</p>
-                <p className="mt-2 text-lg font-medium text-foreground">{proximo.titulo}</p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                  <p className="text-sm text-muted-foreground">{proximo.pessoa}</p>
-                  <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", CATEGORIA_CFG[proximo.categoria].selo)}>
-                    {CATEGORIA_CFG[proximo.categoria].rotulo}
-                  </span>
-                  <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", STATUS_AGENDAMENTO_CFG[proximo.status].selo)}>
-                    {STATUS_AGENDAMENTO_CFG[proximo.status].rotulo}
-                  </span>
-                  <LocalAtendimentoBadge localAtendimento={proximo.localAtendimento} />
+      <h2 className="md-secao md-d">Seu dia</h2>
+
+      {lista.length === 0 ? (
+        <p className="md-vazio-lista">Nenhum compromisso para hoje.</p>
+      ) : (
+        <ol className="md-lista" aria-label="Compromissos de hoje">
+          {lista.map((a) => {
+            const feito = a.status === "CONCLUIDO" || escondidos.has(a.id);
+            const sit = a.status === "PENDENTE" && !feito ? situacaoDaCarta(a.data, a.hora, agora) : null;
+            const estado: Estado = feito ? "concluido" : a.status === "CANCELADO" ? "cancelado" : sit?.atrasado ? "atrasado" : "pendente";
+            const texto =
+              estado === "concluido"
+                ? "Concluído"
+                : estado === "cancelado"
+                  ? "Cancelado"
+                  : estado === "atrasado"
+                    ? "Atrasado"
+                    : a.localAtendimento === "EXTERNO"
+                      ? `${a.titulo}, externo`
+                      : a.titulo;
+            return (
+              <li key={a.id} className="md-linha" data-estado={estado}>
+                <time dateTime={a.hora.slice(0, 5)}>{formatarHora(a.hora)}</time>
+                <i aria-hidden="true" />
+                <div className="md-quem">
+                  <b>{a.pessoa}</b>
+                  <em>{texto}</em>
                 </div>
-              </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
 
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Button variant="success" size="sm" disabled={concluindo} onClick={() => void concluirProximo()}>
-                  {concluindo ? "Concluindo…" : "Concluir"}
-                </Button>
-                {proximo.clienteId != null && (
-                  <Button variant="outline" size="sm" className="gap-1.5" disabled={abrindoWhatsapp} onClick={() => void abrirWhatsappProximo(proximo.clienteId)}>
-                    <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
-                    WhatsApp
-                  </Button>
-                )}
-                {proximo.clienteId != null && (
-                  <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate(`/clientes?clienteId=${proximo.clienteId}`)}>
-                    <Users className="h-4 w-4" strokeWidth={1.75} />
-                    Cliente
-                  </Button>
-                )}
-                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setFormAberto(true)}>
-                  <CalendarClock className="h-4 w-4" strokeWidth={1.75} />
-                  Reagendar
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-16 text-center">
-              <CalendarDays className="mb-2 h-8 w-8 text-muted-foreground/50" strokeWidth={1.5} />
-              <p className="text-sm font-medium text-foreground">Você concluiu todos os compromissos de hoje.</p>
-              <p className="mt-1 text-xs text-muted-foreground">Nenhum compromisso restante para hoje.</p>
-            </div>
-          )}
-        </div>
-
-        {/* Coluna lateral: agenda completa do dia, sem dado de exemplo */}
-        <div className="flex flex-col gap-4">
-
-          <div className="overflow-hidden rounded-2xl border border-border bg-card">
-            <div className="border-b border-border px-5 py-4">
-              <h2 className="text-sm font-medium text-foreground">Compromissos de hoje</h2>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
-                {compromissosHoje.length} agendado{compromissosHoje.length === 1 ? "" : "s"}
-              </p>
-            </div>
-            {compromissosHoje.length === 0 ? (
-              <div className="flex flex-col items-center justify-center px-5 py-10 text-center">
-                <CheckCircle2 className="mb-2 h-6 w-6 text-muted-foreground/40" strokeWidth={1.5} />
-                <p className="text-xs text-muted-foreground">Nenhum compromisso para hoje.</p>
-              </div>
-            ) : (
-              <div className="divide-y divide-border">
-                {compromissosHoje.map((item) => (
-                  <div key={item.id} className="flex items-center gap-3 px-5 py-3.5 orbis-transition hover:bg-accent">
-                    <span className="w-11 shrink-0 text-xs font-medium tabular-nums text-muted-foreground">{formatarHora(item.hora)}</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-foreground">{item.titulo}</p>
-                      <p className="truncate text-[11px] text-muted-foreground">{item.pessoa}</p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <LocalAtendimentoBadge localAtendimento={item.localAtendimento} />
-                      <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", STATUS_AGENDAMENTO_CFG[item.status].selo)}>
-                        {STATUS_AGENDAMENTO_CFG[item.status].rotulo}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+      <div className={`md-toast${avisoVisivel ? " on" : ""}`} role={aviso?.erro ? "alert" : "status"} aria-live={aviso?.erro ? "assertive" : "polite"}>
+        {aviso && (
+          <>
+            {aviso.texto}
+            {aviso.desfazer && avisoVisivel && (
+              <button
+                type="button"
+                onClick={() => {
+                  const fn = aviso.desfazer;
+                  setAvisoVisivel(false);
+                  fn?.();
+                }}
+              >
+                Desfazer
+              </button>
             )}
-          </div>
-
-        </div>
+          </>
+        )}
       </div>
 
       <CompromissoDialog
-        aberto={formAberto}
-        compromisso={proximo}
+        aberto={reagendando !== null}
+        compromisso={reagendando}
         dataPadrao={hojeChave()}
-        aoFechar={() => setFormAberto(false)}
+        aoFechar={() => setReagendando(null)}
         aoSalvar={salvarReagendamento}
       />
     </div>
