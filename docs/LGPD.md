@@ -5,7 +5,7 @@ Mapeia o checklist dos 40 requisitos ao que existe no projeto. Não é parecer j
 ## Feito
 | Req. | O quê |
 |---|---|
-| 10 | `npm audit` limpo; Dependabot e verificação no CI. **Pendente:** atualizar dependências Maven com vulnerabilidade conhecida (Tomcat, Jackson, Spring) |
+| 10 | `npm audit` limpo; Não há Dependabot nem auditoria no CI neste repositório. **Pendente:** atualizar dependências Maven com vulnerabilidade conhecida (Tomcat, Jackson, Spring) |
 | 1, 3 | Senha com BCrypt; JWT com segredo ≥ 32 caracteres e expiração de 24 h |
 | 4 | Cabeçalhos de segurança no backend: CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy |
 | 8, 9 | Limite de tentativas no login (IP e e-mail) e no cadastro (por IP) |
