@@ -5,6 +5,7 @@ export default function Fornecedor() {
     <DocumentoLegal titulo="Quem somos" atualizadoEm="dezembro de 2026">
       <Secao titulo="Orbis Soluções Digitais">
         <p>Fornecedora do Orbis CRM.</p>
+        <p>O Orbis CRM não usa inteligência artificial.</p>
         <p>
           WhatsApp:{" "}
           <a className="o-link" href="https://wa.me/5511965882132" target="_blank" rel="noopener noreferrer">
