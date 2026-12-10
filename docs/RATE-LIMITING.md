@@ -24,7 +24,7 @@ public boolean tentativaPermitida(String ip, String email) {
 O `AuthController` consulta isso **antes** de qualquer acesso ao `UsuarioService`/banco:
 
 ```java
-if (!rateLimiter.tentativaPermitida(obterIp(httpRequest), request.getEmail())) {
+if (!rateLimiter.tentativaPermitida(httpRequest.getRemoteAddr(), request.getEmail())) {
     throw new MuitasTentativasException();
 }
 ```
@@ -55,6 +55,8 @@ app.rate-limit.login.janela-segundos=60
 
 O e-mail é normalizado (`trim()` + minúsculas) antes de virar chave do bucket — `Ana@Teste.com` e `ana@teste.com ` contam para o mesmo orçamento.
 
+No perfil `demo`, `app.rate-limit.login.max-tentativas-email-demo=300` vale só para a conta demo, que é compartilhada. Fora dele a propriedade não existe e nada muda.
+
 ## Como alterar os limites no futuro
 
 Só editar as três propriedades acima — não é necessário recompilar lógica nenhuma. Nenhum outro arquivo precisa mudar para ajustar os números.
@@ -70,6 +72,6 @@ Se o requisito mudar de "X tentativas por Y segundos" para algo mais sofisticado
 ## Débitos técnicos
 
 1. **Sem reset manual/administrativo.** Se um usuário legítimo for bloqueado por engano (ex.: esqueceu a senha e tentou várias vezes), não existe hoje um endpoint ou ação de suporte para liberar o bucket antes da janela expirar — só esperar.
-2. **`obterIp` confia em `X-Forwarded-For` sem validação de proxy confiável.** Isso é aceitável hoje (não há proxy configurado na frente da aplicação), mas se um dia houver um reverse proxy, esse header precisa ser validado/sanitizado (só confiar nele quando a requisição realmente vier do proxy conhecido) — caso contrário, um cliente poderia forjar `X-Forwarded-For` para meio que "trocar de IP" a cada tentativa e contornar o limite por IP (o limite por e-mail continuaria valendo normalmente).
+2. **IP do visitante.** `server.forward-headers-strategy=native` faz o Tomcat aceitar `X-Forwarded-For` só quando a conexão vem de um proxy da rede interna (lista ajustável por `SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES`). Se o proxy da plataforma usar um endereço fora dessa lista, todos os visitantes passam a dividir o mesmo limite por IP.
 3. **Estado em memória não sobrevive a um restart da aplicação** (reinicia zerado) nem é compartilhado caso a aplicação rode em mais de uma instância — ver seção "Por que em memória" acima; migrar para um `ProxyManager` distribuído do Bucket4j é o caminho natural se isso vier a importar.
 4. **Sem métrica/alerta quando o limite é atingido com frequência.** Hoje isso não gera log nem alerta — só o 429 para o cliente. Instrumentar isso (contador/log estruturado quando `MuitasTentativasException` é lançada) ajudaria a detectar um ataque em andamento, não só bloqueá-lo silenciosamente.

@@ -28,8 +28,12 @@ $b = New-Object byte[] 48; [System.Security.Cryptography.RandomNumberGenerator]:
   qual nome veio e deixe `APP_DEMO_SEED_ENABLED=true`.
 - Deixe **"Auto Deploy on Push" desligado**: o plano grátis tem 5 deploys a cada 12 horas.
 - O banco é em memória: cada reinício apaga tudo e recria os dados fictícios.
-- O login aceita 5 tentativas por minuto por e-mail. Como todos os visitantes usam a mesma
-  conta demo, muitos acessos ao mesmo tempo recebem "Muitas tentativas"; basta esperar.
+- Login na demo: 10 tentativas por minuto por IP. A conta demo, compartilhada, aceita até 300
+  por minuto no total.
+- **Confira depois do primeiro deploy** se o IP do visitante está chegando: erre a senha 11
+  vezes numa rede e tente entrar por outra (o celular fora do Wi-Fi). Se a segunda também for
+  recusada, o proxy da plataforma não está na lista de confiáveis: defina
+  `SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES` com uma expressão regular que cubra os IPs dele.
 
 ### Teste de memória (10/12/2026)
 
