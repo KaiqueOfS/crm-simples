@@ -29,6 +29,21 @@ $b = New-Object byte[] 48; [System.Security.Cryptography.RandomNumberGenerator]:
 - O login aceita 5 tentativas por minuto por e-mail. Como todos os visitantes usam a mesma
   conta demo, muitos acessos ao mesmo tempo recebem "Muitas tentativas"; basta esperar.
 
+### Teste de memória (10/12/2026)
+
+Cópia limpa da branch, com o cache do Maven vazio, no Windows (sem Docker):
+
+| Etapa | Limite usado | Resultado |
+|---|---|---|
+| `npm ci` | `NODE_OPTIONS=--max-old-space-size=384` | passou, 8 s |
+| `npm run build` | idem | passou, 5 s |
+| `./mvnw -B -DskipTests package` | `MAVEN_OPTS=-Xmx384m` | passou, 24 s |
+| Jar no perfil `demo` | `-Xmx256m` | health `UP`, login demo, aviso e páginas legais ok |
+
+Isso limita a memória do Node e da JVM, mas **não** reproduz um container de 512 MB: o tempo
+e a memória reais só aparecem no primeiro build do SnapDeploy. Se ele falhar, gere o jar na sua
+máquina e publique por "Upload JAR", com as mesmas variáveis.
+
 ## Dockerfile
 
 Limites do plano grátis: 2 estágios, até 3.000 bytes, build de até 10 minutos com 512 MB.

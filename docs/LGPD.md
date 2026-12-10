@@ -5,7 +5,7 @@ Mapeia o checklist dos 40 requisitos ao que existe no projeto. Não é parecer j
 ## Feito
 | Req. | O quê |
 |---|---|
-| 10 | Dependências sem vulnerabilidades conhecidas (`npm audit` limpo); Dependabot e verificação no CI |
+| 10 | `npm audit` limpo; Dependabot e verificação no CI. **Pendente:** atualizar dependências Maven com vulnerabilidade conhecida (Tomcat, Jackson, Spring) |
 | 1, 3 | Senha com BCrypt; JWT com segredo ≥ 32 caracteres e expiração de 24 h |
 | 4 | Cabeçalhos de segurança no backend: CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy |
 | 8, 9 | Limite de tentativas no login (IP e e-mail) e no cadastro (por IP) |
@@ -19,7 +19,7 @@ Mapeia o checklist dos 40 requisitos ao que existe no projeto. Não é parecer j
 
 ## Falta / depende do dono
 - **20 — Contrato com operadores:** ao vender, o cliente é controlador e a Orbis é operadora dos dados dos clientes dele. Precisa de um contrato/cláusulas (advogado).
-- **26 — Identificação do fornecedor** (razão social, CNPJ, endereço) nos Termos e Aviso: aguardando os dados do cartão CNPJ.
+- **26 — Identificação do fornecedor** nome, WhatsApp e site já estão em `/fornecedor`. Razão social, CNPJ e endereço aguardam decisão.
 - **Encarregado (DPO):** definir quem responde pelos titulares (hoje: o próprio dono, via WhatsApp) e publicar o contato.
 - **Agendar o backup** e escolher a cópia externa.
 - **Contas anteriores** ao aceite (`aceite_termos_em` nulo): decidir se pedem aceite no próximo login.
