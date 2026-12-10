@@ -1,7 +1,8 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { OrbisLogo } from "@/components/ui/orbis-logo";
+import { RodapeLegal } from "@/components/layout/RodapeLegal";
 
-/** Casca simples e legível para páginas de texto jurídico (Termos, Privacidade). */
+/** Casca das páginas de texto (termos, privacidade, cookies e fornecedor), no visual Orbis. */
 export function DocumentoLegal({
   titulo,
   atualizadoEm,
@@ -11,18 +12,21 @@ export function DocumentoLegal({
   atualizadoEm: string;
   children: React.ReactNode;
 }) {
+  useEffect(() => window.scrollTo(0, 0), [titulo]);
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b">
-        <div className="mx-auto flex max-w-3xl items-center justify-between p-4">
-          <Link to="/" aria-label="Voltar para o início"><OrbisLogo /></Link>
-          <Link to="/auth" className="text-sm text-orbis-blue underline">Entrar</Link>
-        </div>
-      </header>
-      <main className="mx-auto max-w-3xl space-y-6 p-4 py-10 leading-relaxed">
-        <h1 className="text-3xl font-semibold">{titulo}</h1>
-        <p className="text-sm text-muted-foreground">Última atualização: {atualizadoEm}</p>
+    <div className="o-auth">
+      <main className="o-pg o-doc">
+        <header className="o-auth-topo o-doc-topo">
+          <Link to="/" className="o-auth-marca" aria-label="Orbis, página inicial">
+            <img src="/logo-orbis.svg" width={32} height={32} alt="" decoding="async" />
+            <b>Orbis</b>
+          </Link>
+          <Link to="/auth" className="o-link">Entrar</Link>
+        </header>
+        <h1 className="o-d o-titulo o-titulo-auth">{titulo}</h1>
+        <p className="o-sub">Última atualização: {atualizadoEm}</p>
         {children}
+        <RodapeLegal />
       </main>
     </div>
   );
@@ -30,9 +34,9 @@ export function DocumentoLegal({
 
 export function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-2">
-      <h2 className="text-xl font-semibold">{titulo}</h2>
-      <div className="space-y-2 text-sm text-foreground/90">{children}</div>
+    <section className="o-grp">
+      <h2 className="o-d">{titulo}</h2>
+      {children}
     </section>
   );
 }

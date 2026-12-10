@@ -8,6 +8,7 @@ import { OrbisLogo } from "@/components/ui/orbis-logo";
 import { iniciais } from "@/lib/meuDia";
 import { toast } from "sonner";
 import "./barra-inferior.css";
+import { AvisoDemo } from "@/components/layout/AvisoDemo";
 
 /* ─── Navegação ──────────────────────────────────────────── */
 // "curto" é o rótulo da barra inferior do celular (5 colunas em 375 px);
@@ -178,6 +179,8 @@ export function AppShell({ children, nomeUsuario }: { children: React.ReactNode;
             <span>{avatar}</span>
           </button>
         </header>
+
+        <AvisoDemo />
 
         <main className="flex-1 overflow-y-auto">{children}</main>
 

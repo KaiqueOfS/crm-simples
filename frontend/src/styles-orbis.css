@@ -1838,3 +1838,77 @@ body:has(.md-shell) {
     font-size: 10.5px;
   }
 }
+
+/* ───────── Aviso de demonstração, rodapé legal e páginas de texto ───────── */
+.o-aviso-demo {
+  flex: none;
+  margin: 0;
+  padding: 6px 14px;
+  background: color-mix(in srgb, var(--orbis-amber) 18%, var(--background));
+  border-bottom: 1px solid color-mix(in srgb, var(--orbis-amber) 45%, transparent);
+  color: var(--foreground);
+  font: 600 12px/1.35 var(--font-sans);
+  text-align: center;
+}
+.o-rodape {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+.o-rodape nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 18px;
+}
+.o-rodape a {
+  display: inline-block;
+  padding: 10px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.o-aceite {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 4px 0 14px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.o-aceite input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ring);
+}
+.o-aceite a {
+  text-decoration: underline;
+}
+.o-doc {
+  max-width: 40rem;
+  padding-top: calc(20px + env(safe-area-inset-top));
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+.o-doc-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+.o-doc > .o-sub {
+  margin-bottom: 18px;
+}
+.o-doc .o-grp p,
+.o-doc .o-grp li {
+  margin-top: 8px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.o-doc .o-lista {
+  padding-left: 18px;
+  list-style: disc;
+}
+a.o-linha {
+  text-decoration: none;
+}

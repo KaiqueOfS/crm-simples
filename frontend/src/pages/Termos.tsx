@@ -1,6 +1,7 @@
 import { DocumentoLegal, Secao } from "@/components/layout/DocumentoLegal";
+import { useModoDemo } from "@/hooks/useModoDemo";
 
-export default function Termos() {
+function TermosDoProduto() {
   return (
     <DocumentoLegal titulo="Termos de Uso" atualizadoEm="dezembro de 2026">
       <p className="text-sm">
@@ -55,4 +56,41 @@ export default function Termos() {
       </Secao>
     </DocumentoLegal>
   );
+}
+
+function TermosDaDemo() {
+  return (
+    <DocumentoLegal titulo="Termos de Uso" atualizadoEm="dezembro de 2026">
+      <Secao titulo="É uma demonstração">
+        <p>
+          Este ambiente existe só para você conhecer o Orbis CRM, um produto da Orbis Soluções Digitais. Nada é
+          vendido aqui: não há preço, assinatura nem cobrança.
+        </p>
+      </Secao>
+      <Secao titulo="Sem garantia">
+        <p>
+          A demonstração é oferecida como está, sem garantia de funcionamento, disponibilidade ou preservação do que
+          for digitado. Ela pode mudar, reiniciar ou sair do ar a qualquer momento.
+        </p>
+      </Secao>
+      <Secao titulo="Dados fictícios">
+        <p>
+          Os clientes e compromissos mostrados são inventados. A conta é compartilhada: o que você digitar pode ser
+          visto por outros visitantes. Não cadastre dados reais, seus ou de outras pessoas.
+        </p>
+      </Secao>
+      <Secao titulo="Como usar">
+        <p>Não tente acessar o que não é seu, sobrecarregar o serviço ou burlar a segurança.</p>
+      </Secao>
+      <Secao titulo="Contato">
+        <p>Dúvidas: WhatsApp (11) 96588-2132.</p>
+      </Secao>
+    </DocumentoLegal>
+  );
+}
+
+export default function Termos() {
+  const demo = useModoDemo();
+  if (demo === null) return null;
+  return demo ? <TermosDaDemo /> : <TermosDoProduto />;
 }
