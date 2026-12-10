@@ -2,6 +2,13 @@
 
 CRM simples para pequenos negócios acompanharem clientes, oportunidades e agendamentos. Cada conta possui seus próprios dados e os acessa por meio de autenticação JWT.
 
+## Demonstração
+
+[Abrir a demonstração](https://orbis-crm-demo-9222d.containers.snapdeploy.app) (dados fictícios, apagados a cada reinício).
+Como publicar: [docs/DEPLOY.md](docs/DEPLOY.md).
+[Termos de Uso](https://orbis-crm-demo-9222d.containers.snapdeploy.app/termos) ·
+[Política de Privacidade](https://orbis-crm-demo-9222d.containers.snapdeploy.app/privacidade)
+
 ## Funcionalidades atuais
 
 - Cadastro e autenticação de usuários, com onboarding inicial
