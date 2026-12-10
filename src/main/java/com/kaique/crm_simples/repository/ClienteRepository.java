@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+
 /**
  * Repositório responsável pelas operações de banco relacionadas aos clientes.
  */
@@ -33,6 +35,18 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
             @Param("termo") String termo,
             @Param("status") StatusLead status,
             Pageable pageable);
+
+    // Todos os clientes do usuário (status opcional), sem paginar. Usada só
+    // pela busca por texto, que compara sem acento e sem formatação em Java
+    // (ver ClienteService.listarTodos) e depois pagina o resultado.
+    @Query("""
+            SELECT c FROM Cliente c
+            WHERE c.usuario = :usuario
+              AND (:status IS NULL OR c.status = :status)
+            """)
+    List<Cliente> listarPorUsuarioEStatus(
+            @Param("usuario") Usuario usuario,
+            @Param("status") StatusLead status);
 
     /**
      * Conta clientes de um usuário por status.

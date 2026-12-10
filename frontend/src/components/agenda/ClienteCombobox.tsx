@@ -16,6 +16,7 @@ export function ClienteCombobox({
   carregando,
   value,
   erro,
+  semClienteRotulo,
   onChange,
 }: {
   id?: string;
@@ -23,12 +24,19 @@ export function ClienteCombobox({
   carregando: boolean;
   value: number | "";
   erro?: boolean;
+  /** Texto do campo quando o compromisso não tem cliente vinculado (ex.: o cliente foi removido). */
+  semClienteRotulo?: string;
   onChange: (clienteId: number) => void;
 }) {
   const [aberto, setAberto] = useState(false);
   const [busca, setBusca] = useState("");
   const [indiceAtivo, setIndiceAtivo] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const gatilhoRef = useRef<HTMLButtonElement>(null);
+  // A lista abre DENTRO da folha (não solta no <body>): o Dialog modal
+  // bloqueia rolagem, foco e toque em tudo que está fora do seu conteúdo,
+  // e foi isso que deixava a lista sem rolar e sem aceitar a busca no iPhone.
+  const [recipiente, setRecipiente] = useState<HTMLElement | null>(null);
 
   const selecionado = clientes.find((c) => c.id === value) ?? null;
 
@@ -42,7 +50,10 @@ export function ClienteCombobox({
     if (!aberto) return;
     setBusca("");
     setIndiceAtivo(0);
-    const quadro = requestAnimationFrame(() => inputRef.current?.focus());
+    // No celular, focar a busca já ao abrir sobe o teclado e encolhe a tela,
+    // escondendo a lista; ali a busca só recebe foco quando a pessoa toca nela.
+    const toque = window.matchMedia("(pointer: coarse)").matches;
+    const quadro = requestAnimationFrame(() => { if (!toque) inputRef.current?.focus(); });
     return () => cancelAnimationFrame(quadro);
   }, [aberto]);
 
@@ -74,9 +85,17 @@ export function ClienteCombobox({
   const listboxId = id ? `${id}-listbox` : "cliente-combobox-listbox";
 
   return (
-    <Popover open={aberto} onOpenChange={setAberto}>
+    <Popover
+      open={aberto}
+      onOpenChange={(v) => {
+        // Define o recipiente antes de abrir, para a lista já nascer dentro da folha.
+        if (v) setRecipiente(gatilhoRef.current?.closest<HTMLElement>("[role=dialog]") ?? null);
+        setAberto(v);
+      }}
+    >
       <PopoverTrigger asChild>
         <button
+          ref={gatilhoRef}
           id={id}
           type="button"
           disabled={carregando}
@@ -95,7 +114,7 @@ export function ClienteCombobox({
             </span>
           ) : (
             <span className="text-muted-foreground">
-              {carregando ? "Carregando clientes…" : "Selecione um cliente"}
+              {carregando ? "Carregando clientes…" : (semClienteRotulo ?? "Selecione um cliente")}
             </span>
           )}
           <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
@@ -109,7 +128,12 @@ export function ClienteCombobox({
           bloqueio do Dialog: fica visível por cima, mas o clique atravessa
           para o campo que estiver por baixo (ex.: Data), sem selecionar
           nenhum cliente. */}
-      <PopoverContent className="p-0 pointer-events-auto" onOpenAutoFocus={(e) => e.preventDefault()}>
+      <PopoverContent
+        className="o-lista-cliente pointer-events-auto bg-card p-0 opacity-100"
+        container={recipiente}
+        collisionPadding={12}
+        onOpenAutoFocus={(e) => e.preventDefault()}
+      >
         <div className="relative border-b border-border p-2">
           <Search className="pointer-events-none absolute left-5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} />
           <input
@@ -126,7 +150,7 @@ export function ClienteCombobox({
           />
         </div>
 
-        <ul id={listboxId} role="listbox" className="max-h-56 overflow-y-auto p-1">
+        <ul id={listboxId} role="listbox" className="o-rola o-lista-rola max-h-56 overflow-y-auto p-1">
           {filtrados.length === 0 ? (
             <li className="px-3 py-4 text-center text-xs text-muted-foreground">
               {clientes.length === 0 ? "Nenhum cliente cadastrado ainda." : "Nenhum cliente encontrado."}
@@ -145,7 +169,7 @@ export function ClienteCombobox({
                   indice === indiceAtivo ? "bg-accent" : "hover:bg-accent/60",
                 )}
               >
-                <span className="min-w-0 flex-1 truncate">
+                <span className="min-w-0 flex-1 break-words">
                   <span className="font-medium text-foreground">{cliente.nome}</span>
                   <span className="ml-2 text-xs text-muted-foreground">{cliente.telefone}</span>
                 </span>

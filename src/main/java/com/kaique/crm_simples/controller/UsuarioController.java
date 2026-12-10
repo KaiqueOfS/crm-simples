@@ -1,5 +1,6 @@
 package com.kaique.crm_simples.controller;
 
+import com.kaique.crm_simples.config.ModoDemo;
 import com.kaique.crm_simples.dto.AtualizarPerfilRequest;
 import com.kaique.crm_simples.dto.CadastroUsuarioRequest;
 import com.kaique.crm_simples.dto.UsuarioResponse;
@@ -20,10 +21,15 @@ public class UsuarioController {
 
     private final UsuarioService service;
     private final UsuarioAutenticadoService usuarioAutenticadoService;
+    private final ModoDemo modoDemo;
 
-    public UsuarioController(UsuarioService service, UsuarioAutenticadoService usuarioAutenticadoService) {
+    public UsuarioController(
+            UsuarioService service,
+            UsuarioAutenticadoService usuarioAutenticadoService,
+            ModoDemo modoDemo) {
         this.service = service;
         this.usuarioAutenticadoService = usuarioAutenticadoService;
+        this.modoDemo = modoDemo;
     }
 
     /**
@@ -36,6 +42,7 @@ public class UsuarioController {
      */
     @PostMapping
     public UsuarioResponse cadastrar(@Valid @RequestBody CadastroUsuarioRequest request) {
+        modoDemo.exigirDesligado("O cadastro de contas");
         return UsuarioResponse.de(service.cadastrar(request));
     }
 
@@ -60,6 +67,8 @@ public class UsuarioController {
      */
     @PutMapping("/perfil")
     public UsuarioResponse atualizarPerfil(@Valid @RequestBody AtualizarPerfilRequest request) {
+        // A conta demo é compartilhada: nome e senha não podem ser alterados.
+        modoDemo.exigirDesligado("A alteração do perfil e da senha");
 
         String email = usuarioAutenticadoService.obterUsuarioLogado().getEmail();
         return UsuarioResponse.de(service.atualizarPerfil(email, request));

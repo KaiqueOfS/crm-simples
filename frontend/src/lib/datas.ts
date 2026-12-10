@@ -29,6 +29,38 @@ export function hojeChave(): string {
   return paraChave(hoje());
 }
 
+/**
+ * Data e hora padrão de um compromisso novo: o próximo horário cheio ou de
+ * meia hora (14:10 → 14:30, 14:30 → 15:00), no fuso America/Sao_Paulo.
+ * Passando da meia-noite (23:40 → 00:00), a data avança para o dia seguinte.
+ */
+export function proximoHorarioPadrao(agora: Date = new Date()): { data: string; hora: string } {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(agora);
+  const valor = (tipo: string) => Number(partes.find((p) => p.type === tipo)?.value);
+  let hora = valor("hour");
+  let minuto = valor("minute") < 30 ? 30 : 0;
+  // Dia no fuso de São Paulo, somado ao meio-dia UTC para o avanço não cair em horário de verão.
+  const dia = new Date(Date.UTC(valor("year"), valor("month") - 1, valor("day"), 12));
+  if (minuto === 0) {
+    hora += 1;
+    if (hora === 24) {
+      hora = 0;
+      dia.setUTCDate(dia.getUTCDate() + 1);
+    }
+  }
+  const data = `${dia.getUTCFullYear()}-${doisDigitos(dia.getUTCMonth() + 1)}-${doisDigitos(dia.getUTCDate())}`;
+  return { data, hora: `${doisDigitos(hora)}:${doisDigitos(minuto)}` };
+}
+
+/** Dia de hoje (YYYY-MM-DD) no fuso America/Sao_Paulo. */
+export function hojeChaveSaoPaulo(agora: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
+}
+
 /** Retorna a chave de uma data N dias a partir de hoje (aceita negativos). */
 export function chaveComOffset(dias: number): string {
   const data = hoje();

@@ -65,5 +65,9 @@ COPY --from=backend-build /app/target/crm-simples-*.jar app.jar
 
 USER orbis
 
+# Limites de memória da JVM: respeita o limite do container (planos gratuitos
+# costumam ter ~512 MB). Pode ser sobrescrito via variável JAVA_OPTS.
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k"
+
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

@@ -52,7 +52,7 @@ export function SeletorCategoria({
             onClick={() => onChange(categoria)}
             onKeyDown={(e) => aoTeclar(e, indice)}
             className={cn(
-              "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium orbis-transition",
+              "flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold orbis-transition active:scale-[0.96]",
               selecionado
                 ? cn(cfg.selo, "border-transparent")
                 : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground",

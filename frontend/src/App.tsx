@@ -1,7 +1,8 @@
+import { lerPreferencias } from "@/lib/preferencias";
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
-import { getToken, usuariosApi } from "@/lib/api";
+import { getToken, perfilLembrado, usuariosApi } from "@/lib/api";
 import { AppShell } from "@/components/layout/AppShell";
 
 // Páginas públicas
@@ -32,14 +33,23 @@ import OnboardingConfiguracao from "@/pages/OnboardingConfiguracao";
  * token válido.
  */
 function GateOnboarding({ children }: { children: React.ReactNode }) {
-  const [status, setStatus] = useState<"carregando" | "ok" | "pendente" | "nao-autenticado">("carregando");
+  // Com perfil já conhecido a tela abre na hora (sem ficar em branco a cada
+  // troca de aba); ele só é rebuscado se estiver velho.
+  const lembrado = perfilLembrado();
+  const [status, setStatus] = useState<"carregando" | "ok" | "pendente" | "nao-autenticado">(
+    lembrado ? (lembrado.usuario.onboardingConcluido ? "ok" : "pendente") : "carregando",
+  );
+  const [nomeUsuario, setNomeUsuario] = useState<string | undefined>(lembrado?.usuario.nome);
 
   useEffect(() => {
+    if (lembrado?.recente) return;
     let ativo = true;
     usuariosApi
       .perfil()
       .then((usuario) => {
-        if (ativo) setStatus(usuario.onboardingConcluido ? "ok" : "pendente");
+        if (!ativo) return;
+        setNomeUsuario(usuario.nome);
+        setStatus(usuario.onboardingConcluido ? "ok" : "pendente");
       })
       .catch(() => {
         if (!ativo) return;
@@ -53,7 +63,7 @@ function GateOnboarding({ children }: { children: React.ReactNode }) {
   if (status === "carregando") return null;
   if (status === "nao-autenticado") return <Navigate to="/auth" replace />;
   if (status === "pendente") return <Navigate to="/onboarding" replace />;
-  return <AppShell>{children}</AppShell>;
+  return <AppShell nomeUsuario={nomeUsuario}>{children}</AppShell>;
 }
 
 /**
@@ -101,7 +111,7 @@ export default function App() {
         <Route path="/perfil"    element={<Protegida><Perfil /></Protegida>} />
 
         {/* Qualquer rota desconhecida volta para /hoje se autenticado, senão para / */}
-        <Route path="*" element={<Navigate to={getToken() ? "/hoje" : "/"} replace />} />
+        <Route path="*" element={<Navigate to={getToken() ? lerPreferencias().inicio : "/"} replace />} />
       </Routes>
 
       <Toaster />
