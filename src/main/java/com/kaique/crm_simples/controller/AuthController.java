@@ -44,7 +44,7 @@ public class AuthController {
         // erro (MuitasTentativasException) é genérica de propósito:
         // não diz se foi o IP, o e-mail, ou os dois, para não dar pista
         // extra a quem está testando os limites.
-        if (!rateLimiter.tentativaPermitida(obterIp(httpRequest), request.getEmail())) {
+        if (!rateLimiter.tentativaPermitida(httpRequest.getRemoteAddr(), request.getEmail())) {
             throw new MuitasTentativasException();
         }
 
@@ -81,17 +81,5 @@ public class AuthController {
                 jwtService.gerarToken(usuario.getEmail());
 
         return new TokenResponse(token);
-    }
-
-    /**
-     * Prioriza X-Forwarded-For (padrão atrás de proxy/load balancer);
-     * cai para o IP direto da conexão quando o header não existe.
-     */
-    private String obterIp(HttpServletRequest request) {
-        String encaminhado = request.getHeader("X-Forwarded-For");
-        if (encaminhado != null && !encaminhado.isBlank()) {
-            return encaminhado.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
     }
 }

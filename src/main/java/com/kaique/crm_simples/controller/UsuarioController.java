@@ -60,7 +60,7 @@ public class UsuarioController {
             @Valid @RequestBody CadastroUsuarioRequest request,
             HttpServletRequest httpRequest) {
         modoDemo.exigirDesligado("O cadastro de contas");
-        if (!cadastroRateLimiter.tentativaPermitida(obterIp(httpRequest))) {
+        if (!cadastroRateLimiter.tentativaPermitida(httpRequest.getRemoteAddr())) {
             throw new MuitasTentativasException("Muitos cadastros a partir desta conexão. Tente novamente mais tarde.");
         }
         return UsuarioResponse.de(service.cadastrar(request));
@@ -117,14 +117,5 @@ public class UsuarioController {
         Usuario usuario = usuarioAutenticadoService.obterUsuarioLogado();
         contaService.excluirConta(usuario, request.getSenha());
         return ResponseEntity.noContent().build();
-    }
-
-    /** IP do cliente: primeiro valor de X-Forwarded-For (atrás de proxy) ou o da conexão. */
-    private String obterIp(HttpServletRequest request) {
-        String encaminhado = request.getHeader("X-Forwarded-For");
-        if (encaminhado != null && !encaminhado.isBlank()) {
-            return encaminhado.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
     }
 }
