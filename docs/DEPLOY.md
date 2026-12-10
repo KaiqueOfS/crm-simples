@@ -24,6 +24,8 @@ $b = New-Object byte[] 48; [System.Security.Cryptography.RandomNumberGenerator]:
 
 - O SnapDeploy lê o `.env.example` e **pré-preenche** `SPRING_PROFILES_ACTIVE=dev` e
   `APP_DEMO_SEED_ENABLED=false`. Corrija os dois na tela de variáveis **antes** do deploy.
+  No `.env.example` do repositório a segunda aparece como `DEMO_SEED_ENABLED`; confira na tela
+  qual nome veio e deixe `APP_DEMO_SEED_ENABLED=true`.
 - Deixe **"Auto Deploy on Push" desligado**: o plano grátis tem 5 deploys a cada 12 horas.
 - O banco é em memória: cada reinício apaga tudo e recria os dados fictícios.
 - O login aceita 5 tentativas por minuto por e-mail. Como todos os visitantes usam a mesma
