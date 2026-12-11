@@ -47,6 +47,17 @@ function Esqueleto() {
   );
 }
 
+/** Caixa do "Seu dia": o traço do check é desenhado ao concluir (técnica do bloco Checklist do Bencho, MIT). */
+function MarcaCheck() {
+  return (
+    <span className="md-check-caixa">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} />
+      </svg>
+    </span>
+  );
+}
+
 export default function Hoje() {
   const { dados, carregando, erro, recarregar } = useMeuDia();
   const agora = useAgoraSaoPaulo();
@@ -270,7 +281,20 @@ export default function Hoje() {
             return (
               <li key={a.id} className="md-linha" data-estado={estado}>
                 <time dateTime={a.hora.slice(0, 5)}>{formatarHora(a.hora)}</time>
-                <i aria-hidden="true" />
+                {estado === "pendente" || estado === "atrasado" ? (
+                  <button
+                    type="button"
+                    className="md-check"
+                    aria-label={`Concluir ${a.pessoa} às ${formatarHora(a.hora)}`}
+                    onClick={() => void concluir(a)}
+                  >
+                    <MarcaCheck />
+                  </button>
+                ) : (
+                  <span className="md-check" aria-hidden="true">
+                    <MarcaCheck />
+                  </span>
+                )}
                 <div className="md-quem">
                   <b>{a.pessoa}</b>
                   <em>{texto}</em>
