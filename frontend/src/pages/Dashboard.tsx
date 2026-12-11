@@ -3,6 +3,8 @@ import { AlertTriangle, ChartNoAxesColumn } from "lucide-react";
 import { clientesApi, dashboardApi, type Cliente, type Dashboard as DadosDashboard, type Status } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { linkWhatsapp } from "@/lib/utils/whatsapp";
+import { NumeroRolando } from "@/components/relatorios/NumeroRolando";
+import { EntradasPorSemana } from "@/components/relatorios/EntradasPorSemana";
 
 /**
  * Relatórios: o funil de vendas com os números reais da conta. Cada etapa
@@ -175,14 +177,15 @@ export default function Dashboard() {
           </div>
           <div className="o-sum o-sobe" style={{ "--d": "0.6s" } as React.CSSProperties}>
             <div>
-              <b>{dados.totalClientes}</b>
+              <b><NumeroRolando texto={String(dados.totalClientes)} /></b>
               <small>{dados.totalClientes === 1 ? "cliente no total" : "clientes no total"}</small>
             </div>
             <div>
-              <b>{conversao}%</b>
+              <b><NumeroRolando texto={`${conversao}%`} /></b>
               <small>viraram venda ({dados.ganhos} de {dados.totalClientes})</small>
             </div>
           </div>
+          <EntradasPorSemana etapas={ETAPAS} />
         </>
       ) : null}
     </div>
