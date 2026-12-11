@@ -724,3 +724,82 @@
 .md-relogio[data-fora] * {
   animation-play-state: paused !important;
 }
+
+/* ── Seu dia: caixa de concluir ─────────────────────────────
+   Inspirado no bloco Checklist do Bencho (MIT): a caixa enche,
+   o traço do check é desenhado e o nome é riscado da esquerda
+   para a direita. O alvo de toque tem 44px; a caixa, 22px. */
+.md-check {
+  width: 44px;
+  height: 44px;
+  margin: -11px -8px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.md-check-caixa {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  border: 2px solid var(--md-anel);
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+}
+button.md-check:active .md-check-caixa {
+  transform: scale(0.86);
+}
+button.md-check:focus-visible .md-check-caixa {
+  outline: 2px solid var(--md-anel);
+  outline-offset: 3px;
+}
+.md-check svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.md-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.32s 0.1s ease;
+}
+.md-linha[data-estado="atrasado"] .md-check-caixa {
+  border-color: #b42318;
+}
+.md-linha[data-estado="concluido"] .md-check-caixa {
+  background: var(--md-anel);
+  border-color: var(--md-anel);
+}
+.md-linha[data-estado="concluido"] .md-check path {
+  stroke-dashoffset: 0;
+}
+.md-linha[data-estado="cancelado"] .md-check-caixa {
+  border-color: #8d98b0;
+  border-style: dashed;
+}
+.md-linha .md-quem b {
+  width: fit-content;
+  max-width: 100%;
+  background: linear-gradient(currentColor, currentColor) 0 58% / 0% 1.5px no-repeat;
+  transition: background-size 0.35s 0.15s ease;
+}
+.md-linha[data-estado="concluido"] .md-quem b {
+  background-size: 100% 1.5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-check-caixa,
+  .md-check path,
+  .md-linha .md-quem b {
+    transition: none;
+  }
+}
