@@ -21,10 +21,9 @@ RUN ./mvnw -B -q -DskipTests package
 # Estagio 2: so a JRE
 FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
-# Usuario sem root
-RUN addgroup -S orbis && adduser -S orbis -G orbis
-COPY --from=build /app/target/crm-simples-*.jar app.jar
-USER orbis
+# Usuario sem root (UID numerico, sem RUN: o builder pode rodar em outra arquitetura)
+COPY --from=build --chown=10001:10001 /app/target/crm-simples-*.jar app.jar
+USER 10001:10001
 # Memoria para planos gratuitos (~512 MB)
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k"
 EXPOSE 8080
