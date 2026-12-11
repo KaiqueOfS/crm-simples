@@ -19,7 +19,8 @@ COPY src ./src
 RUN ./mvnw -B -q -DskipTests package
 
 # Estagio 2: so a JRE
-FROM eclipse-temurin:21-jre-alpine AS runtime
+# Hospedagem da demo roda em ARM64: o estagio final precisa ser arm64
+FROM --platform=linux/arm64 eclipse-temurin:21-jre-jammy AS runtime
 WORKDIR /app
 # Usuario sem root (UID numerico, sem RUN: o builder pode rodar em outra arquitetura)
 COPY --from=build --chown=10001:10001 /app/target/crm-simples-*.jar app.jar
