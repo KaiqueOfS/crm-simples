@@ -122,7 +122,7 @@ try {
     $env:VITE_API_BASE_URL = $null
     $env:NODE_OPTIONS = $null
     $env:MAVEN_OPTS = $null
-    [void](Invoke-Etapa "Testes do backend" $copia "mvnw.cmd -B -q test")
+    [void](Invoke-Etapa "Testes do backend" $copia ".\mvnw.cmd -B -q test")
 
     # 3. Build com pouca memoria, como no container gratuito
     $env:NODE_OPTIONS = "--max-old-space-size=384"
@@ -133,10 +133,11 @@ try {
     $tempos += Invoke-Etapa "npm ci" $frontend "npm ci --no-audit --no-fund"
     [void](Invoke-Etapa "Checagem de tipos" $frontend "npx tsc --noEmit")
     $tempos += Invoke-Etapa "Build do frontend" $frontend "npm run build"
-    $tempos += Invoke-Etapa "Dependencias Maven (cache vazio)" $copia "mvnw.cmd -B -q -Dmaven.repo.local=`"$repo`" dependency:go-offline"
-    $tempos += Invoke-Etapa "Jar" $copia "mvnw.cmd -B -q -Dmaven.repo.local=`"$repo`" -DskipTests package"
+    $tempos += Invoke-Etapa "Dependencias Maven (cache vazio)" $copia ".\mvnw.cmd -B -q -Dmaven.repo.local=`"$repo`" dependency:go-offline"
+    $tempos += Invoke-Etapa "Jar" $copia ".\mvnw.cmd -B -q -Dmaven.repo.local=`"$repo`" -DskipTests package"
     $build = ($tempos | Measure-Object -Sum).Sum
-    Add-Resultado "Tempo de build" ($build -le 600) "(${build}s; o limite e 600s)"
+    $completo = @($tempos | Where-Object { $null -eq $_ }).Count -eq 0
+    Add-Resultado "Tempo de build" ($completo -and $build -le 600) "(${build}s; o limite e 600s)"
     if ($build -gt 480) { [void]$avisos.Add("Build passou de 8 minutos: perto do limite de 10.") }
 
     # 4. Subida da demo, antes e depois dos ajustes de inicializacao
