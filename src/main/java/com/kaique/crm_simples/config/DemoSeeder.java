@@ -36,8 +36,8 @@ import java.util.Map;
 /**
  * Popula uma conta demo (Sprint 16.1) para apresentação da aplicação.
  *
- * Desligado por padrão ({@code app.demo.seed.enabled=false}) — só roda
- * quando explicitamente habilitado via variável de ambiente
+ * Desligado por padrão ({@code app.demo.seed.enabled=false}) — só roda no
+ * perfil "demo" (sempre) ou quando habilitado via variável de ambiente
  * {@code DEMO_SEED_ENABLED=true}, e só se o e-mail demo ainda não existir
  * (idempotente: seguro rodar em todo restart, nunca duplica dados).
  *
@@ -80,6 +80,7 @@ public class DemoSeeder implements ApplicationRunner {
 
     public DemoSeeder(
             @Value("${app.demo.seed.enabled:false}") boolean habilitado,
+            ModoDemo modoDemo,
             UsuarioRepository usuarioRepository,
             UsuarioService usuarioService,
             ConfiguracaoUsuarioService configuracaoUsuarioService,
@@ -87,7 +88,9 @@ public class DemoSeeder implements ApplicationRunner {
             AgendamentoService agendamentoService,
             Clock clock,
             ObjectMapper objectMapper) {
-        this.habilitado = habilitado;
+        // No perfil demo a conta é obrigatória: sem ela ninguém entra. Vale
+        // mesmo que a plataforma preencha a variável de seed com "false".
+        this.habilitado = habilitado || modoDemo.ativo();
         this.usuarioRepository = usuarioRepository;
         this.usuarioService = usuarioService;
         this.configuracaoUsuarioService = configuracaoUsuarioService;
