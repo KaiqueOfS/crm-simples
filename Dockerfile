@@ -1,7 +1,7 @@
 # Orbis CRM. Explicacoes em docs/DEPLOY.md, secao "Dockerfile".
 
 # Estagio 1: frontend e jar (Maven Wrapper; Node pelo apk)
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 RUN apk add --no-cache nodejs npm wget unzip
 # Dependencias antes do codigo, para aproveitar o cache
