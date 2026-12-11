@@ -1911,6 +1911,7 @@ body:has(.md-shell) {
 }
 a.o-linha {
   text-decoration: none;
+}
 
 /* ───────── Relatórios: números que rolam e entradas por semana ─────────
    Inspirados nos blocos Rolling counter e Stacked bars do Bencho (MIT). */
