@@ -17,6 +17,7 @@ import com.kaique.crm_simples.service.ConfiguracaoUsuarioService;
 import com.kaique.crm_simples.service.UsuarioService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -57,7 +58,7 @@ import java.util.Map;
  * requisição.
  */
 @Component
-public class DemoSeeder implements ApplicationRunner {
+public class DemoSeeder implements SmartInitializingSingleton, ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoSeeder.class);
 
@@ -70,6 +71,7 @@ public class DemoSeeder implements ApplicationRunner {
     private static final String DEMO_SENHA = SENHA;
 
     private final boolean habilitado;
+    private final boolean demo;
     private final UsuarioRepository usuarioRepository;
     private final UsuarioService usuarioService;
     private final ConfiguracaoUsuarioService configuracaoUsuarioService;
@@ -91,6 +93,7 @@ public class DemoSeeder implements ApplicationRunner {
         // No perfil demo a conta é obrigatória: sem ela ninguém entra. Vale
         // mesmo que a plataforma preencha a variável de seed com "false".
         this.habilitado = habilitado || modoDemo.ativo();
+        this.demo = modoDemo.ativo();
         this.usuarioRepository = usuarioRepository;
         this.usuarioService = usuarioService;
         this.configuracaoUsuarioService = configuracaoUsuarioService;
@@ -100,8 +103,23 @@ public class DemoSeeder implements ApplicationRunner {
         this.objectMapper = objectMapper;
     }
 
+    // No perfil demo a conta é criada ANTES de o servidor web abrir: assim o
+    // health check só responde UP quando o login demo já funciona.
+    @Override
+    public void afterSingletonsInstantiated() {
+        if (demo) {
+            semear();
+        }
+    }
+
     @Override
     public void run(ApplicationArguments args) {
+        if (!demo) {
+            semear();
+        }
+    }
+
+    private void semear() {
         if (!habilitado) {
             return;
         }
