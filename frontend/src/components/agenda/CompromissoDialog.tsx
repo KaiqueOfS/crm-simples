@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { formatarHora, hojeChave, hojeChaveSaoPaulo, proximoHorarioPadrao } from "@/lib/datas";
 import { ClienteCombobox } from "./ClienteCombobox";
 import { SeletorCategoria } from "./SeletorCategoria";
+import { ReguaHora } from "./ReguaHora";
 
 /**
  * Modal de criação/edição de compromisso, no mesmo padrão do
@@ -193,7 +194,7 @@ export function CompromissoDialog({
               )}
             </div>
 
-            <div className="o-data-hora">
+            <div className="o-data-hora o-data-so">
               <div className="space-y-1">
                 <Label htmlFor="compromisso-data">Data *</Label>
                 <Input
@@ -205,17 +206,15 @@ export function CompromissoDialog({
                   onChange={(e) => setValores((v) => ({ ...v, data: e.target.value }))}
                 />
               </div>
-              <div className="space-y-1">
-                <Label htmlFor="compromisso-hora">Hora *</Label>
-                <Input
-                  id="compromisso-hora"
-                  type="time"
-                  required
-                  className="o-campo-nativo"
-                  value={valores.hora}
-                  onChange={(e) => setValores((v) => ({ ...v, hora: e.target.value }))}
-                />
-              </div>
+            </div>
+
+            <div className="space-y-1">
+              <Label id="compromisso-hora-rotulo">Hora *</Label>
+              <ReguaHora
+                rotuloId="compromisso-hora-rotulo"
+                value={valores.hora}
+                onChange={(hora) => setValores((v) => ({ ...v, hora }))}
+              />
             </div>
 
             <div className="space-y-1.5">

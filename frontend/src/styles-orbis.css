@@ -1911,4 +1911,215 @@ body:has(.md-shell) {
 }
 a.o-linha {
   text-decoration: none;
+
+/* ───────── Relatórios: números que rolam e entradas por semana ─────────
+   Inspirados nos blocos Rolling counter e Stacked bars do Bencho (MIT). */
+.o-odo {
+  display: inline-flex;
+}
+.o-odo > span[aria-hidden] {
+  display: inline-flex;
+}
+.o-odo-col {
+  display: inline-block;
+  height: 1.15em;
+  line-height: 1.15em;
+  overflow: hidden;
+}
+.o-odo-fita {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.o-odo-fita > span {
+  height: 1.15em;
+}
+.o-entradas {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--o-card);
+  box-shadow: var(--o-sombra);
+}
+.o-entradas header h2 {
+  font: 700 16px var(--md-display, var(--font-display));
+}
+.o-entradas header p {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.o-entradas header p b {
+  color: var(--foreground);
+}
+.o-entradas-barras {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  height: 150px;
+  margin-top: 14px;
+}
+.o-entradas-col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.o-entradas-pilha {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  height: var(--h);
+  min-height: 4px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--o-suave);
+  transform-origin: bottom;
+  animation: o-entradas-cresce 0.6s calc(0.8s + var(--i) * 0.06s) cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  transition: opacity 0.2s ease;
+}
+.o-entradas-pilha i {
+  display: block;
+  min-height: 6px;
+}
+.o-entradas-col[aria-pressed="false"] .o-entradas-pilha {
+  opacity: 0.45;
+}
+.o-entradas-col small {
+  font-size: 11px;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.o-entradas-col[aria-pressed="true"] small {
+  color: var(--foreground);
+  font-weight: 700;
+}
+.o-entradas-col:focus-visible .o-entradas-pilha {
+  outline: 2px solid var(--o-cor);
+  outline-offset: 2px;
+}
+.o-entradas-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+.o-entradas-legenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.o-entradas-legenda i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+}
+.o-entradas-legenda b {
+  color: var(--foreground);
+}
+@keyframes o-entradas-cresce {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .o-odo-fita,
+  .o-entradas-pilha {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ───────── Agenda: régua de hora (inspirada no Time scrubber do Bencho, MIT) ───────── */
+.o-data-hora.o-data-so {
+  grid-template-columns: minmax(0, 1fr);
+}
+.o-regua {
+  border-radius: 16px;
+  background: var(--o-suave);
+  padding: 10px 0 6px;
+  outline: none;
+}
+.o-regua:focus-visible {
+  box-shadow: 0 0 0 2px var(--o-cor);
+}
+.o-regua-valor {
+  display: block;
+  text-align: center;
+  font: 700 26px var(--md-display, var(--font-display));
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+.o-regua-janela {
+  position: relative;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+}
+.o-regua-trilho {
+  display: flex;
+  align-items: flex-start;
+  height: 46px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-inline: calc(50% - 7px);
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+}
+.o-regua-trilho::-webkit-scrollbar {
+  display: none;
+}
+.o-regua-traco {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 100%;
+  scroll-snap-align: center;
+}
+.o-regua-traco::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 1.5px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--muted-foreground);
+  opacity: 0.45;
+  transform: translateX(-50%);
+}
+.o-regua-traco.cheia::before {
+  height: 18px;
+  opacity: 0.9;
+}
+.o-regua-traco small {
+  position: absolute;
+  top: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.o-regua-agulha {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 3px;
+  height: 24px;
+  border-radius: 2px;
+  background: var(--o-cor);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
