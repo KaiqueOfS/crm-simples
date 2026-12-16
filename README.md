@@ -2,6 +2,16 @@
 
 CRM simples para pequenos negócios acompanharem clientes, oportunidades e agendamentos. Cada conta possui seus próprios dados e os acessa por meio de autenticação JWT.
 
+## Telas
+
+Capturas do perfil `demo`, com dados fictícios.
+
+![Meu Dia: compromisso atrasado em destaque e a lista do dia](docs/screenshots/meu-dia.png)
+
+![Funil de vendas com a contagem por etapa e a conversão](docs/screenshots/funil.png)
+
+![Clientes: lista por etapa e detalhe com histórico](docs/screenshots/clientes.png)
+
 ## Funcionalidades atuais
 
 - Cadastro e autenticação de usuários, com onboarding inicial
