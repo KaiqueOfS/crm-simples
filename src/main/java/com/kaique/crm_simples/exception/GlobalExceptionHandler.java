@@ -165,6 +165,15 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Senha de confirmação incorreta (ex.: exclusão de conta). HTTP 400.
+     */
+    @ExceptionHandler(SenhaIncorretaException.class)
+    public ResponseEntity<Map<String, String>> tratarSenhaIncorreta(SenhaIncorretaException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("erro", ex.getMessage()));
+    }
+
+    /**
      * Trata usuário não encontrado.
      * HTTP 404 Not Found.
      */
