@@ -12,6 +12,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -74,6 +75,21 @@ class ModoDemoTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"nome\": \"Outro Nome\"}"))
                     .andExpect(status().isForbidden());
+        }
+
+        @Test
+        void contaDemoNaoPodeSerExcluida() throws Exception {
+            String token = token();
+            mockMvc.perform(delete("/api/usuarios/conta")
+                            .header("Authorization", "Bearer " + token)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"senha\": \"%s\"}".formatted(DemoSeeder.SENHA)))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.erro").value("A exclusão da conta não está disponível na demonstração pública."));
+
+            // A conta continua existindo.
+            mockMvc.perform(get("/api/usuarios/perfil").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk());
         }
 
         @Test

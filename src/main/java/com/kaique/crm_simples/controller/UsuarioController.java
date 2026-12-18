@@ -112,6 +112,9 @@ public class UsuarioController {
      */
     @DeleteMapping("/conta")
     public ResponseEntity<Void> excluirConta(@RequestBody ExcluirContaRequest request) {
+        // A conta demo é compartilhada: não pode ser apagada.
+        modoDemo.exigirDesligado("A exclusão da conta");
+
         Usuario usuario = usuarioAutenticadoService.obterUsuarioLogado();
         contaService.excluirConta(usuario, request.getSenha());
         return ResponseEntity.noContent().build();
