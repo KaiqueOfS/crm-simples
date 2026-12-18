@@ -11,14 +11,18 @@ import com.kaique.crm_simples.model.Cliente;
 import com.kaique.crm_simples.model.StatusLead;
 import com.kaique.crm_simples.model.Usuario;
 import com.kaique.crm_simples.repository.ClienteRepository;
+import com.kaique.crm_simples.util.TextoBusca;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.regex.Pattern;
 
 /**
@@ -59,12 +63,41 @@ public class ClienteService {
      */
     public PaginaResponse<ClienteResponse> listarTodos(int pagina, int tamanho, String termo, StatusLead status) {
         Usuario usuario = usuarioAutenticadoService.obterUsuarioLogado();
-        Pageable pageable = PageRequest.of(pagina, tamanho, Sort.by("nome").ascending());
 
-        String termoFiltro = (termo != null && !termo.isBlank()) ? termo.trim() : null;
-        Page<Cliente> resultado = repository.buscarPorUsuarioFiltrado(usuario, termoFiltro, status, pageable);
+        if (termo == null || termo.isBlank()) {
+            Pageable pageable = PageRequest.of(pagina, tamanho, Sort.by("nome").ascending());
+            Page<Cliente> resultado = repository.buscarPorUsuarioFiltrado(usuario, null, status, pageable);
+            return PaginaResponse.de(resultado.map(ClienteResponse::de));
+        }
 
-        return PaginaResponse.de(resultado.map(ClienteResponse::de));
+        // Busca por texto: ignora acentos e maiúsculas (nome, e-mail) e acha o
+        // telefone com ou sem formatação. Feita em Java para valer igual no H2
+        // (demo) e no banco de produção, sem migração. Só varre os clientes do
+        // próprio usuário, e a paginação é aplicada ao resultado.
+        String termoNormalizado = TextoBusca.normalizar(termo.trim());
+        String termoDigitos = TextoBusca.somenteDigitos(termo);
+
+        List<Cliente> encontrados = repository.listarPorUsuarioEStatus(usuario, status).stream()
+                .filter(c -> combina(c, termoNormalizado, termoDigitos))
+                .sorted(Comparator.comparing((Cliente c) -> TextoBusca.normalizar(c.getNome()))
+                        .thenComparing(Cliente::getId, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
+
+        int inicio = (int) Math.min((long) pagina * tamanho, encontrados.size());
+        int fim = Math.min(inicio + tamanho, encontrados.size());
+        Page<ClienteResponse> pag = new PageImpl<>(
+                encontrados.subList(inicio, fim).stream().map(ClienteResponse::de).toList(),
+                PageRequest.of(pagina, tamanho, Sort.by("nome").ascending()),
+                encontrados.size());
+        return PaginaResponse.de(pag);
+    }
+
+    private static boolean combina(Cliente c, String termoNormalizado, String termoDigitos) {
+        if (TextoBusca.normalizar(c.getNome()).contains(termoNormalizado)) return true;
+        if (TextoBusca.normalizar(c.getEmail()).contains(termoNormalizado)) return true;
+        String telefone = c.getTelefone();
+        if (TextoBusca.normalizar(telefone).contains(termoNormalizado)) return true;
+        return !termoDigitos.isEmpty() && TextoBusca.somenteDigitos(telefone).contains(termoDigitos);
     }
 
     /**

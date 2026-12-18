@@ -1,132 +1,29 @@
 # Orbis CRM
 
-CRM simples para pequenos negócios acompanharem clientes, oportunidades e agendamentos. Cada conta possui seus próprios dados e os acessa por meio de autenticação JWT.
+CRM simples para quem atende cliente sozinho: o barbeiro, o mecânico ou o freelancer abre o app e sabe quem chamar hoje, sem aprender a operar um CRM.
 
-## Funcionalidades atuais
+![Funil de vendas do Orbis, com a contagem de clientes por etapa e a taxa de conversão](docs/assets/funil.png)
 
-- Cadastro e autenticação de usuários
-- Gestão do perfil da conta
-- Cadastro, edição e exclusão de clientes
-- Funil de vendas: `NOVO`, `CONTATADO`, `NEGOCIACAO`, `PROPOSTA`, `GANHO` e `PERDIDO`
-- Dashboard com indicadores do funil
-- Agendamentos por dia ou período
-- Isolamento de dados por usuário
-- Validação dos dados recebidos pela API e tratamento centralizado de erros
+![Java 21](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5-6DB33F?logo=springboot&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-## Tecnologias
+## O que tem
 
-| Camada | Tecnologias |
-| --- | --- |
-| Backend | Java 21, Spring Boot, Spring Security, Spring Data JPA, JWT, BCrypt e Maven |
-| Banco de dados | MySQL em produção e H2 em memória nos testes, com schema versionado via Flyway |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS, Radix UI e React Router |
+- **Funil de vendas:** cada cliente fica em uma etapa (`NOVO`, `CONTATADO`, `NEGOCIACAO`, `PROPOSTA`, `GANHO` ou `PERDIDO`), com a contagem por etapa, a taxa de conversão e as entradas por semana.
+- **Meu Dia:** o próximo compromisso, os pendentes, os concluídos e os atrasados do dia, numa tela só.
+- **Agenda:** visões Hoje, Semana e Mês; cria, edita, conclui e exclui compromissos.
+- **Clientes:** cadastro com histórico e atalho para abrir a conversa no WhatsApp.
+- Cada conta vê apenas os próprios dados, com login por JWT.
 
-## Estrutura do projeto
+## Rodar localmente
 
-```text
-crm-simples/
-├── frontend/                         # Aplicação React/TypeScript
-│   ├── src/
-│   │   ├── components/ui/             # Componentes visuais reutilizáveis
-│   │   ├── lib/                       # Cliente HTTP e utilitários
-│   │   ├── pages/                     # Telas e fluxos da aplicação
-│   │   ├── App.tsx                    # Rotas e proteção de telas autenticadas
-│   │   └── main.tsx                   # Ponto de entrada do React
-│   └── vite.config.ts                 # Build para os arquivos estáticos do Spring
-├── src/main/java/com/kaique/crm_simples/
-│   ├── config/                        # Segurança, JWT, CORS e suporte à SPA
-│   ├── controller/                    # Contratos HTTP da API
-│   ├── dto/                           # Objetos de entrada e saída da API
-│   ├── exception/                     # Exceções e respostas de erro
-│   ├── model/                         # Entidades JPA e enums do domínio
-│   ├── repository/                    # Consultas ao banco de dados
-│   └── service/                       # Regras de negócio
-├── src/main/resources/
-│   ├── application.properties         # Configuração da aplicação
-│   ├── db/migration/                  # Migrations do Flyway (schema versionado)
-│   └── static/                        # Build do frontend servido pelo Spring
-├── src/test/                          # Testes e configuração do banco H2
-└── docs/                              # Documentação técnica
-```
-
-Consulte [a documentação de arquitetura](docs/ARQUITETURA.md) para os limites de cada camada e o fluxo entre frontend, API e banco de dados.
-
-## Como executar localmente
-
-### Pré-requisitos
-
-- Java 21
-- Node.js 20 ou superior
-- MySQL 8 ou superior
-
-### 1. Configure o banco e as variáveis locais
-
-Crie o banco:
-
-```sql
-CREATE DATABASE crm_simples;
-```
-
-Crie um arquivo `.env` na raiz do projeto. Ele não deve ser versionado:
-
-```env
-DB_PASSWORD=sua_senha_do_mysql
-JWT_SECRET=uma_chave_secreta_com_pelo_menos_32_caracteres
-# Opcional em desenvolvimento; em produção, use o domínio do frontend.
-ALLOWED_ORIGINS=http://localhost:5173
-```
-
-O usuário do MySQL é configurado em `src/main/resources/application.properties` e, por padrão, é `root`.
-
-### 2. Execute o backend
-
-```bash
-./mvnw spring-boot:run
-```
-
-A API estará disponível em `http://localhost:8080`.
-
-### 3. Execute o frontend em desenvolvimento
-
-Em outro terminal:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Acesse `http://localhost:5173`. Em desenvolvimento, o frontend chama a API em `http://localhost:8080`; esse endereço pode ser alterado com `VITE_API_BASE_URL`.
-
-### Build integrado para produção
-
-Para servir o frontend pelo próprio Spring Boot:
-
-```bash
-cd frontend
-npm run build
-```
-
-O build é gerado em `src/main/resources/static`. Depois, inicie o backend e acesse `http://localhost:8080`.
-
-## Primeiro uso com Docker (passo a passo)
-
-1. Copie `.env.example` para `.env` (o `.env` nunca vai para o Git).
-2. Preencha `DB_PASSWORD`, `DB_ROOT_PASSWORD` (diferente da anterior) e `JWT_SECRET`
-   (mínimo 32 caracteres). Para gerar: `openssl rand -base64 32`. `DB_USER` não pode ser `root`.
-3. `docker compose up -d`. O MySQL cria o usuário e o banco sozinho; as tabelas vêm das migrations.
-4. Guarde essas senhas em um gerenciador de senhas.
-
-Se já existir um volume antigo do MySQL, o usuário novo não é criado sozinho: apague o volume
-(`docker compose down -v`, **apaga os dados**) ou crie o usuário à mão.
-
-## Executando com Docker
-
-Sobe o backend (que já serve o frontend buildado) e um MySQL, sem precisar instalar Java, Node ou MySQL na máquina.
+Com Docker você sobe o backend (que já serve o frontend compilado) e um MySQL, sem instalar Java, Node ou MySQL na máquina.
 
 ### 1. Configure as variáveis de ambiente
-
-Copie o arquivo de exemplo:
 
 ```bash
 cp .env.example .env
@@ -140,29 +37,93 @@ Edite o `.env` e preencha pelo menos `DB_USER`, `DB_PASSWORD` e `JWT_SECRET` (um
 docker compose up --build
 ```
 
-Isso builda a imagem do backend (que já inclui o frontend compilado, ver `Dockerfile`), sobe um MySQL com volume persistente e aguarda o banco ficar saudável antes de iniciar o backend.
+Isso monta a imagem do backend (que já inclui o frontend compilado, ver `Dockerfile`), sobe um MySQL com volume persistente e espera o banco ficar saudável antes de iniciar o backend.
 
 ### 3. Acesse a aplicação
 
-A aplicação completa (API + frontend) fica disponível em `http://localhost:8080`.
+API e frontend ficam em `http://localhost:8080`.
 
 ### Variáveis de ambiente
 
 | Variável | Descrição |
 | --- | --- |
-| `DB_HOST` | Host do MySQL. Ignorada pelo `docker-compose.yml`, que sempre aponta para o serviço `mysql` internamente. |
+| `DB_HOST` | Host do MySQL. Ignorada pelo `docker-compose.yml`, que sempre aponta para o serviço `mysql`. |
 | `DB_PORT` | Porta do MySQL (padrão `3306`). |
 | `DB_NAME` | Nome do banco (padrão `crm_simples`). |
 | `DB_USER` | Usuário do MySQL. |
-| `DB_PASSWORD` | Senha do MySQL — obrigatória, sem valor padrão. |
-| `JWT_SECRET` | Segredo usado para assinar os tokens JWT — obrigatório, mínimo de 32 caracteres. |
+| `DB_PASSWORD` | Senha do MySQL. Obrigatória, sem valor padrão. |
+| `DB_SSL_MODE` | Modo SSL da conexão com o MySQL (padrão `REQUIRED`; use `DISABLED` num MySQL local sem SSL). |
+| `PORT` | Porta HTTP (padrão `8080`). |
+| `JWT_SECRET` | Segredo que assina os tokens JWT. Obrigatório, mínimo de 32 caracteres. |
 | `ALLOWED_ORIGINS` | Origens permitidas para CORS, separadas por vírgula. |
-| `SPRING_PROFILES_ACTIVE` | Perfil do Spring Boot: `dev` ou `prod` (ver `application-dev.properties`/`application-prod.properties`). |
-| `DEMO_SEED_ENABLED` | Liga a conta demo (`demo@orbiscrm.com`) na inicialização — usar só em ambiente de apresentação. |
+| `SPRING_PROFILES_ACTIVE` | Perfil do Spring Boot: `prod` (padrão), `dev` ou `demo`. |
+| `DEMO_SEED_ENABLED` | Liga a conta demo (`demo@example.com`) na inicialização. Use só em ambiente de apresentação. |
+| `JAVA_OPTS` | Opções da JVM no container (o padrão limita o heap a 70% da memória do container). |
 
-## Endpoints principais
+### Sem Docker
 
-Todas as rotas abaixo começam com `/api`. As rotas marcadas como **Sim** exigem o cabeçalho `Authorization: Bearer <token>`.
+Precisa de Java 21, Node.js 20 ou superior e MySQL 8 ou superior.
+
+1. Crie o banco: `CREATE DATABASE crm_simples;`
+2. Crie um `.env` na raiz com `DB_PASSWORD`, `JWT_SECRET` e, se quiser, `ALLOWED_ORIGINS=http://localhost:5173`. O usuário do MySQL é `root` por padrão (`src/main/resources/application.properties`).
+3. O perfil padrão é `prod`. Para desenvolver, defina `SPRING_PROFILES_ACTIVE=dev` (e `DB_SSL_MODE=DISABLED` se o seu MySQL não tiver SSL) e rode `./mvnw spring-boot:run`. A API sobe em `http://localhost:8080`.
+4. Em outro terminal: `cd frontend && npm install && npm run dev`. O frontend fica em `http://localhost:5173` e chama a API em `http://localhost:8080` (mude com `VITE_API_BASE_URL`).
+5. Para servir o frontend pelo próprio Spring, rode `npm run build` dentro de `frontend`: o resultado vai para `src/main/resources/static`.
+
+### Perfil demo
+
+O perfil `demo` usa um banco H2 em memória, sem MySQL, e cria a conta `demo@example.com` com dados fictícios. Tudo é apagado a cada reinício.
+
+```bash
+SPRING_PROFILES_ACTIVE=demo JWT_SECRET=uma_chave_com_pelo_menos_32_caracteres ./mvnw spring-boot:run
+```
+
+A senha da conta demo está em `DemoSeeder.java`. Nesse perfil, cadastro de novas contas e troca de nome ou senha ficam bloqueados. O repositório traz um [`render.yaml`](render.yaml) com a configuração para publicar o perfil demo no Render.
+
+## Telas
+
+### Meu Dia
+
+![Meu Dia: compromisso atrasado em destaque e a lista do dia](docs/assets/meu-dia.png)
+
+### Agenda
+
+![Agenda com os compromissos do período](docs/assets/agenda.png)
+
+### Clientes
+
+![Clientes: lista por etapa e detalhe com histórico](docs/assets/clientes.png)
+
+As capturas são do perfil `demo`, com dados fictícios.
+
+## Estrutura
+
+```text
+crm-simples/
+├── frontend/                  # React + TypeScript (Vite, Tailwind, Radix UI)
+├── src/main/java/.../         # Spring Boot: config, controller, dto, model, repository, service
+├── src/main/resources/
+│   ├── db/migration/          # Migrations do Flyway
+│   └── static/                # Build do frontend servido pelo Spring
+├── src/test/                  # Testes (H2 em memória)
+├── docs/                      # Documentação técnica e imagens
+├── Dockerfile
+└── docker-compose.yml
+```
+
+Documentação:
+
+- [Arquitetura](docs/ARQUITETURA.md): limites de cada camada e o fluxo entre frontend, API e banco.
+- [Produto](docs/PRODUCT.md): para quem o Orbis é feito e o que ele não pretende ser.
+- [DTOs](docs/DTO-ARCHITECTURE.md): por que a API não expõe as entidades JPA.
+- [Flyway](docs/FLYWAY.md): como o schema é versionado e como criar uma migration.
+- [Auditoria de dados](docs/DATA-AUDIT.md): colunas `created_at` e `updated_at`.
+- [Rate limiting](docs/RATE-LIMITING.md): limite de tentativas no login.
+- [LGPD](docs/LGPD.md): requisitos de privacidade atendidos, exportação e exclusão da conta.
+
+## API
+
+Todas as rotas começam com `/api`. As marcadas com **Sim** exigem `Authorization: Bearer <token>`.
 
 | Método | Rota | Descrição | Autenticação |
 | --- | --- | --- | --- |
@@ -182,32 +143,28 @@ Todas as rotas abaixo começam com `/api`. As rotas marcadas como **Sim** exigem
 | PUT | `/agendamentos/{id}` | Atualiza um agendamento | Sim |
 | DELETE | `/agendamentos/{id}` | Remove um agendamento | Sim |
 
-## Banco de dados e migrations
+## Banco de dados
 
-O schema do banco é versionado com [Flyway](https://flywaydb.org/) — o Hibernate **nunca** cria ou altera tabelas (`spring.jpa.hibernate.ddl-auto=validate` em todos os ambientes, produção e teste). Ele só confere se as entidades JPA batem com o schema que o Flyway já aplicou; se não baterem, a aplicação falha ao subir em vez de alterar o banco silenciosamente.
+O schema é versionado com [Flyway](https://flywaydb.org/): o Hibernate só confere se as entidades batem com o schema (`ddl-auto=validate`) e nunca cria nem altera tabelas. Migrations ficam em `src/main/resources/db/migration/` como `V{numero}__{descricao}.sql`. Nunca edite uma migration já aplicada; crie uma nova com o próximo número. Detalhes em [docs/FLYWAY.md](docs/FLYWAY.md).
 
-- **Onde ficam as migrations:** `src/main/resources/db/migration/`, arquivos `V{numero}__{descricao}.sql` (ex.: `V1__init.sql`). O Flyway aplica em ordem crescente de versão, uma única vez cada, e registra o histórico na tabela `flyway_schema_history`.
-- **Como criar uma nova migration:** nunca edite um arquivo `V*.sql` já aplicado (em produção ou já commitado). Crie um novo arquivo com o próximo número — ex. `V2__adiciona_campo_x.sql` — com o `ALTER TABLE`/`CREATE TABLE` necessário. Ele será aplicado automaticamente na próxima inicialização da aplicação, em qualquer ambiente (produção, dev, CI).
-- **Regra permanente:** `ddl-auto=update` (ou `create`/`create-drop` fora de teste) nunca deve voltar a ser usado em produção. Toda mudança de schema entra por uma migration nova, revisável e reproduzível. Detalhes de por que isso importa e como o fluxo de inicialização funciona: [`docs/FLYWAY.md`](docs/FLYWAY.md).
-
-## Qualidade
+## Testes
 
 ```bash
-# Backend: executa os testes usando H2 em memória
+# Backend (H2 em memória)
 ./mvnw test
 
-# Frontend: valida tipos e gera a versão de produção
+# Frontend: tipos e build de produção
 cd frontend
-npm run build
 npm exec tsc -- --noEmit
+npm run build
 ```
 
-## Próximos passos sugeridos
+## Próximos passos
 
-- Tela de dashboard e de agenda no frontend, pois as APIs já existem
-- Histórico de interações por cliente
-- Papéis e permissões para ações administrativas, como exclusões
-- Testes de API para complementar os testes de regras de negócio
+- Módulos de Financeiro e Orçamentos (hoje indisponíveis; o card de Orçamentos em Meu Dia mostra "Em breve").
+- Migrar o React Router para a v7, que corrige as 2 vulnerabilidades restantes do `npm audit`.
+- Papéis e permissões para ações administrativas, como exclusões.
+- Testes de API para complementar os testes de regras de negócio.
 
 ## Autor
 

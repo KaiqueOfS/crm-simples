@@ -15,9 +15,10 @@ import {
   type LocalAtendimento,
 } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { formatarHora } from "@/lib/datas";
+import { formatarHora, hojeChave, hojeChaveSaoPaulo, proximoHorarioPadrao } from "@/lib/datas";
 import { ClienteCombobox } from "./ClienteCombobox";
 import { SeletorCategoria } from "./SeletorCategoria";
+import { ReguaHora } from "./ReguaHora";
 
 /**
  * Modal de criação/edição de compromisso, no mesmo padrão do
@@ -55,7 +56,12 @@ function valoresIniciais(compromisso: Agendamento | null, dataPadrao: string): C
       localAtendimento: compromisso.localAtendimento,
     };
   }
-  return { titulo: "", clienteId: "", data: dataPadrao, hora: "09:00", categoria: "atendimento", localAtendimento: null };
+  // Hoje: próximo horário cheio ou de meia hora (a data avança após a
+  // meia-noite). Outro dia escolhido na Agenda: mantém o dia e começa às 09:00.
+  const agora = proximoHorarioPadrao();
+  const ehHoje = dataPadrao === hojeChaveSaoPaulo() || dataPadrao === hojeChave();
+  const { data, hora } = ehHoje ? agora : { data: dataPadrao, hora: "09:00" };
+  return { titulo: "", clienteId: "", data, hora, categoria: "atendimento", localAtendimento: null };
 }
 
 export function CompromissoDialog({
@@ -114,7 +120,10 @@ export function CompromissoDialog({
   async function aoSubmeter(e: FormEvent) {
     e.preventDefault();
     const clienteEscolhido = clientes.find((c) => c.id === valores.clienteId);
-    if (!clienteEscolhido) {
+    // Compromisso que ficou sem cliente (o cliente foi removido): continua
+    // editável sem escolher outro. O nome da pessoa segue como estava.
+    const semClienteVinculado = compromisso !== null && compromisso.clienteId == null;
+    if (!clienteEscolhido && !semClienteVinculado) {
       setClienteObrigatorio(true);
       return;
     }
@@ -127,8 +136,8 @@ export function CompromissoDialog({
     try {
       await aoSalvar({
         titulo: valores.titulo,
-        pessoa: clienteEscolhido.nome,
-        clienteId: clienteEscolhido.id,
+        pessoa: clienteEscolhido ? clienteEscolhido.nome : (compromisso?.pessoa ?? ""),
+        clienteId: clienteEscolhido ? clienteEscolhido.id : null,
         data: valores.data,
         hora: valores.hora,
         categoria: valores.categoria,
@@ -161,12 +170,19 @@ export function CompromissoDialog({
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="compromisso-cliente">Cliente *</Label>
+              <Label htmlFor="compromisso-cliente">
+                Cliente{compromisso !== null && compromisso.clienteId == null ? "" : " *"}
+              </Label>
               <ClienteCombobox
                 id="compromisso-cliente"
                 clientes={clientes}
                 carregando={carregandoClientes}
                 value={valores.clienteId}
+                semClienteRotulo={
+                  compromisso !== null && compromisso.clienteId == null && compromisso.pessoa
+                    ? `${compromisso.pessoa} (sem cliente)`
+                    : undefined
+                }
                 erro={clienteObrigatorio}
                 onChange={(clienteId) => {
                   setValores((v) => ({ ...v, clienteId }));
@@ -178,27 +194,27 @@ export function CompromissoDialog({
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="o-data-hora o-data-so">
               <div className="space-y-1">
                 <Label htmlFor="compromisso-data">Data *</Label>
                 <Input
                   id="compromisso-data"
                   type="date"
                   required
+                  className="o-campo-nativo"
                   value={valores.data}
                   onChange={(e) => setValores((v) => ({ ...v, data: e.target.value }))}
                 />
               </div>
-              <div className="space-y-1">
-                <Label htmlFor="compromisso-hora">Hora *</Label>
-                <Input
-                  id="compromisso-hora"
-                  type="time"
-                  required
-                  value={valores.hora}
-                  onChange={(e) => setValores((v) => ({ ...v, hora: e.target.value }))}
-                />
-              </div>
+            </div>
+
+            <div className="space-y-1">
+              <Label id="compromisso-hora-rotulo">Hora *</Label>
+              <ReguaHora
+                rotuloId="compromisso-hora-rotulo"
+                value={valores.hora}
+                onChange={(hora) => setValores((v) => ({ ...v, hora }))}
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -231,7 +247,7 @@ export function CompromissoDialog({
                           setLocalObrigatorio(false);
                         }}
                         className={cn(
-                          "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium orbis-transition",
+                          "flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold orbis-transition active:scale-[0.96]",
                           selecionado
                             ? "border-transparent bg-orbis-blue-tint text-orbis-blue"
                             : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -255,7 +271,7 @@ export function CompromissoDialog({
               Cancelar
             </Button>
             <Button type="submit" disabled={salvando}>
-              {salvando ? "Salvando…" : compromisso ? "Salvar alterações" : "Salvar compromisso"}
+              {salvando ? "Salvando…" : "Salvar"}
             </Button>
           </DialogFooter>
         </form>

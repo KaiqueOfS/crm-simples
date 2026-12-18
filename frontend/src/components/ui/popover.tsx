@@ -10,15 +10,16 @@ export function PopoverContent({
   className,
   align = "start",
   sideOffset = 6,
+  container,
   ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+}: React.ComponentProps<typeof PopoverPrimitive.Content> & { container?: HTMLElement | null }) {
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Content
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50",
+          "z-[var(--z-lista)]",
           "w-[var(--radix-popover-trigger-width)]",
           "overflow-hidden rounded-xl border border-border bg-card shadow-[var(--shadow-lg)]",
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",

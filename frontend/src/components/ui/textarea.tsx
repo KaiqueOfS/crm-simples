@@ -21,11 +21,11 @@ export const Textarea = React.forwardRef<
         ref={ref}
         rows={rows}
         className={cn(
-          "flex w-full rounded-xl",
-          "border border-border",
+          "flex w-full rounded-[14px]",
+          "border border-field-border",
           "bg-input text-foreground",
           "px-4 py-2.5",
-          "text-sm leading-relaxed",
+          "text-base leading-relaxed",
           "placeholder:text-muted-foreground/70",
           "orbis-transition",
           "outline-none",

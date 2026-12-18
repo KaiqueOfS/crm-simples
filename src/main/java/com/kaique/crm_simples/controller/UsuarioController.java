@@ -1,6 +1,7 @@
 package com.kaique.crm_simples.controller;
 
 import com.kaique.crm_simples.config.CadastroRateLimiter;
+import com.kaique.crm_simples.config.ModoDemo;
 import com.kaique.crm_simples.dto.ExcluirContaRequest;
 import com.kaique.crm_simples.exception.MuitasTentativasException;
 import com.kaique.crm_simples.model.Usuario;
@@ -31,16 +32,19 @@ public class UsuarioController {
     private final UsuarioAutenticadoService usuarioAutenticadoService;
     private final ContaService contaService;
     private final CadastroRateLimiter cadastroRateLimiter;
+    private final ModoDemo modoDemo;
 
     public UsuarioController(
             UsuarioService service,
             UsuarioAutenticadoService usuarioAutenticadoService,
             ContaService contaService,
-            CadastroRateLimiter cadastroRateLimiter) {
+            CadastroRateLimiter cadastroRateLimiter,
+            ModoDemo modoDemo) {
         this.service = service;
         this.usuarioAutenticadoService = usuarioAutenticadoService;
         this.contaService = contaService;
         this.cadastroRateLimiter = cadastroRateLimiter;
+        this.modoDemo = modoDemo;
     }
 
     /**
@@ -55,6 +59,7 @@ public class UsuarioController {
     public UsuarioResponse cadastrar(
             @Valid @RequestBody CadastroUsuarioRequest request,
             HttpServletRequest httpRequest) {
+        modoDemo.exigirDesligado("O cadastro de contas");
         if (!cadastroRateLimiter.tentativaPermitida(obterIp(httpRequest))) {
             throw new MuitasTentativasException("Muitos cadastros a partir desta conexão. Tente novamente mais tarde.");
         }
@@ -82,6 +87,8 @@ public class UsuarioController {
      */
     @PutMapping("/perfil")
     public UsuarioResponse atualizarPerfil(@Valid @RequestBody AtualizarPerfilRequest request) {
+        // A conta demo é compartilhada: nome e senha não podem ser alterados.
+        modoDemo.exigirDesligado("A alteração do perfil e da senha");
 
         String email = usuarioAutenticadoService.obterUsuarioLogado().getEmail();
         return UsuarioResponse.de(service.atualizarPerfil(email, request));
