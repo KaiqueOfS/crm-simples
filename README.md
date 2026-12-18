@@ -29,7 +29,7 @@ Com Docker você sobe o backend (que já serve o frontend compilado) e um MySQL,
 cp .env.example .env
 ```
 
-Edite o `.env` e preencha pelo menos `DB_USER`, `DB_PASSWORD` e `JWT_SECRET` (uma string aleatória com pelo menos 32 caracteres). O `.env` nunca deve ser commitado.
+Edite o `.env` e preencha pelo menos `DB_USER` (use `crm_app`, nunca `root`), `DB_PASSWORD`, `DB_ROOT_PASSWORD` (diferente de `DB_PASSWORD`, usada só pelo container do banco) e `JWT_SECRET` (uma string aleatória com pelo menos 32 caracteres). O `.env` nunca deve ser commitado.
 
 ### 2. Suba os containers
 
@@ -50,8 +50,9 @@ API e frontend ficam em `http://localhost:8080`.
 | `DB_HOST` | Host do MySQL. Ignorada pelo `docker-compose.yml`, que sempre aponta para o serviço `mysql`. |
 | `DB_PORT` | Porta do MySQL (padrão `3306`). |
 | `DB_NAME` | Nome do banco (padrão `crm_simples`). |
-| `DB_USER` | Usuário do MySQL. |
-| `DB_PASSWORD` | Senha do MySQL. Obrigatória, sem valor padrão. |
+| `DB_USER` | Usuário do MySQL usado pela aplicação (padrão `crm_app`). No Docker ele é criado com acesso só ao banco `DB_NAME`. |
+| `DB_PASSWORD` | Senha do usuário `DB_USER`. Obrigatória, sem valor padrão. |
+| `DB_ROOT_PASSWORD` | Senha do `root` do MySQL, exigida pelo `docker-compose.yml` e usada só pelo container do banco. Precisa ser diferente de `DB_PASSWORD`. |
 | `DB_SSL_MODE` | Modo SSL da conexão com o MySQL (padrão `REQUIRED`; use `DISABLED` num MySQL local sem SSL). |
 | `PORT` | Porta HTTP (padrão `8080`). |
 | `JWT_SECRET` | Segredo que assina os tokens JWT. Obrigatório, mínimo de 32 caracteres. |
@@ -65,7 +66,7 @@ API e frontend ficam em `http://localhost:8080`.
 Precisa de Java 21, Node.js 20 ou superior e MySQL 8 ou superior.
 
 1. Crie o banco: `CREATE DATABASE crm_simples;`
-2. Crie um `.env` na raiz com `DB_PASSWORD`, `JWT_SECRET` e, se quiser, `ALLOWED_ORIGINS=http://localhost:5173`. O usuário do MySQL é `root` por padrão (`src/main/resources/application.properties`).
+2. Crie um `.env` na raiz com `DB_PASSWORD`, `JWT_SECRET` e, se quiser, `ALLOWED_ORIGINS=http://localhost:5173`. O usuário padrão é `crm_app` (`src/main/resources/application.properties`): crie-o no MySQL com permissões apenas no banco `crm_simples` e defina `DB_USER` se usar outro nome.
 3. O perfil padrão é `prod`. Para desenvolver, defina `SPRING_PROFILES_ACTIVE=dev` (e `DB_SSL_MODE=DISABLED` se o seu MySQL não tiver SSL) e rode `./mvnw spring-boot:run`. A API sobe em `http://localhost:8080`.
 4. Em outro terminal: `cd frontend && npm install && npm run dev`. O frontend fica em `http://localhost:5173` e chama a API em `http://localhost:8080` (mude com `VITE_API_BASE_URL`).
 5. Para servir o frontend pelo próprio Spring, rode `npm run build` dentro de `frontend`: o resultado vai para `src/main/resources/static`.
