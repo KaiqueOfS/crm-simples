@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { clearToken, configPublicaApi, type Usuario, usuariosApi } from "@/lib/api";
@@ -89,6 +89,39 @@ export default function Perfil() {
       setErro(err instanceof Error ? err.message : "Não foi possível carregar o perfil.");
     } finally {
       setCarregando(false);
+    }
+  }
+
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
+  const [senhaExclusao, setSenhaExclusao] = useState("");
+  const [excluindo, setExcluindo] = useState(false);
+
+  async function baixarMeusDados() {
+    try {
+      const dados = await usuariosApi.meusDados();
+      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "meus-dados-orbis.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível baixar seus dados.");
+    }
+  }
+
+  async function excluirConta() {
+    setExcluindo(true);
+    try {
+      await usuariosApi.excluirConta(senhaExclusao);
+      clearToken();
+      toast.success("Sua conta e seus dados foram excluídos.");
+      navigate("/", { replace: true });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível excluir a conta.");
+    } finally {
+      setExcluindo(false);
     }
   }
 
@@ -290,6 +323,55 @@ export default function Perfil() {
           <span>Sair da conta</span>
           <span aria-hidden="true">›</span>
         </button>
+      </section>
+
+      <section className="o-grp o-sobe" style={{ "--d": "0.34s" } as React.CSSProperties} aria-labelledby="aj-privacidade">
+        <h2 id="aj-privacidade" className="o-d">Privacidade e seus dados</h2>
+        <p className="o-sub py-2">
+          Você pode baixar uma cópia de tudo que está na sua conta ou excluí-la de vez. Veja também o{" "}
+          <Link to="/privacidade" className="o-link">Aviso de Privacidade</Link> e os{" "}
+          <Link to="/termos" className="o-link">Termos de Uso</Link>.
+        </p>
+        <button type="button" className="o-linha" onClick={() => void baixarMeusDados()}>
+          <span>
+            Baixar meus dados
+            <em>Arquivo JSON com tudo da sua conta</em>
+          </span>
+          <span aria-hidden="true">›</span>
+        </button>
+        {!confirmandoExclusao ? (
+          <button type="button" className="o-linha" onClick={() => setConfirmandoExclusao(true)}>
+            <span>
+              Excluir minha conta
+              <em>Apaga a conta, os clientes e os agendamentos</em>
+            </span>
+            <span aria-hidden="true">›</span>
+          </button>
+        ) : (
+          <div className="py-3">
+            <p className="o-nota">
+              Isso apaga sua conta, seus clientes e seus agendamentos. <strong>Não dá para desfazer.</strong> Digite sua senha para confirmar.
+            </p>
+            <label className="o-fl">
+              <span>Senha atual</span>
+              <input
+                className="o-campo"
+                type="password"
+                autoComplete="current-password"
+                value={senhaExclusao}
+                onChange={(e) => setSenhaExclusao(e.target.value)}
+              />
+            </label>
+            <div className="mt-2 flex gap-2">
+              <button type="button" className="o-btn o-azul" disabled={excluindo || !senhaExclusao} onClick={() => void excluirConta()}>
+                {excluindo ? "Excluindo…" : "Excluir definitivamente"}
+              </button>
+              <button type="button" className="o-btn" onClick={() => { setConfirmandoExclusao(false); setSenhaExclusao(""); }}>
+                Cancelar
+              </button>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );

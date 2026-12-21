@@ -38,6 +38,25 @@ public class SecurityConfig {
                 .cors(cors -> {})
                 .csrf(csrf -> csrf.disable())
 
+                // Cabeçalhos de segurança (requisito 4): o front-end é servido por
+                // este mesmo backend, então a política vale para a página inteira.
+                // 'unsafe-inline' só em estilos (a UI usa style="" em componentes);
+                // scripts só do próprio domínio.
+                .headers(headers -> headers
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(
+                                "default-src 'self'; script-src 'self'; "
+                                        + "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+                                        + "font-src 'self' data:; connect-src 'self'; object-src 'none'; "
+                                        + "base-uri 'self'; form-action 'self'; frame-ancestors 'none'"))
+                        .frameOptions(frame -> frame.deny())
+                        .referrerPolicy(ref -> ref.policy(
+                                org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter
+                                        .ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                        .httpStrictTransportSecurity(hsts -> hsts
+                                .includeSubDomains(true).maxAgeInSeconds(31536000))
+                        .permissionsPolicyHeader(pp -> pp.policy(
+                                "camera=(), microphone=(), geolocation=()")))
+
                 // Define que a aplicação não guarda sessão no servidor.
                 // Cada requisição precisa enviar o token JWT.
                 .sessionManagement(session ->
